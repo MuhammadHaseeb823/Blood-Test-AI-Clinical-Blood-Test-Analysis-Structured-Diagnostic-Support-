@@ -51,3 +51,6 @@ Seventh pass: the AI explanation panel on the Results page now has its own "Atta
 ## Eighth pass (v3.8)
 Added: synthetic validation library (VAL-01..12, 73 self-tests total); clinical rule-review sign-off (Admin → Rules, shown on reports and evidence trace); AI answer checker (missing sections, numbers not in the supplied data) plus bracketed-citation prompt line; Ctrl/⌘+K command palette, "g then letter" shortcuts, "?" help, first-run tour; `BTI.openPatient`; `BTI.db.patients()` made tolerant of minimal records.
 Still NOT done (needs outside resources): second-opinion mode (needs two provider keys), live analyzer gateway, real authentication/backend, a trained image model/segmentation, the real ClinQC API, clinical-content translation, licensed microscopy images. Validation cases are synthetic, not clinical validation.
+
+## Ninth pass (v3.9)
+Added: second-opinion mode (Settings -> AI -> Second opinion; same prompt to two providers in parallel, side-by-side view, keyword difference note; 3 self-tests, 76 total; browser-tested against mocked endpoints only); GitHub Actions workflow running the tests and single-file build; `ml-training/fetch_datasets.py` (Chula RBC-12 with checksum, NHANES CBC to CSV; syntax-checked, not run because this environment has no access to those hosts).
