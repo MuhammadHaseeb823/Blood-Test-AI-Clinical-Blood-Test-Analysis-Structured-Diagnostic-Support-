@@ -114,6 +114,7 @@
   };
   BTI.DEFAULT_SETTINGS = {
     theme: "auto", lang: "en", preset: "clinical", colors: { light: {}, dark: {} }, fontScale: 1, density: "comfortable", radius: 14,
+    ai2: { provider: "none", model: "", endpoint: "" },
     ai: { provider: "none", model: "", endpoint: "", rememberKey: false, temperature: 0.2, deidentify: true, includeImages: false, extraSystem: "", maxTokens: 1500 },
     middleware: { enabled: false, url: "", authHeader: "Authorization", authValue: "", allowedOrigins: "" },
     ranges: {}, showFlagsOnInput: true,

@@ -126,7 +126,7 @@
       if (!BTI.integrations.on("ai")) throw new Error(BTI.integrations.why("ai"));
       if (pv === "middleware" && !BTI.integrations.on("externalApi")) throw new Error(BTI.integrations.why("externalApi"));
       if (!P || pv === "none") throw new Error("AI explanations are switched off. Choose a provider in Settings → AI.");
-      const key = BTI.secrets.get("ai-key"), model = ai.model || P.model;
+      const key = opts.key !== undefined ? opts.key : BTI.secrets.get("ai-key"), model = opts.model || ai.model || P.model;
       const imgs = ((ai.includeImages || opts.forceImages) ? (opts.images || []) : []).map(BTI.ai.splitDataUrl).filter(Boolean).slice(0, opts.maxImages || 4);
       const pdfs = (opts.files || []).filter(f => f && f.mime === "application/pdf" && f.data).slice(0, 3);
       if (pdfs.length && !P.pdf) throw new Error("This provider cannot read PDF files directly. Use Claude, ChatGPT or Gemini, or attach the report as a picture.");
@@ -143,7 +143,7 @@
       }
       if (pv === "openai" || pv === "compat") {
         if (pv === "openai" && !key) throw new Error("Add your OpenAI API key in Settings → AI.");
-        const base = pv === "openai" ? "https://api.openai.com/v1" : String(ai.endpoint).replace(/\/+$/, "");
+        const base = pv === "openai" ? "https://api.openai.com/v1" : String(opts.endpoint || ai.endpoint).replace(/\/+$/, "");
         const messages = [{ role: "system", content: system }].concat(history.map((m, i) => ({ role: m.role, content: i === 0 && (imgs.length || pdfs.length) ? [{ type: "text", text: m.content }, ...imgs.map(im => ({ type: "image_url", image_url: { url: `data:${im.mime};base64,${im.data}` } })), ...pdfs.map(f => ({ type: "file", file: { filename: f.name || "report.pdf", file_data: `data:application/pdf;base64,${f.data}` } }))] : m.content })));
         const body = pv === "openai" ? { model, messages, max_completion_tokens: maxTokens } : { model, messages, max_tokens: maxTokens, temperature: temp };
         const headers = { "content-type": "application/json" }; if (key) headers.authorization = "Bearer " + key;
@@ -173,6 +173,34 @@
       throw new Error("Unknown provider");
     },
 
+    /* Second provider (Settings -> AI -> Second opinion). Same payload, run in parallel; never merges the answers. */
+    secondReady() {
+      const a2 = (BTI.settings.ai2 || {}), pv = a2.provider; if (!pv || pv === "none" || pv === "middleware" || !PROVIDERS[pv]) return false;
+      if (pv === "compat") return !!(a2.endpoint && a2.model);
+      return !!BTI.secrets.get("ai-key2");
+    },
+    async secondOpinion(history, opts) {
+      opts = opts || {}; const a2 = BTI.settings.ai2 || {};
+      if (!BTI.ai.secondReady()) throw new Error("Set a second provider in Settings -> AI -> Second opinion.");
+      const o2 = Object.assign({}, opts, { provider: a2.provider, model: a2.model || undefined, endpoint: a2.endpoint, key: BTI.secrets.get("ai-key2") });
+      const run = async o => { try { return { ok: true, text: await BTI.ai.chat(history, o) }; } catch (e) { return { ok: false, error: String(e.message || e) }; } };
+      const [a, b] = await Promise.all([run(opts), run(o2)]);
+      return { a, b, names: [BTI.settings.ai.provider, a2.provider], compare: BTI.ai.compareAnswers(a.text, b.text) };
+    },
+    /* Which clinical terms (parameter names / flag words) appear in one answer but not the other - a cheap disagreement signal, not a judgement of correctness. */
+    compareAnswers(x, y) {
+      if (!x || !y) return { onlyA: [], onlyB: [], shared: 0 };
+      const T = ["anaemia", "anemia", "microcytic", "macrocytic", "normocytic", "thrombocytopenia", "thrombocytosis", "leukopenia", "leukocytosis", "neutropenia", "neutrophilia", "lymphopenia", "lymphocytosis", "eosinophilia", "pancytopenia", "polycythaemia", "polycythemia", "critical", "iron deficiency", "thalassaemia", "thalassemia", "infection", "inflammation", "haemolysis", "hemolysis", "b12", "folate", "repeat", "urgent"];
+      const norm = t => String(t).toLowerCase(), a = norm(x), b = norm(y);
+      const inA = T.filter(t => a.includes(t)), inB = T.filter(t => b.includes(t));
+      return { onlyA: inA.filter(t => !inB.includes(t)), onlyB: inB.filter(t => !inA.includes(t)), shared: inA.filter(t => inB.includes(t)).length };
+    },
+    secondHTML(r, esc, md) {
+      const col = (n, x) => `<div class="so-col"><b>${esc(n)}</b>${x.ok ? md(x.text) : `<div class="alert warn">Failed: ${esc(x.error)}</div>`}</div>`;
+      const c = r.compare, dis = c.onlyA.length || c.onlyB.length;
+      return `<div class="so"><div class="so-grid">${col(r.names[0], r.a)}${col(r.names[1], r.b)}</div>` +
+        (r.a.ok && r.b.ok ? `<div class="alert ${dis ? "warn" : "info"}"><b>${dis ? "The two answers differ" : "No term-level difference found"}</b>${dis ? `Only in ${esc(r.names[0])}: ${esc(c.onlyA.join(", ") || "-")}. Only in ${esc(r.names[1])}: ${esc(c.onlyB.join(", ") || "-")}. ` : ""}This is a keyword comparison. Two models agreeing does not make an answer correct; check the values and rules yourself.</div>` : "") + `</div>`;
+    },
     async ping() {
       return BTI.ai.chat([{ role: "user", content: "Reply with the single word OK." }], { task: "ping" });
     }

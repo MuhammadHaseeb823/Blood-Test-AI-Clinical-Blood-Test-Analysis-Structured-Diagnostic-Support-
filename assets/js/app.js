@@ -381,10 +381,10 @@
       host.innerHTML = `<div class="card empty" style="padding:26px"><h3>${ai.provider === "none" ? "AI explanations are off" : "Finish AI setup"}</h3><p>Connect Claude, ChatGPT-family models, Gemini, a local model or your own middleware to get a plain-language explanation and ask follow-up questions. The rule engines work without it.</p><button class="btn primary" data-go="settings">Open AI settings</button></div>`;
       return;
     }
-    const msgs = S.chat.map(m => `<div class="msg ${m.role}${m.err ? " err" : ""}">${m.role === "assistant" && !m.err ? md(m.content) + BTI.ai.checkHTML(m.check) : esc(m.display || m.content)}</div>`).join("");
+    const msgs = S.chat.map(m => `<div class="msg ${m.role}${m.err ? " err" : ""}">${m.role === "assistant" && !m.err ? (m.second ? BTI.ai.secondHTML(m.second, esc, md) : md(m.content) + BTI.ai.checkHTML(m.check)) : esc(m.display || m.content)}</div>`).join("");
     host.innerHTML = `<div class="ai-panel"><div class="ai-head"><b>✦ ${esc(providerName())}${ai.model ? " · " + esc(ai.model) : ""}</b>
       <span class="mini">${ai.deidentify ? "name/ID stripped" : "name/ID included"}${ai.includeImages && BTI.images.list.length ? " · images included" : ""}</span>
-      ${S.chat.length ? `<button class="btn sm" id="aiCopy">Copy</button><button class="btn sm ghost" id="aiReset">Reset</button>` : ""}</div>
+      ${S.chat.length && BTI.ai.secondReady() ? `<button class="btn sm" id="aiSecond" ${S.busy ? "disabled" : ""}>Second opinion</button>` : ""}${S.chat.length ? `<button class="btn sm" id="aiCopy">Copy</button><button class="btn sm ghost" id="aiReset">Reset</button>` : ""}</div>
       <div class="chat" id="chatBox">${msgs || `<div class="mini">Ask the model to explain this case in plain language. It receives the values, flags, rule-table findings, pattern evidence and your notes — nothing else.</div>`}${S.busy ? `<div class="msg assistant thinking">Thinking</div>` : ""}</div>
       <div class="ai-att"><label class="btn sm">📎 Attach pictures or files<input type="file" id="aiPanelFiles" multiple accept="image/*,.pdf,.xlsx,.xls,.docx,.csv,.tsv,.txt,.json,.xml,.hl7" hidden></label>
         ${BTI.ai.attachments().map(f => `<span class="chip">${esc(f.kind === "image" ? "🖼" : f.kind === "pdf" ? "PDF" : "TXT")} ${esc(f.name)} <button class="x" data-attrm2="${f.id}" title="Remove" aria-label="Remove ${esc(f.name)}">×</button></span>`).join("")}
@@ -393,9 +393,21 @@
       <div class="chat-in">${S.chat.length ? `<input id="aiInput" placeholder="Ask a follow-up…" ${S.busy ? "disabled" : ""}><button class="btn primary" id="aiSend" ${S.busy ? "disabled" : ""}>Send</button>` : `<button class="btn primary" id="aiExplain" ${S.busy ? "disabled" : ""}>Explain this case</button><span class="mini" style="align-self:center">Educational explanation — not a diagnosis.</span>`}</div></div>`;
     const af = $("#aiPanelFiles"); if (af) af.onchange = async () => { S.attErr = (await BTI.ai.attach(af.files)).join(" "); renderAI(); };
     host.querySelectorAll("[data-attrm2]").forEach(b => b.onclick = () => { BTI.ai.attachRemove(b.dataset.attrm2); renderAI(); });
+    const sb = $("#aiSecond"); if (sb) sb.onclick = aiSecond;
     const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
   }
   const ai0 = () => BTI.settings.ai;
+  async function aiSecond() {
+    if (S.busy) return; S.busy = true; renderAI();
+    try {
+      const history = S.chat.filter(m => !m.err && !m.second).map(m => ({ role: m.role, content: m.content }));
+      const att = BTI.ai.attachPayload();
+      if (att.text && history.length) history[0].content += att.text;
+      const r = await BTI.ai.secondOpinion(history, { images: (ai0().includeImages ? BTI.images.dataUrls() : []).concat(att.images), files: att.files, forceImages: true, maxImages: 8, task: "second-opinion" });
+      S.chat.push({ role: "assistant", content: "(second opinion)", second: r });
+    } catch (e) { S.chat.push({ role: "assistant", content: "Second opinion failed: " + String(e.message || e), err: true }); }
+    S.busy = false; renderAI();
+  }
   async function aiSend(text, first) {
     if (S.busy) return; const full = S.last.full, ctx = aiContext(full);
     if (first) S.chat = [{ role: "user", content: `Please explain this case using the required structure.\n\n${ctx.text}`, display: "Explain this case" }];
@@ -568,6 +580,8 @@
       ${ai.provider !== "none" && ai.provider !== "middleware" ? `<div class="set-row"><label>Model</label><div><input data-set="ai.model" value="${esc(ai.model)}" placeholder="${esc(pv.model || "model name")}"><div class="help">Leave blank for the default (${esc(pv.model || "none")}). Model names change — edit if your provider retired one.</div></div></div>` : ""}
       ${pv.needsKey ? `<div class="set-row"><label>API key${pv.keyHelp ? `<div class="help">${esc(pv.keyHelp)}</div>` : ""}</label><div><input type="password" id="aiKey" autocomplete="off" placeholder="${BTI.secrets.get("ai-key") ? "•••••••• (saved for this session)" : "paste key"}"><label class="row" style="margin:6px 0 0"><input type="checkbox" id="aiRemember" ${ai.rememberKey ? "checked" : ""}> Remember on this device (stored unencrypted in the browser)</label><div class="help">Keys are kept for this tab/session only unless you tick Remember. Anyone with access to this browser could read a remembered key — for shared use, choose Middleware.</div></div></div>` : ""}
       ${ai.provider === "compat" ? `<div class="set-row"><label>Base URL</label><div><input data-set="ai.endpoint" value="${esc(ai.endpoint)}" placeholder="http://localhost:11434/v1"><div class="help">Calls <code>{base}/chat/completions</code>. Add a key above if your server needs one.</div></div></div><div class="set-row"><label>Model</label><input data-set="ai.model" value="${esc(ai.model)}" placeholder="e.g. llama3.1"></div>` : ""}
+      <div class="set-row"><label>Second opinion<div class="help">Optional. Runs the same question on a second provider and shows both answers side by side.</div></label><div><select data-set="ai2.provider">${Object.entries(BTI.ai.PROVIDERS).filter(([k]) => k !== "middleware").map(([k, p]) => `<option value="${k}" ${(BTI.settings.ai2 || {}).provider === k ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select>
+        ${(BTI.settings.ai2 || {}).provider && (BTI.settings.ai2 || {}).provider !== "none" ? `<div class="row" style="margin-top:6px"><input data-set="ai2.model" value="${esc((BTI.settings.ai2 || {}).model || "")}" placeholder="model (blank = default)" style="max-width:220px"><input type="password" id="aiKey2" autocomplete="off" placeholder="${BTI.secrets.get("ai-key2") ? "•••••••• (saved for this session)" : "second API key"}" style="max-width:240px"></div>${(BTI.settings.ai2 || {}).provider === "compat" ? `<input data-set="ai2.endpoint" value="${esc((BTI.settings.ai2 || {}).endpoint || "")}" placeholder="http://localhost:11434/v1" style="margin-top:6px">` : ""}<div class="help">The second key is kept for this tab only.</div>` : ""}</div></div>
       <div class="set-row"><label>Temperature</label><div class="row"><input type="range" min="0" max="1" step="0.05" value="${ai.temperature}" data-set="ai.temperature" data-num="1" style="max-width:260px"><span class="mini">${ai.temperature}</span></div></div>
       <div class="set-row"><label>Max response tokens</label><input type="number" min="200" max="8000" step="100" value="${ai.maxTokens}" data-set="ai.maxTokens" data-num="1" style="max-width:140px"></div>
       <div class="set-row"><label>Privacy</label><div><label class="row" style="margin:0"><input type="checkbox" data-set="ai.deidentify" ${ai.deidentify ? "checked" : ""}> Strip patient name &amp; ID before sending</label><label class="row" style="margin:6px 0 0"><input type="checkbox" data-set="ai.includeImages" ${ai.includeImages ? "checked" : ""}> Include attached images (up to 4) in requests</label></div></div>
@@ -681,9 +695,10 @@
       else if (t.dataset.clabel) { const cs = getCases(), c = cs.find(x => x.id === t.dataset.clabel); if (c) { c.label = t.value.trim(); BTI.store.set("cases", cs); renderTrain(); } }
       else if (t.id === "impSettings" && t.files[0]) { const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(String(r.result)); BTI.settings = Object.assign({}, BTI.DEFAULT_SETTINGS, j); afterSettings(true); toast("Settings imported."); } catch (er) { toast("Invalid settings file.", true); } }; r.readAsText(t.files[0]); }
       else if (t.id === "aiKey") { BTI.secrets.set("ai-key", t.value.trim(), $("#aiRemember").checked); BTI.settings.ai.rememberKey = $("#aiRemember").checked; afterSettings(true); toast(t.value ? "Key saved." : "Key cleared."); }
+      else if (t.id === "aiKey2") { BTI.secrets.set("ai-key2", t.value.trim(), false); toast(t.value ? "Second key saved for this session." : "Cleared."); renderSettings(); }
       else if (t.id === "aiRemember") { const k = BTI.secrets.get("ai-key"); BTI.settings.ai.rememberKey = t.checked; BTI.secrets.set("ai-key", k, t.checked); afterSettings(); }
       else if (t.id === "mwAuth") { BTI.secrets.set("mw-auth", t.value.trim(), false); toast(t.value ? "Auth value saved for this session." : "Cleared."); renderSettings(); }
-      else if (t.dataset.set && (t.tagName === "SELECT" || t.type === "checkbox")) { setPath(t.dataset.set, t.type === "checkbox" ? t.checked : t.value); afterSettings(t.dataset.set === "ai.provider" || t.dataset.set === "theme"); if (t.dataset.set === "lang") { BTI.i18n.apply(); buildNav(); show(location.hash.replace("#/", "") || "settings", true); } }
+      else if (t.dataset.set && (t.tagName === "SELECT" || t.type === "checkbox")) { setPath(t.dataset.set, t.type === "checkbox" ? t.checked : t.value); afterSettings(t.dataset.set === "ai.provider" || t.dataset.set === "ai2.provider" || t.dataset.set === "theme"); if (t.dataset.set === "lang") { BTI.i18n.apply(); buildNav(); show(location.hash.replace("#/", "") || "settings", true); } }
     });
     document.addEventListener("input", e => {
       const t = e.target;
