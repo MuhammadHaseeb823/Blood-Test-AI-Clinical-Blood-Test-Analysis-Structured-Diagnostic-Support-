@@ -1,0 +1,33 @@
+# Trained image model pipeline (research)
+
+The app's built-in morphology schematics and the general-purpose vision model are **not** a trained, validated classifier.
+This folder is the route to one: public CC-licensed datasets → patient-level split → transfer learning → independent
+evaluation → ONNX → a small API the app can call. **Nothing here has been run on real data by the author of this
+folder** — the data-preparation, evaluation and serving code were exercised on synthetic data only; the training and
+export scripts follow the standard PyTorch API but need your GPU/CPU run and your review.
+
+## Order of work
+1. **Register datasets** — edit `dataset_register.csv`. Open each dataset page, read the licence *and* the ethics/consent statement, then set `licence_verified` to `YES`. `prepare_data.py` skips anything not verified.
+2. **Place images** as `datasets/<dataset_id>/<class_name>/*.jpg` (keep each dataset's own structure; never merge folders blindly).
+3. `python prepare_data.py --group-regex "^(P\d+)_"` → `manifest.csv` + report. Splits are **by patient/slide group**. Without a group id the report warns that leakage cannot be excluded (the PBC dataset has no patient ids in its file names — treat its results as optimistic).
+4. `python train_classifier.py --manifest manifest.csv --out runs/wbc_v1` → best checkpoint, `predictions_val.csv`, `predictions_test.csv` (test used once).
+5. `python evaluate.py runs/wbc_v1/predictions_val.csv --suggest-threshold 0.95` → pick the abstention threshold **on validation data**; then `python evaluate.py runs/wbc_v1/predictions_test.csv --threshold <t> --out metrics_test.json`.
+6. **External validation** — run the same model on images from another microscope/laboratory, build a predictions CSV in the same format, and run `evaluate.py` again. This is the number that matters.
+7. `python export_onnx.py --run runs/wbc_v1 --metrics metrics_test.json --threshold <t> --datasets pbc` → `model.onnx` + `model_card.json` (status stays *research – not validated*).
+8. `MODEL_DIR=runs/wbc_v1 API_TOKEN=... uvicorn serve:app --port 8000`, then in the app: **AI morphology → Trained image model**, enter the URL and token.
+
+## What the app does with it
+* Sends **cropped single cells** (the boxes you draw or accept on the picture) to `/classify`; shows the model's own label, probabilities, abstain/review flags and the model card.
+* Results stay in a separate column labelled *trained model* — never merged into AI-vision or manual findings, never auto-accepted.
+* Corrections you make are only *candidate* annotations; retraining on them needs a second reviewer and a new, versioned run.
+
+## Hard rules
+* PBC-type models classify **single centred cells**, not whole fields.
+* Report CIs and external validation, not just internal accuracy.
+* Keep the model card's `status` honest; changing it is a governance decision, not a code change.
+* Datasets: keep attribution text from the register in anything you publish.
+
+## Optional extras (not run by the author)
+* `gradcam.py` — Grad-CAM overlays for reviewing failures of the EfficientNet classifier (`--only-wrong`). Explains where the model looked; it is not validation.
+* `train_detector.py` — YOLO whole-field detection (needs a box-annotated dataset you are licensed to use; PBC-style single-cell sets cannot train it). Segmentation (U-Net/Mask R-CNN) is not included.
+* In the app, **Research centre** holds the editable dataset register (download it as `dataset_register.csv`), the image-quality check, exported candidate annotations and the history of connected model servers.

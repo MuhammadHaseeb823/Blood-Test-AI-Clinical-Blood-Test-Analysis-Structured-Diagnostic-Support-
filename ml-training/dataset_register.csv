@@ -1,0 +1,6 @@
+dataset_id,name,source_url_or_doi,licence,licence_verified,ethics_statement_checked,permitted_uses,restrictions,attribution_text,added_by,date_checked
+pbc,Peripheral Blood Cell dataset (Acevedo et al.),https://data.mendeley.com/datasets/snkd93bnjr/1,CC BY 4.0,NO,NO,"research, model training, redistribution with attribution",Check image-level rights and the ethics statement in the original article,"Acevedo et al., Data in Brief 2020 (cite DOI)",,
+rbc_zenodo,Red blood cell morphology dataset (Zenodo 2025),CHECK THE ZENODO RECORD,CC BY 4.0 (per record),NO,NO,CHECK,"Aggregates several sources - verify each source's rights",,,
+chula_rbc12,Chula-RBC-12,https://github.com/Chula-PIC-Lab/Chula-RBC-12-Dataset,VERIFY,NO,NO,VERIFY,Licence unclear - do not use until confirmed,,,
+thalassemia_pbs,ThalassemiaPBS,https://data.mendeley.com/datasets/gd9ysj73jd/1,CC BY 4.0,NO,NO,"research only - 4 patients",Far too few patients for a clinical classifier,,,
+lisc,LISC leukocyte images,https://vl4ai.erc.monash.edu.au/datasets/lisc/,RESTRICTED,NO,NO,"research/education",No redistribution or unauthorised commercial use,,,
