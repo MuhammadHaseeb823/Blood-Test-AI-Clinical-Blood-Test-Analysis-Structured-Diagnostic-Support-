@@ -1,6 +1,7 @@
 # Changelog
 
 ## 3.9.0 (2026-11-27)
+- Fixed horizontal overflow on the Manual page (desktop and phone); fuzz-tested 1,500 random/garbage inputs through the engine with no errors.
 - Second-opinion AI mode (two providers, side-by-side, keyword difference note).
 - GitHub Actions workflow (tests, single-file build, Python syntax check).
 - `ml-training/fetch_datasets.py`; release metadata (CITATION.cff, .zenodo.json, VALIDATION.md, package.json).
