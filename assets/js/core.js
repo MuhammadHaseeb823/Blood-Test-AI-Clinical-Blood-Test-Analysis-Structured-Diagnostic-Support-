@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
   const BTI = (root.BTI = root.BTI || {});
-  BTI.VERSION = "3.0.0";
+  BTI.VERSION = "3.9.0";
 
   BTI.GROUPS = [
     "Full blood count", "Red-cell indices", "White-cell differential", "Platelets",

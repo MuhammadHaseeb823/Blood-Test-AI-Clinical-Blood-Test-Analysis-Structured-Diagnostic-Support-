@@ -1,8 +1,21 @@
-# Blood Test Insight (v3.1)
+# Blood Test Insight (v3.9.0)
 
-Modular haematology analysis and decision-support platform — static front end (GitHub Pages), optional Node middleware. **Educational use; not a medical device and not a diagnosis. Use synthetic data only in a public deployment.**
+[![tests](https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-/actions/workflows/tests.yml/badge.svg)](https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-/actions)
 
-Everything from v2 (your supplied rule table, weighted pattern engine, AI explanations, image upload, open-data ML, manual, reference, settings and colours) is still present, and the master plan's modules were added on top.
+Modular haematology reasoning and teaching platform: a static front end (GitHub Pages) with an optional Node middleware. **For education and research only. Not a medical device, not clinically validated, not a diagnosis. Use synthetic or properly de-identified, openly licensed data in any public deployment.** See [VALIDATION.md](VALIDATION.md) for exactly what has and has not been tested.
+
+## Quick start
+No build step and no dependencies. Open `index.html`, or publish the folder on GitHub Pages. For a single portable file use `blood-test-insight-single.html`. Press **Ctrl/Cmd+K** for search, and use "Load example" on first run.
+
+## Cite
+Use [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button). Archived releases are on Zenodo: add the DOI here after the first release, in the form `https://doi.org/10.5281/zenodo.XXXXXXX`.
+
+## Known limits
+- Roles are interface-level only; there is no login or server-side access control.
+- Built-in validation cases are synthetic; reference ranges are illustrative until your laboratory verifies them.
+- No trained image model is included; `ml-training/` holds scripts that have only been syntax-checked.
+- Live AI-provider behaviour, analyser gateways and the ClinQC API are not tested here (the ClinQC link is CSV file exchange only).
+- Interface translation covers navigation and titles only.
 
 ## Run
 No build step. Open `index.html` or publish the folder on GitHub Pages. There is no access code or login screen.

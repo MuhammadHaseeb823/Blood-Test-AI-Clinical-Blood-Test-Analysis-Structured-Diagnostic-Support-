@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Blood Test AI — rule-based haematology & chemistry pattern explorer with explainable results, optional AI explanations, image attachments and open-data model training. Educational use.">
 <meta name="theme-color" content="#b3243b">
-<title>Blood Test AI — Clinical Reasoning System</title>
+<title>Blood Test AI — Haematology Reasoning (education and research)</title>
 <style>
 /* Blood Test AI — design system. Colours are CSS variables so Settings can re-theme live. */
 :root{
@@ -608,7 +608,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 </section>
 
     </main>
-    <footer class="foot">Blood Test AI — Educational Clinical Reasoning System</footer>
+    <footer class="foot">Blood Test Insight v<span class="ver2"></span> — education and research tool, not a medical device. <a href="VALIDATION.md">Validation status</a></footer>
   </div>
 </div>
 
@@ -621,7 +621,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 (function (root) {
   "use strict";
   const BTI = (root.BTI = root.BTI || {});
-  BTI.VERSION = "3.0.0";
+  BTI.VERSION = "3.9.0";
 
   BTI.GROUPS = [
     "Full blood count", "Red-cell indices", "White-cell differential", "Platelets",
