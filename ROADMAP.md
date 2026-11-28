@@ -55,6 +55,6 @@ Still NOT done (needs outside resources): second-opinion mode (needs two provide
 ## Ninth pass (v3.9)
 Added: second-opinion mode (Settings -> AI -> Second opinion; same prompt to two providers in parallel, side-by-side view, keyword difference note; 3 self-tests, 76 total; browser-tested against mocked endpoints only); GitHub Actions workflow running the tests and single-file build; `ml-training/fetch_datasets.py` (Chula RBC-12 with checksum, NHANES CBC to CSV; syntax-checked, not run because this environment has no access to those hosts).
 
-## Tenth pass (v3.10.0)
+## Tenth pass (v3.10.0, hardened in v3.10.1)
 Added: Engine Sandbox, Laboratory Profile Manager, Evidence & Knowledge Centre, Method Verification Centre, favourites and recent-patients widget, folder import, offline mode and cache (see CHANGELOG).
 Still not done (needs outside resources): server-side authentication and database, live analyser/LIS adapters, trained image/ML models, segmentation, real ClinQC API, clinical-text translation, licensed microscopy images, report template manager with logos, DICOM, training/competency module, interactive annotation tool with masks.

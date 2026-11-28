@@ -357,6 +357,7 @@ kbd{border:1px solid var(--line,#cbd5e1);border-bottom-width:2px;border-radius:5
 @media(max-width:760px){.so-grid{grid-template-columns:1fr}}
 .manual>*{min-width:0}.manual-body{overflow-wrap:anywhere}.manual-body table,.manual-body pre{display:block;max-width:100%;overflow-x:auto}
 @media(max-width:900px){.toc{flex-wrap:wrap;max-width:100%}.toc a{white-space:normal}}
+.warn-text{color:var(--warn,#b45309);font-weight:600}
 
 </style>
 </head>
@@ -623,7 +624,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 (function (root) {
   "use strict";
   const BTI = (root.BTI = root.BTI || {});
-  BTI.VERSION = "3.10.0";
+  BTI.VERSION = "3.10.1";
 
   BTI.GROUPS = [
     "Full blood count", "Red-cell indices", "White-cell differential", "Platelets",
@@ -2737,27 +2738,52 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     if (!CRC) { CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } }
     let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0;
   };
-  async function inflateRaw(u8) {
+  /* Inflates with a hard cap on the OUTPUT size, so a zip bomb is stopped while it is being read, not after it is in memory. */
+  async function inflateRaw(u8, cap) {
     if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot decompress ZIP-based files (DecompressionStream missing). Export the file as CSV instead.");
-    const ds = new DecompressionStream("deflate-raw"), w = ds.writable.getWriter(); w.write(u8); w.close();
-    const buf = await new Response(ds.readable).arrayBuffer(); return new Uint8Array(buf);
+    const ds = new DecompressionStream("deflate-raw"), w = ds.writable.getWriter(); w.write(u8).catch(() => { }); w.close().catch(() => { });
+    const rd = ds.readable.getReader(), chunks = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > cap) { try { await rd.cancel(); } catch (e) { } throw new Error("A file inside the ZIP expands beyond its declared size or the size limit — archive rejected."); } chunks.push(value); }
+    const out = new Uint8Array(n); let q = 0; chunks.forEach(c => { out.set(c, q); q += c.length; }); return out;
   }
+  const LIMITS = { maxFiles: 200, maxTotal: 80e6, maxFile: 60e6 };
 
   BTI.zip = {
     crc32,
     /* → { "path/in/zip": Uint8Array } */
-    async read(buffer) {
+    async read(buffer, limits) {
+      const L = Object.assign({}, LIMITS, limits || {});
       const u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
       let e = -1; for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
       if (e < 0) throw new Error("Not a valid ZIP/Office file.");
-      const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {};
+      const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {}, ents = [];
+      if (n === 0xFFFF || dv.getUint32(e + 16, true) === 0xFFFFFFFF) throw new Error("ZIP64 archives are not supported.");
+      /* pass 1: read the directory only and check declared sizes BEFORE inflating anything */
+      let declared = 0;
       for (let i = 0; i < n; i++) {
-        if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("Corrupt ZIP directory.");
-        const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+        if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error("Corrupt ZIP directory.");
+        const method = dv.getUint16(p + 10, true), crc = dv.getUint32(p + 16, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
         const name = td.decode(u8.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
-        const lnl = dv.getUint16(off + 26, true), lxl = dv.getUint16(off + 28, true), start = off + 30 + lnl + lxl, data = u8.subarray(start, start + csize);
         if (name.endsWith("/")) continue;
-        out[name] = method === 0 ? data.slice() : method === 8 ? await inflateRaw(data) : null;
+        if (usize === 0xFFFFFFFF || csize === 0xFFFFFFFF) throw new Error("ZIP64 entries are not supported.");
+        if (/(^|\/)\.\.(\/|$)|^\//.test(name)) throw new Error("Unsafe path inside the ZIP (" + name.slice(0, 40) + ") — archive rejected.");
+        if (usize > L.maxFile) throw new Error("A file inside the ZIP is larger than " + Math.round(L.maxFile / 1e6) + " MB — split the batch.");
+        declared += usize; ents.push({ name, method, crc, csize, usize, off });
+        if (ents.length > L.maxFiles) throw new Error("The ZIP archive has more than " + L.maxFiles + " files — split it into smaller batches.");
+        if (declared > L.maxTotal) throw new Error("The ZIP archive expands to more than " + Math.round(L.maxTotal / 1e6) + " MB — split it.");
+      }
+      /* pass 2: inflate with an output cap equal to the declared size, then check size and CRC */
+      for (const en of ents) {
+        if (en.off + 30 > u8.length) throw new Error("Corrupt ZIP entry offset.");
+        const lnl = dv.getUint16(en.off + 26, true), lxl = dv.getUint16(en.off + 28, true), start = en.off + 30 + lnl + lxl;
+        if (start + en.csize > u8.length) throw new Error("Corrupt ZIP entry (truncated).");
+        const data = u8.subarray(start, start + en.csize);
+        const bytes = en.method === 0 ? data.slice() : en.method === 8 ? await inflateRaw(data, en.usize) : null;
+        if (bytes) {
+          if (bytes.length !== en.usize) throw new Error("ZIP entry size does not match its header (" + en.name.slice(0, 40) + ") — archive rejected.");
+          if (crc32(bytes) !== en.crc) throw new Error("ZIP entry failed its integrity check (" + en.name.slice(0, 40) + ") — archive rejected.");
+        }
+        out[en.name] = bytes;
       }
       return out;
     },
@@ -4057,7 +4083,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       if (apv) { if (!BTI.can("config")) return toast("Your role cannot approve models.", true); if (!confirm("Approve model v" + apv + " and make it the active model? This is recorded in the audit log.")) return; const v = mlVersions().find(x => x.version === +apv); if (v) { S.model = v.model; BTI.store.set("model", v.model); BTI.audit("ml.approve", "version " + apv); renderTrain(); } return; }
       if (id === "aiExplain") aiSend("", true); else if (id === "aiSend") { const i = $("#aiInput"); if (i.value.trim()) { const v = i.value.trim(); i.value = ""; aiSend(v); } }
       else if (id === "aiReset") { S.chat = []; renderAI(); } else if (id === "aiCopy") { navigator.clipboard.writeText(S.chat.filter(m => m.role === "assistant" && !m.err).map(m => m.content).join("\n\n")); toast("Copied."); }
-      else if (id === "csvFetch") { const u = val("csvUrl"); if (!u) return; fetch(u).then(r => { if (!r.ok) throw new Error(r.status + " " + r.statusText); return r.text(); }).then(loadCsvText).catch(er => toast("Couldn't fetch: " + er.message + " (the server may block cross-origin requests — download the file and upload it instead)", true)); }
+      else if (id === "csvFetch") { const u = val("csvUrl"); if (!u) return; try { BTI.net.guard(u, "loading a CSV from a web address"); } catch (e) { toast(e.message); return; } fetch(u).then(r => { if (!r.ok) throw new Error(r.status + " " + r.statusText); return r.text(); }).then(loadCsvText).catch(er => toast("Couldn't fetch: " + er.message + " (the server may block cross-origin requests — download the file and upload it instead)", true)); }
       else if (id === "trainCsv") trainFromCsv(); else if (id === "trainCases") trainFromCases();
       else if (id === "mlExport") download("blood-test-model.json", JSON.stringify(S.model, null, 2));
       else if (id === "mlDelete") { S.model = null; S.useModel = false; BTI.store.del("model"); BTI.store.set("ml:use", false); S.trainMsg = null; renderTrain(); }
@@ -4193,7 +4219,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const batches = BTI.db.batches().slice().reverse();
     el.innerHTML = `<div class="page-head"><div><h2>Batch import</h2><p class="sub">Import many laboratory reports at once. Results are extracted, matched to parameters and units, validated and shown for your confirmation — nothing is imported silently and different patients are never merged without your confirmation.</p></div></div>
       <div class="card"><div class="drop-zone" id="impDrop" tabindex="0" role="button" aria-label="Choose files to import"><b>Drop files here</b> or <u>browse</u><small>PDF · XLSX · CSV · TXT · JSON · XML · HL7 · DOCX · JPG/PNG (scans use OCR) — 10, 50 or 100 files at a time</small><input type="file" id="impFile" multiple accept="${ACCEPT}" hidden></div>
-        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">Choose a folder…<input type="file" id="impFolder" webkitdirectory multiple hidden></label><span class="mini">Sub-folders are included. Only supported file types are read (up to 200 files, 80 MB).</span></div>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">Choose a folder…<input type="file" id="impFolder" webkitdirectory multiple hidden></label><span class="mini">Sub-folders are included. Only supported file types are read (up to 200 files, 80 MB, per batch).</span></div><div id="impFolderMsg" class="mini${S.fnWarn ? " warn-text" : ""}">${esc(S.fnote || "")}</div>
         <div class="row" style="margin-top:10px"><label class="mini">When a unit is not stated:&nbsp;<select id="impPolicy"><option value="ask" ${S.policy === "ask" ? "selected" : ""}>ask me (nothing is assumed)</option><option value="assume" ${S.policy === "assume" ? "selected" : ""}>use the standard unit and flag it</option></select></label>
         ${S.busy ? `<div class="meter-wrap" style="flex:1"><div class="meter"><i id="impBar" style="width:${Math.round(S.done / Math.max(1, S.total) * 100)}%"></i></div><span class="mini" id="impProg">${S.done} / ${S.total} files</span></div>` : ""}</div>
         <p class="mini" style="margin:8px 0 0">Spreadsheet, CSV, JSON, XML and Word files are read in your browser. PDF text and OCR (scans, photos) load PDF.js / Tesseract from a CDN when first used, need an internet connection, and are less reliable — every OCR value is marked for checking.</p></div>
@@ -4203,20 +4229,21 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       ${S.recs.map(recCard).join("")}` : (S.busy ? "" : `<div class="card empty"><h3>No files yet</h3><p>Drop reports above. Try the synthetic sample files from the README to see how extraction and validation work.</p><button class="btn sm" data-impsample>Load a synthetic sample batch</button></div>`)}
       <div class="card"><h3 class="card-title">Import history</h3>${batches.length ? `<table><thead><tr><th>When</th><th>Batch</th><th>Records</th><th></th></tr></thead><tbody>${batches.map(b => `<tr><td class="mini">${dt(b.ts)}</td><td>${esc(b.name)}<div class="mini">${esc((b.files || []).slice(0, 4).join(", "))}${(b.files || []).length > 4 ? " …" : ""}</div></td><td>${b.count}${b.rolledBack ? ` <span class="pill warn">rolled back</span>` : ""}</td><td>${b.rolledBack || !BTI.can("delete") ? "" : `<button class="btn sm ghost" data-impback="${b.id}">Roll back</button>`}</td></tr>`).join("")}</tbody></table>` : `<p class="mini">No imports yet. Each batch can be rolled back as a whole.</p>`}</div>`;
     const dz = $("#impDrop", el), fi = $("#impFile", el);
-    if (dz) { dz.onclick = () => fi.click(); dz.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } }; ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); })); dz.addEventListener("drop", async e => { const f = await filesFromDrop(e.dataTransfer); processFiles(f); });
-      const fo = $("#impFolder", el); if (fo) fo.onchange = () => { processFiles(onlySupported(Array.from(fo.files))); fo.value = ""; }; fi.onchange = () => { processFiles(fi.files); fi.value = ""; }; }
+    if (dz) { dz.onclick = () => fi.click(); dz.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } }; ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); })); dz.addEventListener("drop", async e => { const f = await filesFromDrop(e.dataTransfer); if (f.found != null) folderNote(el, f); processFiles(f); });
+      const fo = $("#impFolder", el); if (fo) fo.onchange = () => { const f = onlySupported(Array.from(fo.files)); folderNote(el, f); processFiles(f); fo.value = ""; }; fi.onchange = () => { processFiles(fi.files); fi.value = ""; }; }
   }
   const SUP = /\.(pdf|xlsx|xls|csv|txt|json|xml|hl7|astm|docx|zip|jpe?g|png|webp|tiff?)$/i;
-  const onlySupported = a => a.filter(f => SUP.test(f.name)).slice(0, 200);
+  const MAXF = 200;
+  const onlySupported = a => { const all = a.filter(f => SUP.test(f.name)); const out = all.slice(0, MAXF); out.found = all.length; out.skipped = a.length - all.length; return out; };
+  const folderNote = (el, f) => { S.fnWarn = f.found > f.length; const m = document.getElementById("impFolderMsg"); const txt = `${f.found != null ? f.found : f.length} supported file(s) found, ${f.length} read` + (f.found > f.length ? `; ${f.found - f.length} NOT read because the limit is ${MAXF} files per batch — import the rest in a second batch` : "") + (f.skipped ? `; ${f.skipped} unsupported file(s) ignored` : "") + "."; S.fnote = txt; if (m) { m.textContent = txt; m.className = "mini" + (f.found > f.length ? " warn-text" : ""); } if (f.found > f.length && BTI.toast) BTI.toast(txt); };
   /* a dropped folder arrives as a directory entry; walk it (sub-folders included) */
   async function filesFromDrop(dt) {
     const items = dt.items ? Array.from(dt.items) : [];
     if (!items.length || !items[0].webkitGetAsEntry) return Array.from(dt.files);
-    const entries = items.map(i => i.webkitGetAsEntry()).filter(Boolean), out = [];
+    const entries = items.map(i => i.webkitGetAsEntry()).filter(Boolean), out = []; out.found = 0; out.skipped = 0;
     const readAll = r => new Promise(res => { const all = []; const next = () => r.readEntries(b => { if (!b.length) res(all); else { all.push(...b); next(); } }, () => res(all)); next(); });
     async function walk(en) {
-      if (out.length >= 200) return;
-      if (en.isFile) await new Promise(res => en.file(f => { if (SUP.test(f.name)) out.push(f); res(); }, res));
+      if (en.isFile) await new Promise(res => en.file(f => { if (SUP.test(f.name)) { out.found++; if (out.length < MAXF) out.push(f); } else out.skipped++; res(); }, res));
       else if (en.isDirectory) for (const c of await readAll(en.createReader())) await walk(c);
     }
     for (const en of entries) await walk(en);
@@ -5006,13 +5033,13 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   const TM = { card: null, err: "", busy: false };
   const tmCfg = () => BTI.store.get("trainedModel", { url: "" });
   function tmHeaders() { const t = BTI.secrets.get("tm-token"); return t ? { authorization: "Bearer " + t } : {}; }
-  async function tmHealth() { const u = tmCfg().url.replace(/\/+$/, ""); if (!u) throw new Error("Enter the model server URL."); const r = await fetch(u + "/health", { headers: tmHeaders() }); if (!r.ok) throw new Error("Server answered " + r.status + (r.status === 401 ? " — check the token." : "")); return r.json(); }
+  async function tmHealth() { const u = tmCfg().url.replace(/\/+$/, ""); if (!u) throw new Error("Enter the model server URL."); BTI.net.guard(u, "the image-model server"); const r = await fetch(u + "/health", { headers: tmHeaders() }); if (!r.ok) throw new Error("Server answered " + r.status + (r.status === 401 ? " — check the token." : "")); return r.json(); }
   function cropBlob(bbox) {
     const W = M.img.naturalWidth, H = M.img.naturalHeight, pad = 0.15, x = Math.max(0, bbox[0] - bbox[2] * pad), y = Math.max(0, bbox[1] - bbox[3] * pad), w = Math.min(1 - x, bbox[2] * (1 + 2 * pad)), h = Math.min(1 - y, bbox[3] * (1 + 2 * pad));
     const c = document.createElement("canvas"); c.width = Math.max(8, Math.round(w * W)); c.height = Math.max(8, Math.round(h * H)); c.getContext("2d").drawImage(M.img, x * W, y * H, w * W, h * H, 0, 0, c.width, c.height);
     return new Promise(res => c.toBlob(res, "image/png"));
   }
-  async function tmClassify(blob) { const u = tmCfg().url.replace(/\/+$/, ""), fd = new FormData(); fd.append("image", blob, "cell.png"); const r = await fetch(u + "/classify", { method: "POST", headers: tmHeaders(), body: fd }); if (!r.ok) throw new Error("Classification failed: " + r.status); return r.json(); }
+  async function tmClassify(blob) { const u = tmCfg().url.replace(/\/+$/, ""), fd = new FormData(); BTI.net.guard(u, "the image-model server"); fd.append("image", blob, "cell.png"); const r = await fetch(u + "/classify", { method: "POST", headers: tmHeaders(), body: fd }); if (!r.ok) throw new Error("Classification failed: " + r.status); return r.json(); }
   function tmCardHTML() {
     const c = TM.card, cfg = tmCfg(), tmx = c && c.test_metrics || {};
     const done = M.dets.filter(d => d.trained);
@@ -5843,12 +5870,36 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       const settings = {}; SETTING_KEYS.forEach(k => { if (BTI.settings[k] !== undefined) settings[k] = JSON.parse(JSON.stringify(BTI.settings[k])); });
       return { kind: "labprofile-bundle", software: BTI.VERSION, stores, settings };
     },
-    apply(b) {
-      if (!b || b.kind !== "labprofile-bundle") throw new Error("Not a laboratory profile bundle.");
-      STORES.forEach(k => { const v = b.stores ? b.stores[k] : null; if (v == null) BTI.store.del(k); else BTI.store.set(k, v); });
+    /* Strict check of a bundle before it is saved or applied. Returns { errors, warnings }. */
+    validate(b) {
+      const errors = [], warnings = [];
+      if (!b || typeof b !== "object" || Array.isArray(b)) return { errors: ["Not a laboratory profile bundle."], warnings };
+      if (b.kind !== "labprofile-bundle") errors.push("Wrong file kind (expected a laboratory profile bundle).");
+      if (!b.stores || typeof b.stores !== "object" || Array.isArray(b.stores)) errors.push("The profile has no configuration section.");
+      else Object.keys(b.stores).forEach(k => { if (!STORES.includes(k)) errors.push("Unknown configuration section: " + k.slice(0, 40)); else { const v = b.stores[k]; if (v !== null && typeof v !== "object") errors.push("Section " + k + " has the wrong type."); } });
+      if (b.settings !== undefined) { if (!b.settings || typeof b.settings !== "object" || Array.isArray(b.settings)) errors.push("The profile settings section is malformed."); else Object.keys(b.settings).forEach(k => { if (!SETTING_KEYS.includes(k)) errors.push("Unknown setting: " + k.slice(0, 40)); else if (b.settings[k] === null || typeof b.settings[k] !== "object") errors.push("Setting " + k + " has the wrong type."); }); }
+      let size = 0; try { size = JSON.stringify(b).length; } catch (e) { errors.push("The profile cannot be read."); }
+      if (size > 5e6) errors.push("The profile is larger than 5 MB.");
+      if (!b.software) warnings.push("The profile does not say which software version made it.");
+      else if (String(b.software).split(".")[0] !== String(BTI.VERSION).split(".")[0]) warnings.push("It was made by version " + b.software + " (this is " + BTI.VERSION + "); check it after applying.");
+      return { errors, warnings };
+    },
+    /* What applying would do, section by section. Sections absent from the bundle are left unchanged. */
+    preview(b) {
+      const rows = []; const cnt = v => Array.isArray(v) ? v.length + " item(s)" : v && typeof v === "object" ? Object.keys(v).length + " entr(ies)" : "empty";
+      STORES.forEach(k => { if (!b.stores || b.stores[k] === undefined) return; const cur = BTI.store.get(k, null), nw = b.stores[k]; rows.push({ section: k, now: cnt(cur), next: nw === null ? "cleared (reset to built-in)" : cnt(nw), change: JSON.stringify(cur) !== JSON.stringify(nw) }); });
+      SETTING_KEYS.forEach(k => { if (b.settings && b.settings[k] !== undefined) rows.push({ section: "settings." + k, now: "current", next: "replaced", change: JSON.stringify(BTI.settings[k]) !== JSON.stringify(b.settings[k]) }); });
+      return rows;
+    },
+    apply(b, label) {
+      const v = this.validate(b); if (v.errors.length) throw new Error(v.errors[0]);
+      BTI.store.set("labProfileBackup", { at: new Date().toISOString(), before: label || "profile apply", bundle: this.snapshot() }); /* automatic restore point */
+      STORES.forEach(k => { const x = b.stores[k]; if (x === undefined) return; if (x === null) BTI.store.del(k); else BTI.store.set(k, x); });
       SETTING_KEYS.forEach(k => { if (b.settings && b.settings[k] !== undefined) BTI.settings[k] = JSON.parse(JSON.stringify(b.settings[k])); });
       BTI.saveSettings(); if (BTI.refs && BTI.refs.invalidate) BTI.refs.invalidate();
     },
+    backup: () => BTI.store.get("labProfileBackup", null),
+    rollback() { const bk = this.backup(); if (!bk) throw new Error("There is no restore point."); const cur = this.snapshot(); this.apply(bk.bundle, "rollback"); BTI.store.set("labProfileBackup", { at: new Date().toISOString(), before: "rollback (undo available)", bundle: cur }); },
     list: () => BTI.store.get("labProfiles", []),
     save(name, note) {
       const l = this.list(), p = { id: "lp" + Date.now().toString(36), name: String(name).trim(), note: note || "", created: new Date().toISOString(), by: BTI.settings.role || "", bundle: this.snapshot() };
@@ -5862,14 +5913,15 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const l = BTI.labProfiles.list(), act = BTI.store.get("labProfileActive", ""), can = BTI.can("config");
     el.innerHTML = `<div class="card"><h2 class="card-title">Laboratory profiles</h2><p class="mini">A profile is a named bundle of one laboratory's settings: reference sets and ranges, units, formula library, interpretation rules, analyser mappings, aliases, QC rules, age bands, morphology grading and engine switches. Patient records and API keys are never included. Applying a profile replaces the current configuration (it reloads the page). Imported profiles are never activated automatically.</p>
       ${can ? "" : '<div class="alert warn"><b>View only</b>Applying or saving profiles needs the administrator role.</div>'}
-      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Name<input id="lpName" placeholder="e.g. Main lab, Sysmex XN"></label><label class="mini">Note<input id="lpNote" placeholder="what is different about it" style="min-width:240px"></label><button class="btn primary" id="lpSave" ${can ? "" : "disabled"}>Save current configuration as profile</button><label class="btn">Import profile…<input type="file" id="lpIn" accept=".json" hidden></label></div><div class="mini" id="lpMsg" style="margin-top:6px"></div></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Name<input id="lpName" placeholder="e.g. Main lab, Sysmex XN"></label><label class="mini">Note<input id="lpNote" placeholder="what is different about it" style="min-width:240px"></label><button class="btn primary" id="lpSave" ${can ? "" : "disabled"}>Save current configuration as profile</button><label class="btn">Import profile…<input type="file" id="lpIn" accept=".json" hidden></label>${BTI.labProfiles.backup() ? `<button class="btn" id="lpUndo" ${can ? "" : "disabled"}>Restore previous configuration (${esc(BTI.labProfiles.backup().at.slice(0, 16).replace("T", " "))})</button>` : ""}</div><div class="mini" id="lpMsg" style="margin-top:6px"></div></div>
     <div class="card"><h3 class="card-title">Saved profiles</h3>${l.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Note</th><th>Saved</th><th>Contains</th><th></th></tr></thead><tbody>${l.map(p => { const s = p.bundle.stores || {}; const n = k => Array.isArray(s[k]) ? s[k].length : s[k] ? Object.keys(s[k]).length : 0; return `<tr><td><b>${esc(p.name)}</b>${p.id === act ? ' <span class="tag s-ok">last applied</span>' : ""}</td><td>${esc(p.note)}</td><td>${esc((p.updated || p.created || "").slice(0, 10))}</td><td class="mini">${n("refSets")} ref sets · ${n("formulas")} formula edits · ${n("analyzers")} analysers · ${n("aliases")} aliases</td><td class="row" style="gap:4px"><button class="btn sm" data-lp="apply|${p.id}" ${can ? "" : "disabled"}>Apply</button><button class="btn sm ghost" data-lp="upd|${p.id}" ${can ? "" : "disabled"}>Update from current</button><button class="btn sm ghost" data-lp="exp|${p.id}">Export</button><button class="btn sm ghost" data-lp="del|${p.id}" ${can ? "" : "disabled"}>Delete</button></td></tr>`; }).join("")}</tbody></table></div>` : '<p class="mini">No profiles saved yet.</p>'}</div>`;
     const msg = t => { $("#lpMsg", el).textContent = t; };
     $("#lpSave", el).onclick = () => { try { BTI.labProfiles.save($("#lpName", el).value, $("#lpNote", el).value); profilesPage(el); } catch (e) { msg(e.message); } };
-    $("#lpIn", el).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.kind !== "labprofile" || !j.profile || !j.profile.bundle) throw new Error("Not a laboratory profile file."); const l2 = BTI.labProfiles.list(); l2.push(Object.assign({}, j.profile, { id: "lp" + Date.now().toString(36), note: (j.profile.note || "") + " (imported, not applied)" })); BTI.store.set("labProfiles", l2); BTI.audit("labprofile.import", j.profile.name); profilesPage(el); } catch (x) { msg("Could not import: " + x.message); } };
+    const un = $("#lpUndo", el); if (un) un.onclick = () => { if (!BTI.can("config") || !confirm("Restore the configuration saved before the last change? (You can undo this too.)")) return; try { BTI.labProfiles.rollback(); BTI.audit("labprofile.rollback", ""); msg("Restored. Reloading…"); setTimeout(() => location.reload(), 600); } catch (e) { msg(e.message); } };
+    $("#lpIn", el).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.kind !== "labprofile" || !j.profile || !j.profile.bundle) throw new Error("Not a laboratory profile file."); const vv = BTI.labProfiles.validate(j.profile.bundle); if (vv.errors.length) throw new Error(vv.errors.slice(0, 3).join(" ")); const l2 = BTI.labProfiles.list(); l2.push(Object.assign({}, j.profile, { id: "lp" + Date.now().toString(36), note: (j.profile.note || "") + " (imported, not applied)" })); BTI.store.set("labProfiles", l2); BTI.audit("labprofile.import", j.profile.name); profilesPage(el); } catch (x) { msg("Could not import: " + x.message); } };
     el.querySelectorAll("[data-lp]").forEach(b => b.onclick = () => {
       const [a, id] = b.dataset.lp.split("|"), p = BTI.labProfiles.list().find(x => x.id === id); if (!p) return;
-      if (a === "apply") { if (!BTI.can("config")) return; if (!confirm(`Replace the current configuration with "${p.name}"? Patient records are not changed.`)) return; BTI.labProfiles.apply(p.bundle); BTI.store.set("labProfileActive", id); BTI.audit("labprofile.apply", p.name); msg("Applied. Reloading…"); setTimeout(() => location.reload(), 600); }
+      if (a === "apply") { if (!BTI.can("config")) return; const vv = BTI.labProfiles.validate(p.bundle); if (vv.errors.length) { msg("Cannot apply: " + vv.errors[0]); return; } const pv = BTI.labProfiles.preview(p.bundle), ch = pv.filter(r => r.change); if (!confirm(`Apply "${p.name}"?\n\n${ch.length ? ch.map(r => "• " + r.section + ": " + r.now + " → " + r.next).join("\n") : "No section would change."}\n\nSections not in the profile stay as they are. Patient records are not changed. A restore point is saved so you can undo this.${vv.warnings.length ? "\n\nWarning: " + vv.warnings.join(" ") : ""}`)) return; BTI.labProfiles.apply(p.bundle, "apply " + p.name); BTI.store.set("labProfileActive", id); BTI.audit("labprofile.apply", p.name); msg("Applied. Reloading…"); setTimeout(() => location.reload(), 600); }
       else if (a === "upd") { if (confirm(`Overwrite "${p.name}" with the current configuration?`)) { BTI.labProfiles.update(id); profilesPage(el); } }
       else if (a === "exp") BTI.util.download("labprofile_" + p.name.replace(/\W+/g, "_") + ".json", JSON.stringify({ kind: "labprofile", exported: new Date().toISOString(), software: BTI.VERSION, profile: p }, null, 1), "application/json");
       else if (a === "del") { if (confirm(`Delete profile "${p.name}"?`)) { BTI.labProfiles.remove(id); profilesPage(el); } }
@@ -6002,37 +6054,56 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   const pairs = t => { const n = nums(t); const out = []; for (let i = 0; i + 1 < n.length; i += 2) out.push([n[i], n[i + 1]]); return out; };
   const r4 = x => (isFinite(x) ? +x.toFixed(4) : null);
 
+  /* Every result must be a finite number, and a pass/fail is only ever given when the value and the limit are both finite. Otherwise: an error, never a pass. */
+  const bad = (...xs) => xs.some(x => typeof x !== "number" || !isFinite(x));
+  const ERR = m => ({ error: m });
+  const verdict = (value, limit, higherIsWorse) => (bad(limit) ? null : bad(value) ? undefined : (higherIsWorse ? value <= limit + 1e-9 : value >= limit - 1e-9));
   const V = BTI.verify = {
     /* repeatability / within-run precision: mean, SD, CV% against a claimed CV% */
     precision(vals, claimCV) {
-      if (vals.length < 2) return { error: "Need at least 2 replicates (20 is usual)." };
-      const m = mean(vals), s = sd(vals), cv = m ? s / Math.abs(m) * 100 : NaN;
-      return { n: vals.length, mean: r4(m), sd: r4(s), cv: r4(cv), claim: claimCV, pass: claimCV == null || isNaN(claimCV) ? null : cv <= claimCV };
+      if (vals.length < 2) return ERR("Need at least 2 replicates (20 is usual).");
+      const m = mean(vals), s = sd(vals);
+      if (!m) return ERR("The mean is zero, so a CV% cannot be calculated.");
+      const cv = s / Math.abs(m) * 100; if (bad(m, s, cv)) return ERR("The data do not give a finite mean, SD and CV%.");
+      const pass = verdict(cv, claimCV, true);
+      return { n: vals.length, mean: r4(m), sd: r4(s), cv: r4(cv), claim: bad(claimCV) ? null : claimCV, pass: pass === undefined ? null : pass };
     },
     /* method comparison: pairs of (candidate, comparator). Mean difference, % bias, Bland-Altman limits, Pearson r, least-squares line */
     comparison(p, allowBiasPct) {
-      if (p.length < 3) return { error: "Need at least 3 pairs (40 is usual)." };
+      if (p.length < 3) return ERR("Need at least 3 pairs (40 is usual).");
       const x = p.map(a => a[1]), y = p.map(a => a[0]), d = p.map(a => a[0] - a[1]), md = mean(d), sdd = sd(d), mx = mean(x), my = mean(y);
       let sxy = 0, sxx = 0, syy = 0; p.forEach(a => { sxy += (a[1] - mx) * (a[0] - my); sxx += (a[1] - mx) ** 2; syy += (a[0] - my) ** 2; });
-      const slope = sxx ? sxy / sxx : NaN, bias = mx ? md / mx * 100 : NaN;
-      return { n: p.length, meanDiff: r4(md), biasPct: r4(bias), loa: [r4(md - 1.96 * sdd), r4(md + 1.96 * sdd)], r: r4(sxy / Math.sqrt(sxx * syy)), slope: r4(slope), intercept: r4(my - slope * mx), allow: allowBiasPct, pass: allowBiasPct == null || isNaN(allowBiasPct) ? null : Math.abs(bias) <= allowBiasPct };
+      if (!sxx) return ERR("The comparator values do not vary, so a comparison line cannot be fitted.");
+      if (!mx) return ERR("The mean comparator value is zero, so a % bias cannot be calculated.");
+      const slope = sxy / sxx, bias = md / mx * 100, r = syy ? sxy / Math.sqrt(sxx * syy) : NaN;
+      if (bad(md, sdd, slope, bias)) return ERR("The data do not give finite bias and agreement statistics.");
+      const pass = verdict(Math.abs(bias), allowBiasPct, true);
+      return { n: p.length, meanDiff: r4(md), biasPct: r4(bias), loa: [r4(md - 1.96 * sdd), r4(md + 1.96 * sdd)], r: bad(r) ? null : r4(r), slope: r4(slope), intercept: r4(my - slope * mx), allow: bad(allowBiasPct) ? null : allowBiasPct, pass: pass === undefined ? null : pass };
     },
-    /* linearity: pairs of (expected, measured) */
+    /* linearity: pairs of (expected, measured). % deviation is undefined where expected is 0, so those points are left out and reported. */
     linearity(p, allowDevPct) {
-      if (p.length < 3) return { error: "Need at least 3 levels (5 is usual)." };
+      if (p.length < 3) return ERR("Need at least 3 levels (5 is usual).");
       const x = p.map(a => a[0]), y = p.map(a => a[1]), mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0; p.forEach(a => { sxy += (a[0] - mx) * (a[1] - my); sxx += (a[0] - mx) ** 2; syy += (a[1] - my) ** 2; });
-      const slope = sxy / sxx, icpt = my - slope * mx, dev = p.map(a => a[0] ? (a[1] - a[0]) / a[0] * 100 : NaN), maxDev = Math.max(...dev.filter(isFinite).map(Math.abs));
-      return { n: p.length, slope: r4(slope), intercept: r4(icpt), r2: r4(sxy * sxy / (sxx * syy)), maxDevPct: r4(maxDev), allow: allowDevPct, pass: allowDevPct == null || isNaN(allowDevPct) ? null : maxDev <= allowDevPct };
+      if (!sxx) return ERR("The expected values do not vary, so linearity cannot be assessed.");
+      const usable = p.filter(a => a[0] !== 0); if (!usable.length) return ERR("Every expected value is zero, so a % deviation cannot be calculated.");
+      const slope = sxy / sxx, icpt = my - slope * mx, r2 = syy ? sxy * sxy / (sxx * syy) : NaN, maxDev = Math.max(...usable.map(a => Math.abs((a[1] - a[0]) / a[0] * 100)));
+      if (bad(slope, icpt, maxDev)) return ERR("The data do not give a finite slope, intercept and deviation.");
+      const pass = verdict(maxDev, allowDevPct, true);
+      return { n: p.length, slope: r4(slope), intercept: r4(icpt), r2: bad(r2) ? null : r4(r2), maxDevPct: r4(maxDev), skippedZeroExpected: p.length - usable.length, allow: bad(allowDevPct) ? null : allowDevPct, pass: pass === undefined ? null : pass };
     },
     /* carry-over from three high then three low replicates: (L1 - L3) / (H3 - L3) x 100 */
-    carryover(h, l) {
-      if (h.length < 3 || l.length < 3) return { error: "Need three high and three low results, in run order." };
-      const den = h[2] - l[2]; return { carryoverPct: den ? r4((l[0] - l[2]) / den * 100) : null };
+    carryover(h, l, allowPct) {
+      if (h.length < 3 || l.length < 3) return ERR("Need three high and three low results, in run order.");
+      const den = h[2] - l[2]; if (!den) return ERR("The third high and third low results are equal, so carry-over cannot be calculated.");
+      const c = (l[0] - l[2]) / den * 100; if (bad(c)) return ERR("The data do not give a finite carry-over.");
+      const pass = verdict(Math.abs(c), allowPct, true);
+      return { carryoverPct: r4(c), allow: bad(allowPct) ? null : allowPct, pass: pass === undefined ? null : pass };
     },
     /* reference-interval verification: how many of the verification samples fall outside the interval being verified */
     refcheck(vals, lo, hi, maxOutsidePct) {
-      if (vals.length < 20) return { error: "At least 20 samples from reference individuals are needed." };
-      const out = vals.filter(v => v < lo || v > hi).length, pct = out / vals.length * 100, lim = maxOutsidePct == null || isNaN(maxOutsidePct) ? 10 : maxOutsidePct;
+      if (vals.length < 20) return ERR("At least 20 samples from reference individuals are needed.");
+      if (bad(lo, hi) || lo >= hi) return ERR("Enter a valid interval: low must be below high.");
+      const out = vals.filter(v => v < lo || v > hi).length, pct = out / vals.length * 100, lim = bad(maxOutsidePct) ? 10 : maxOutsidePct;
       return { n: vals.length, outside: out, outsidePct: r4(pct), limitPct: lim, pass: pct <= lim, note: "The common 2-of-20 rule corresponds to 10%. If it fails, test another 20 samples before rejecting the interval." };
     }
   };
@@ -6042,7 +6113,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     precision: { label: "Precision (repeatability)", fields: [["vals", "Replicate results (one level, same run)"], ["limit", "Claimed maximum CV %", "num"]], run: i => V.precision(nums(i.vals), i.limit === "" ? NaN : +i.limit) },
     comparison: { label: "Method comparison / bias", fields: [["pairs", "Pairs: candidate method then comparator, e.g. 13.1 13.0 8.2 8.0 …"], ["limit", "Allowable bias %", "num"]], run: i => V.comparison(pairs(i.pairs), i.limit === "" ? NaN : +i.limit) },
     linearity: { label: "Linearity", fields: [["pairs", "Pairs: expected then measured, e.g. 2 2.1 4 4.0 …"], ["limit", "Allowable deviation %", "num"]], run: i => V.linearity(pairs(i.pairs), i.limit === "" ? NaN : +i.limit) },
-    carryover: { label: "Carry-over", fields: [["high", "Three high results, in run order"], ["low", "Three low results, in run order"]], run: i => V.carryover(nums(i.high), nums(i.low)) },
+    carryover: { label: "Carry-over", fields: [["high", "Three high results, in run order"], ["low", "Three low results, in run order"], ["limit", "Allowable carry-over %", "num"]], run: i => V.carryover(nums(i.high), nums(i.low), i.limit === "" ? NaN : +i.limit) },
     refcheck: { label: "Reference interval check", fields: [["vals", "Results from at least 20 reference individuals"], ["lo", "Interval low", "num"], ["hi", "Interval high", "num"], ["limit", "Allowed outside % (default 10)", "num"]], run: i => V.refcheck(nums(i.vals), +i.lo, +i.hi, i.limit === "" ? NaN : +i.limit) }
   };
   const records = () => BTI.store.get("verifyRecords", []);
@@ -6221,6 +6292,22 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       add("SBX-02", "Sandbox", "Interval sandbox flags only the values whose flag changes", "12-16 -> 11-15 on 11.5, 15.5", "11.5 changes; 15.5 changes", () => { const r = BTI.sandbox.compareRange([12, 16], [11, 15], [11.5, 15.5]); return r.map(x => x.v + (x.changed ? " changes" : " same")).join("; "); });
       add("SBX-03", "Sandbox", "A missing input shows as missing, never as zero", "mcv=70 only", "NaN", () => { const r = BTI.sandbox.evalFormula("mcv/rbc", "rbc>0", { mcv: 70 }); return Number.isNaN(r.v) ? "NaN" : String(r.v); });
       add("LAB-01", "Laboratory profile", "A profile bundle excludes API keys and patient records", "snapshot keys", "no ai, no records", () => { const b = BTI.labProfiles.snapshot(); const k = JSON.stringify(Object.keys(b.stores).concat(Object.keys(b.settings))); return /"ai"|records|middleware/.test(k) ? "leaks" : "no ai, no records"; });
+      add("VER-07", "Method verification", "Linearity with all-zero expected values is an error, never a pass (reviewer case)", "0,0 / 0,1 / 0,2 at 5%", "error", () => { const r = BTI.verify.linearity([[0, 0], [0, 1], [0, 2]], 5); return r.error && r.pass !== true ? "error" : "PASS-LEAK"; });
+      add("VER-08", "Method verification", "Constant expected values, constant comparator, zero mean and equal H3/L3 are all refused", "four degenerate sets", "4 errors", () => { const e = [BTI.verify.linearity([[2, 1], [2, 2], [2, 3]], 5), BTI.verify.comparison([[1, 2], [2, 2], [3, 2]], 5), BTI.verify.precision([0, 0, 0], 5), BTI.verify.carryover([5, 5, 5], [2, 1, 5], 5)]; return e.filter(x => x.error).length + " errors"; });
+      add("VER-09", "Method verification", "No pass is reported without a usable acceptance limit", "valid data, blank limit", "null", () => String(BTI.verify.linearity([[1, 1], [2, 2], [4, 4]], NaN).pass));
+      add("VER-10", "Method verification", "Carry-over has an acceptance limit and a pass/fail", "1.01% vs 5% and vs 0.5%", "true,false", () => BTI.verify.carryover([100, 100, 100], [2, 1, 1], 5).pass + "," + BTI.verify.carryover([100, 100, 100], [2, 1, 1], 0.5).pass);
+      add("VER-11", "Method verification", "A value exactly at the limit passes despite floating-point rounding", "deviation 5.000000000000004 vs 5", "true", () => String(BTI.verify.linearity([[2, 2.1], [4, 4], [8, 8]], 5).pass));
+      add("LAB-02", "Laboratory profile", "Hostile or malformed profile bundles are rejected before saving", "7 bad bundles", "all rejected", () => { const bad = [null, [], {}, { kind: "labprofile-bundle" }, { kind: "labprofile-bundle", stores: { evil: 1 } }, { kind: "labprofile-bundle", stores: { formulas: "x" } }, { kind: "labprofile-bundle", stores: {}, settings: { ai: {} } }]; return bad.every(b => BTI.labProfiles.validate(b).errors.length) ? "all rejected" : "accepted one"; });
+      add("LAB-03", "Laboratory profile", "Applying a partial profile leaves other sections alone, saves a restore point, and rollback restores the old state", "formulas cleared; refSets not in bundle", "refSets kept, formulas gone, then restored", () => {
+        const st = BTI.store, keepRef = st.get("refSets", null), keepF = st.get("formulas", null), keepBk = st.get("labProfileBackup", null);
+        try {
+          st.set("refSets", ["keep"]); st.set("formulas", { a: 1 });
+          BTI.labProfiles.apply({ kind: "labprofile-bundle", software: BTI.VERSION, stores: { formulas: null }, settings: {} });
+          const mid = JSON.stringify(st.get("refSets", null)) + "/" + JSON.stringify(st.get("formulas", "gone")) + "/" + !!BTI.labProfiles.backup();
+          BTI.labProfiles.rollback(); const end = JSON.stringify(st.get("formulas", "gone"));
+          return mid === '["keep"]/"gone"/true' && end === '{"a":1}' ? "refSets kept, formulas gone, then restored" : mid + " | " + end;
+        } finally { keepRef == null ? st.del("refSets") : st.set("refSets", keepRef); keepF == null ? st.del("formulas") : st.set("formulas", keepF); keepBk == null ? st.del("labProfileBackup") : st.set("labProfileBackup", keepBk); }
+      });
       add("AI-03", "AI", "Data-URL splitting for image attachments", "data:image/jpeg;base64,AAAA", "image/jpeg|AAAA", () => { const x = BTI.ai.splitDataUrl("data:image/jpeg;base64,AAAA"); return x.mime + "|" + x.data; });
     }
 

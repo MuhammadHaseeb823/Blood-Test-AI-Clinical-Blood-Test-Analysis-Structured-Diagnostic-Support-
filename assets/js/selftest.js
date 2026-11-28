@@ -87,6 +87,22 @@
       add("SBX-02", "Sandbox", "Interval sandbox flags only the values whose flag changes", "12-16 -> 11-15 on 11.5, 15.5", "11.5 changes; 15.5 changes", () => { const r = BTI.sandbox.compareRange([12, 16], [11, 15], [11.5, 15.5]); return r.map(x => x.v + (x.changed ? " changes" : " same")).join("; "); });
       add("SBX-03", "Sandbox", "A missing input shows as missing, never as zero", "mcv=70 only", "NaN", () => { const r = BTI.sandbox.evalFormula("mcv/rbc", "rbc>0", { mcv: 70 }); return Number.isNaN(r.v) ? "NaN" : String(r.v); });
       add("LAB-01", "Laboratory profile", "A profile bundle excludes API keys and patient records", "snapshot keys", "no ai, no records", () => { const b = BTI.labProfiles.snapshot(); const k = JSON.stringify(Object.keys(b.stores).concat(Object.keys(b.settings))); return /"ai"|records|middleware/.test(k) ? "leaks" : "no ai, no records"; });
+      add("VER-07", "Method verification", "Linearity with all-zero expected values is an error, never a pass (reviewer case)", "0,0 / 0,1 / 0,2 at 5%", "error", () => { const r = BTI.verify.linearity([[0, 0], [0, 1], [0, 2]], 5); return r.error && r.pass !== true ? "error" : "PASS-LEAK"; });
+      add("VER-08", "Method verification", "Constant expected values, constant comparator, zero mean and equal H3/L3 are all refused", "four degenerate sets", "4 errors", () => { const e = [BTI.verify.linearity([[2, 1], [2, 2], [2, 3]], 5), BTI.verify.comparison([[1, 2], [2, 2], [3, 2]], 5), BTI.verify.precision([0, 0, 0], 5), BTI.verify.carryover([5, 5, 5], [2, 1, 5], 5)]; return e.filter(x => x.error).length + " errors"; });
+      add("VER-09", "Method verification", "No pass is reported without a usable acceptance limit", "valid data, blank limit", "null", () => String(BTI.verify.linearity([[1, 1], [2, 2], [4, 4]], NaN).pass));
+      add("VER-10", "Method verification", "Carry-over has an acceptance limit and a pass/fail", "1.01% vs 5% and vs 0.5%", "true,false", () => BTI.verify.carryover([100, 100, 100], [2, 1, 1], 5).pass + "," + BTI.verify.carryover([100, 100, 100], [2, 1, 1], 0.5).pass);
+      add("VER-11", "Method verification", "A value exactly at the limit passes despite floating-point rounding", "deviation 5.000000000000004 vs 5", "true", () => String(BTI.verify.linearity([[2, 2.1], [4, 4], [8, 8]], 5).pass));
+      add("LAB-02", "Laboratory profile", "Hostile or malformed profile bundles are rejected before saving", "7 bad bundles", "all rejected", () => { const bad = [null, [], {}, { kind: "labprofile-bundle" }, { kind: "labprofile-bundle", stores: { evil: 1 } }, { kind: "labprofile-bundle", stores: { formulas: "x" } }, { kind: "labprofile-bundle", stores: {}, settings: { ai: {} } }]; return bad.every(b => BTI.labProfiles.validate(b).errors.length) ? "all rejected" : "accepted one"; });
+      add("LAB-03", "Laboratory profile", "Applying a partial profile leaves other sections alone, saves a restore point, and rollback restores the old state", "formulas cleared; refSets not in bundle", "refSets kept, formulas gone, then restored", () => {
+        const st = BTI.store, keepRef = st.get("refSets", null), keepF = st.get("formulas", null), keepBk = st.get("labProfileBackup", null);
+        try {
+          st.set("refSets", ["keep"]); st.set("formulas", { a: 1 });
+          BTI.labProfiles.apply({ kind: "labprofile-bundle", software: BTI.VERSION, stores: { formulas: null }, settings: {} });
+          const mid = JSON.stringify(st.get("refSets", null)) + "/" + JSON.stringify(st.get("formulas", "gone")) + "/" + !!BTI.labProfiles.backup();
+          BTI.labProfiles.rollback(); const end = JSON.stringify(st.get("formulas", "gone"));
+          return mid === '["keep"]/"gone"/true' && end === '{"a":1}' ? "refSets kept, formulas gone, then restored" : mid + " | " + end;
+        } finally { keepRef == null ? st.del("refSets") : st.set("refSets", keepRef); keepF == null ? st.del("formulas") : st.set("formulas", keepF); keepBk == null ? st.del("labProfileBackup") : st.set("labProfileBackup", keepBk); }
+      });
       add("AI-03", "AI", "Data-URL splitting for image attachments", "data:image/jpeg;base64,AAAA", "image/jpeg|AAAA", () => { const x = BTI.ai.splitDataUrl("data:image/jpeg;base64,AAAA"); return x.mime + "|" + x.data; });
     }
 

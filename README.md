@@ -1,4 +1,4 @@
-# Blood Test Insight (v3.10.0)
+# Blood Test Insight (v3.10.1)
 
 [![tests](https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-/actions/workflows/tests.yml/badge.svg)](https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-/actions)
 
@@ -49,7 +49,7 @@ Six engines stay separate: formula, rule, AI, ML, manual morphology, AI morpholo
 
 ## Middleware
 ```
-ANTHROPIC_API_KEY=... AUTH_TOKEN=secret node middleware/server.js   # or OPENAI_API_KEY / GEMINI_API_KEY
+ANTHROPIC_API_KEY=... AUTH_TOKEN=use-a-long-random-token-16+chars ALLOWED_ORIGIN=https://your-site.example node middleware/server.js   # or OPENAI_API_KEY / GEMINI_API_KEY
 ```
 Routes: `GET /health`, `POST /api/analyse`, `POST /api/explain` (also `/api/interpret`, `/api/morphology`). Set Settings → Middleware to its URL; keys never reach the browser.
 

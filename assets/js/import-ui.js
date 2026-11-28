@@ -68,7 +68,7 @@
     const batches = BTI.db.batches().slice().reverse();
     el.innerHTML = `<div class="page-head"><div><h2>Batch import</h2><p class="sub">Import many laboratory reports at once. Results are extracted, matched to parameters and units, validated and shown for your confirmation — nothing is imported silently and different patients are never merged without your confirmation.</p></div></div>
       <div class="card"><div class="drop-zone" id="impDrop" tabindex="0" role="button" aria-label="Choose files to import"><b>Drop files here</b> or <u>browse</u><small>PDF · XLSX · CSV · TXT · JSON · XML · HL7 · DOCX · JPG/PNG (scans use OCR) — 10, 50 or 100 files at a time</small><input type="file" id="impFile" multiple accept="${ACCEPT}" hidden></div>
-        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">Choose a folder…<input type="file" id="impFolder" webkitdirectory multiple hidden></label><span class="mini">Sub-folders are included. Only supported file types are read (up to 200 files, 80 MB).</span></div>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">Choose a folder…<input type="file" id="impFolder" webkitdirectory multiple hidden></label><span class="mini">Sub-folders are included. Only supported file types are read (up to 200 files, 80 MB, per batch).</span></div><div id="impFolderMsg" class="mini${S.fnWarn ? " warn-text" : ""}">${esc(S.fnote || "")}</div>
         <div class="row" style="margin-top:10px"><label class="mini">When a unit is not stated:&nbsp;<select id="impPolicy"><option value="ask" ${S.policy === "ask" ? "selected" : ""}>ask me (nothing is assumed)</option><option value="assume" ${S.policy === "assume" ? "selected" : ""}>use the standard unit and flag it</option></select></label>
         ${S.busy ? `<div class="meter-wrap" style="flex:1"><div class="meter"><i id="impBar" style="width:${Math.round(S.done / Math.max(1, S.total) * 100)}%"></i></div><span class="mini" id="impProg">${S.done} / ${S.total} files</span></div>` : ""}</div>
         <p class="mini" style="margin:8px 0 0">Spreadsheet, CSV, JSON, XML and Word files are read in your browser. PDF text and OCR (scans, photos) load PDF.js / Tesseract from a CDN when first used, need an internet connection, and are less reliable — every OCR value is marked for checking.</p></div>
@@ -78,20 +78,21 @@
       ${S.recs.map(recCard).join("")}` : (S.busy ? "" : `<div class="card empty"><h3>No files yet</h3><p>Drop reports above. Try the synthetic sample files from the README to see how extraction and validation work.</p><button class="btn sm" data-impsample>Load a synthetic sample batch</button></div>`)}
       <div class="card"><h3 class="card-title">Import history</h3>${batches.length ? `<table><thead><tr><th>When</th><th>Batch</th><th>Records</th><th></th></tr></thead><tbody>${batches.map(b => `<tr><td class="mini">${dt(b.ts)}</td><td>${esc(b.name)}<div class="mini">${esc((b.files || []).slice(0, 4).join(", "))}${(b.files || []).length > 4 ? " …" : ""}</div></td><td>${b.count}${b.rolledBack ? ` <span class="pill warn">rolled back</span>` : ""}</td><td>${b.rolledBack || !BTI.can("delete") ? "" : `<button class="btn sm ghost" data-impback="${b.id}">Roll back</button>`}</td></tr>`).join("")}</tbody></table>` : `<p class="mini">No imports yet. Each batch can be rolled back as a whole.</p>`}</div>`;
     const dz = $("#impDrop", el), fi = $("#impFile", el);
-    if (dz) { dz.onclick = () => fi.click(); dz.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } }; ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); })); dz.addEventListener("drop", async e => { const f = await filesFromDrop(e.dataTransfer); processFiles(f); });
-      const fo = $("#impFolder", el); if (fo) fo.onchange = () => { processFiles(onlySupported(Array.from(fo.files))); fo.value = ""; }; fi.onchange = () => { processFiles(fi.files); fi.value = ""; }; }
+    if (dz) { dz.onclick = () => fi.click(); dz.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } }; ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); })); dz.addEventListener("drop", async e => { const f = await filesFromDrop(e.dataTransfer); if (f.found != null) folderNote(el, f); processFiles(f); });
+      const fo = $("#impFolder", el); if (fo) fo.onchange = () => { const f = onlySupported(Array.from(fo.files)); folderNote(el, f); processFiles(f); fo.value = ""; }; fi.onchange = () => { processFiles(fi.files); fi.value = ""; }; }
   }
   const SUP = /\.(pdf|xlsx|xls|csv|txt|json|xml|hl7|astm|docx|zip|jpe?g|png|webp|tiff?)$/i;
-  const onlySupported = a => a.filter(f => SUP.test(f.name)).slice(0, 200);
+  const MAXF = 200;
+  const onlySupported = a => { const all = a.filter(f => SUP.test(f.name)); const out = all.slice(0, MAXF); out.found = all.length; out.skipped = a.length - all.length; return out; };
+  const folderNote = (el, f) => { S.fnWarn = f.found > f.length; const m = document.getElementById("impFolderMsg"); const txt = `${f.found != null ? f.found : f.length} supported file(s) found, ${f.length} read` + (f.found > f.length ? `; ${f.found - f.length} NOT read because the limit is ${MAXF} files per batch — import the rest in a second batch` : "") + (f.skipped ? `; ${f.skipped} unsupported file(s) ignored` : "") + "."; S.fnote = txt; if (m) { m.textContent = txt; m.className = "mini" + (f.found > f.length ? " warn-text" : ""); } if (f.found > f.length && BTI.toast) BTI.toast(txt); };
   /* a dropped folder arrives as a directory entry; walk it (sub-folders included) */
   async function filesFromDrop(dt) {
     const items = dt.items ? Array.from(dt.items) : [];
     if (!items.length || !items[0].webkitGetAsEntry) return Array.from(dt.files);
-    const entries = items.map(i => i.webkitGetAsEntry()).filter(Boolean), out = [];
+    const entries = items.map(i => i.webkitGetAsEntry()).filter(Boolean), out = []; out.found = 0; out.skipped = 0;
     const readAll = r => new Promise(res => { const all = []; const next = () => r.readEntries(b => { if (!b.length) res(all); else { all.push(...b); next(); } }, () => res(all)); next(); });
     async function walk(en) {
-      if (out.length >= 200) return;
-      if (en.isFile) await new Promise(res => en.file(f => { if (SUP.test(f.name)) out.push(f); res(); }, res));
+      if (en.isFile) await new Promise(res => en.file(f => { if (SUP.test(f.name)) { out.found++; if (out.length < MAXF) out.push(f); } else out.skipped++; res(); }, res));
       else if (en.isDirectory) for (const c of await readAll(en.createReader())) await walk(c);
     }
     for (const en of entries) await walk(en);
