@@ -10,7 +10,7 @@
 | Import | Parsers tested on small synthetic fixtures | Testing on real analyser/LIS output at scale |
 | AI explanations | Mocked-endpoint tests; automatic answer checker (missing sections, numbers not in the supplied data) | Accuracy of any model's explanations; live-provider soak testing |
 | Image models | None shipped. `ml-training/` scripts are syntax-checked only | Any training or evaluation on real images |
-| Security | Roles are interface-level only | Authentication, authorisation and audit on a server |
+| Security | Roles are interface-level only; the optional middleware has a shared token but no user accounts | Per-user authentication, server-enforced authorisation and server-side audit |
 
 Intended use: teaching, method exploration and research prototyping with synthetic or properly de-identified, openly licensed data.
 Not intended for: patient care, triage or any decision about a person's health.

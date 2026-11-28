@@ -9,6 +9,7 @@ Fixes from an independent review of 3.10.0.
 - **ZIP import:** declared sizes are checked before decompression, inflate is capped, CRC and size are verified, unsafe paths and ZIP64 are rejected.
 - **Folder import:** reports supported files found, read and not read (200-file cap).
 - New reproducible tests: `tests/fuzz.js` (seeded), `tests/zip-adversarial.js`, `tests/middleware-test.js`, `tests/browser/pages.js` (31 pages, desktop and phone), `tests/browser/features.js`. 93 self-tests (was 86).
+- Docs: authentication wording clarified (shared-token middleware, no user accounts); "dependency-free" clarified (optional PDF/OCR use a CDN).
 - Metadata: CITATION.cff release date aligned with this changelog.
 
 ## 3.10.0 (2026-11-28)
