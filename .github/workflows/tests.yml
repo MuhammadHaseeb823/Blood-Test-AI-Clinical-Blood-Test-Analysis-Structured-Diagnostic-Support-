@@ -8,5 +8,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tests/run-tests.js
+      - run: node tests/zip-adversarial.js
+      - run: node tests/middleware-test.js
+      - run: node tests/fuzz.js
       - run: node tests/build-single.js
       - run: for f in ml-training/*.py; do python3 -m py_compile "$f"; done

@@ -4,7 +4,7 @@
 
 | Area | What has been done | What has not |
 |---|---|---|
-| Code correctness | 86 automated self-tests (`node tests/run-tests.js`), browser end-to-end checks on mocked inputs | Independent code review; testing on every browser |
+| Code correctness | 93 automated self-tests (`node tests/run-tests.js`); seeded fuzz, adversarial-ZIP and middleware tests (`tests/*.js`); Playwright page and feature tests (`tests/browser/`), all on mocked inputs | Independent code review; testing on every browser |
 | Rules and patterns | 10 synthetic textbook-style cases (VAL-01..12) check that the code applies the stated rules | Comparison against real, de-identified patient results; sign-off by a clinical pathologist |
 | Reference ranges | Internal ranges are labelled "illustrative, not validated"; per-set metadata and citations are supported | Verification against a laboratory's own population and analyser |
 | Import | Parsers tested on small synthetic fixtures | Testing on real analyser/LIS output at scale |

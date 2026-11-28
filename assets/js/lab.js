@@ -23,12 +23,36 @@
       const settings = {}; SETTING_KEYS.forEach(k => { if (BTI.settings[k] !== undefined) settings[k] = JSON.parse(JSON.stringify(BTI.settings[k])); });
       return { kind: "labprofile-bundle", software: BTI.VERSION, stores, settings };
     },
-    apply(b) {
-      if (!b || b.kind !== "labprofile-bundle") throw new Error("Not a laboratory profile bundle.");
-      STORES.forEach(k => { const v = b.stores ? b.stores[k] : null; if (v == null) BTI.store.del(k); else BTI.store.set(k, v); });
+    /* Strict check of a bundle before it is saved or applied. Returns { errors, warnings }. */
+    validate(b) {
+      const errors = [], warnings = [];
+      if (!b || typeof b !== "object" || Array.isArray(b)) return { errors: ["Not a laboratory profile bundle."], warnings };
+      if (b.kind !== "labprofile-bundle") errors.push("Wrong file kind (expected a laboratory profile bundle).");
+      if (!b.stores || typeof b.stores !== "object" || Array.isArray(b.stores)) errors.push("The profile has no configuration section.");
+      else Object.keys(b.stores).forEach(k => { if (!STORES.includes(k)) errors.push("Unknown configuration section: " + k.slice(0, 40)); else { const v = b.stores[k]; if (v !== null && typeof v !== "object") errors.push("Section " + k + " has the wrong type."); } });
+      if (b.settings !== undefined) { if (!b.settings || typeof b.settings !== "object" || Array.isArray(b.settings)) errors.push("The profile settings section is malformed."); else Object.keys(b.settings).forEach(k => { if (!SETTING_KEYS.includes(k)) errors.push("Unknown setting: " + k.slice(0, 40)); else if (b.settings[k] === null || typeof b.settings[k] !== "object") errors.push("Setting " + k + " has the wrong type."); }); }
+      let size = 0; try { size = JSON.stringify(b).length; } catch (e) { errors.push("The profile cannot be read."); }
+      if (size > 5e6) errors.push("The profile is larger than 5 MB.");
+      if (!b.software) warnings.push("The profile does not say which software version made it.");
+      else if (String(b.software).split(".")[0] !== String(BTI.VERSION).split(".")[0]) warnings.push("It was made by version " + b.software + " (this is " + BTI.VERSION + "); check it after applying.");
+      return { errors, warnings };
+    },
+    /* What applying would do, section by section. Sections absent from the bundle are left unchanged. */
+    preview(b) {
+      const rows = []; const cnt = v => Array.isArray(v) ? v.length + " item(s)" : v && typeof v === "object" ? Object.keys(v).length + " entr(ies)" : "empty";
+      STORES.forEach(k => { if (!b.stores || b.stores[k] === undefined) return; const cur = BTI.store.get(k, null), nw = b.stores[k]; rows.push({ section: k, now: cnt(cur), next: nw === null ? "cleared (reset to built-in)" : cnt(nw), change: JSON.stringify(cur) !== JSON.stringify(nw) }); });
+      SETTING_KEYS.forEach(k => { if (b.settings && b.settings[k] !== undefined) rows.push({ section: "settings." + k, now: "current", next: "replaced", change: JSON.stringify(BTI.settings[k]) !== JSON.stringify(b.settings[k]) }); });
+      return rows;
+    },
+    apply(b, label) {
+      const v = this.validate(b); if (v.errors.length) throw new Error(v.errors[0]);
+      BTI.store.set("labProfileBackup", { at: new Date().toISOString(), before: label || "profile apply", bundle: this.snapshot() }); /* automatic restore point */
+      STORES.forEach(k => { const x = b.stores[k]; if (x === undefined) return; if (x === null) BTI.store.del(k); else BTI.store.set(k, x); });
       SETTING_KEYS.forEach(k => { if (b.settings && b.settings[k] !== undefined) BTI.settings[k] = JSON.parse(JSON.stringify(b.settings[k])); });
       BTI.saveSettings(); if (BTI.refs && BTI.refs.invalidate) BTI.refs.invalidate();
     },
+    backup: () => BTI.store.get("labProfileBackup", null),
+    rollback() { const bk = this.backup(); if (!bk) throw new Error("There is no restore point."); const cur = this.snapshot(); this.apply(bk.bundle, "rollback"); BTI.store.set("labProfileBackup", { at: new Date().toISOString(), before: "rollback (undo available)", bundle: cur }); },
     list: () => BTI.store.get("labProfiles", []),
     save(name, note) {
       const l = this.list(), p = { id: "lp" + Date.now().toString(36), name: String(name).trim(), note: note || "", created: new Date().toISOString(), by: BTI.settings.role || "", bundle: this.snapshot() };
@@ -42,14 +66,15 @@
     const l = BTI.labProfiles.list(), act = BTI.store.get("labProfileActive", ""), can = BTI.can("config");
     el.innerHTML = `<div class="card"><h2 class="card-title">Laboratory profiles</h2><p class="mini">A profile is a named bundle of one laboratory's settings: reference sets and ranges, units, formula library, interpretation rules, analyser mappings, aliases, QC rules, age bands, morphology grading and engine switches. Patient records and API keys are never included. Applying a profile replaces the current configuration (it reloads the page). Imported profiles are never activated automatically.</p>
       ${can ? "" : '<div class="alert warn"><b>View only</b>Applying or saving profiles needs the administrator role.</div>'}
-      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Name<input id="lpName" placeholder="e.g. Main lab, Sysmex XN"></label><label class="mini">Note<input id="lpNote" placeholder="what is different about it" style="min-width:240px"></label><button class="btn primary" id="lpSave" ${can ? "" : "disabled"}>Save current configuration as profile</button><label class="btn">Import profile…<input type="file" id="lpIn" accept=".json" hidden></label></div><div class="mini" id="lpMsg" style="margin-top:6px"></div></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Name<input id="lpName" placeholder="e.g. Main lab, Sysmex XN"></label><label class="mini">Note<input id="lpNote" placeholder="what is different about it" style="min-width:240px"></label><button class="btn primary" id="lpSave" ${can ? "" : "disabled"}>Save current configuration as profile</button><label class="btn">Import profile…<input type="file" id="lpIn" accept=".json" hidden></label>${BTI.labProfiles.backup() ? `<button class="btn" id="lpUndo" ${can ? "" : "disabled"}>Restore previous configuration (${esc(BTI.labProfiles.backup().at.slice(0, 16).replace("T", " "))})</button>` : ""}</div><div class="mini" id="lpMsg" style="margin-top:6px"></div></div>
     <div class="card"><h3 class="card-title">Saved profiles</h3>${l.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Note</th><th>Saved</th><th>Contains</th><th></th></tr></thead><tbody>${l.map(p => { const s = p.bundle.stores || {}; const n = k => Array.isArray(s[k]) ? s[k].length : s[k] ? Object.keys(s[k]).length : 0; return `<tr><td><b>${esc(p.name)}</b>${p.id === act ? ' <span class="tag s-ok">last applied</span>' : ""}</td><td>${esc(p.note)}</td><td>${esc((p.updated || p.created || "").slice(0, 10))}</td><td class="mini">${n("refSets")} ref sets · ${n("formulas")} formula edits · ${n("analyzers")} analysers · ${n("aliases")} aliases</td><td class="row" style="gap:4px"><button class="btn sm" data-lp="apply|${p.id}" ${can ? "" : "disabled"}>Apply</button><button class="btn sm ghost" data-lp="upd|${p.id}" ${can ? "" : "disabled"}>Update from current</button><button class="btn sm ghost" data-lp="exp|${p.id}">Export</button><button class="btn sm ghost" data-lp="del|${p.id}" ${can ? "" : "disabled"}>Delete</button></td></tr>`; }).join("")}</tbody></table></div>` : '<p class="mini">No profiles saved yet.</p>'}</div>`;
     const msg = t => { $("#lpMsg", el).textContent = t; };
     $("#lpSave", el).onclick = () => { try { BTI.labProfiles.save($("#lpName", el).value, $("#lpNote", el).value); profilesPage(el); } catch (e) { msg(e.message); } };
-    $("#lpIn", el).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.kind !== "labprofile" || !j.profile || !j.profile.bundle) throw new Error("Not a laboratory profile file."); const l2 = BTI.labProfiles.list(); l2.push(Object.assign({}, j.profile, { id: "lp" + Date.now().toString(36), note: (j.profile.note || "") + " (imported, not applied)" })); BTI.store.set("labProfiles", l2); BTI.audit("labprofile.import", j.profile.name); profilesPage(el); } catch (x) { msg("Could not import: " + x.message); } };
+    const un = $("#lpUndo", el); if (un) un.onclick = () => { if (!BTI.can("config") || !confirm("Restore the configuration saved before the last change? (You can undo this too.)")) return; try { BTI.labProfiles.rollback(); BTI.audit("labprofile.rollback", ""); msg("Restored. Reloading…"); setTimeout(() => location.reload(), 600); } catch (e) { msg(e.message); } };
+    $("#lpIn", el).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.kind !== "labprofile" || !j.profile || !j.profile.bundle) throw new Error("Not a laboratory profile file."); const vv = BTI.labProfiles.validate(j.profile.bundle); if (vv.errors.length) throw new Error(vv.errors.slice(0, 3).join(" ")); const l2 = BTI.labProfiles.list(); l2.push(Object.assign({}, j.profile, { id: "lp" + Date.now().toString(36), note: (j.profile.note || "") + " (imported, not applied)" })); BTI.store.set("labProfiles", l2); BTI.audit("labprofile.import", j.profile.name); profilesPage(el); } catch (x) { msg("Could not import: " + x.message); } };
     el.querySelectorAll("[data-lp]").forEach(b => b.onclick = () => {
       const [a, id] = b.dataset.lp.split("|"), p = BTI.labProfiles.list().find(x => x.id === id); if (!p) return;
-      if (a === "apply") { if (!BTI.can("config")) return; if (!confirm(`Replace the current configuration with "${p.name}"? Patient records are not changed.`)) return; BTI.labProfiles.apply(p.bundle); BTI.store.set("labProfileActive", id); BTI.audit("labprofile.apply", p.name); msg("Applied. Reloading…"); setTimeout(() => location.reload(), 600); }
+      if (a === "apply") { if (!BTI.can("config")) return; const vv = BTI.labProfiles.validate(p.bundle); if (vv.errors.length) { msg("Cannot apply: " + vv.errors[0]); return; } const pv = BTI.labProfiles.preview(p.bundle), ch = pv.filter(r => r.change); if (!confirm(`Apply "${p.name}"?\n\n${ch.length ? ch.map(r => "• " + r.section + ": " + r.now + " → " + r.next).join("\n") : "No section would change."}\n\nSections not in the profile stay as they are. Patient records are not changed. A restore point is saved so you can undo this.${vv.warnings.length ? "\n\nWarning: " + vv.warnings.join(" ") : ""}`)) return; BTI.labProfiles.apply(p.bundle, "apply " + p.name); BTI.store.set("labProfileActive", id); BTI.audit("labprofile.apply", p.name); msg("Applied. Reloading…"); setTimeout(() => location.reload(), 600); }
       else if (a === "upd") { if (confirm(`Overwrite "${p.name}" with the current configuration?`)) { BTI.labProfiles.update(id); profilesPage(el); } }
       else if (a === "exp") BTI.util.download("labprofile_" + p.name.replace(/\W+/g, "_") + ".json", JSON.stringify({ kind: "labprofile", exported: new Date().toISOString(), software: BTI.VERSION, profile: p }, null, 1), "application/json");
       else if (a === "del") { if (confirm(`Delete profile "${p.name}"?`)) { BTI.labProfiles.remove(id); profilesPage(el); } }

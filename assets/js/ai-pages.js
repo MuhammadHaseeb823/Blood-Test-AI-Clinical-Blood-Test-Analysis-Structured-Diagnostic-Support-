@@ -127,13 +127,13 @@
   const TM = { card: null, err: "", busy: false };
   const tmCfg = () => BTI.store.get("trainedModel", { url: "" });
   function tmHeaders() { const t = BTI.secrets.get("tm-token"); return t ? { authorization: "Bearer " + t } : {}; }
-  async function tmHealth() { const u = tmCfg().url.replace(/\/+$/, ""); if (!u) throw new Error("Enter the model server URL."); const r = await fetch(u + "/health", { headers: tmHeaders() }); if (!r.ok) throw new Error("Server answered " + r.status + (r.status === 401 ? " — check the token." : "")); return r.json(); }
+  async function tmHealth() { const u = tmCfg().url.replace(/\/+$/, ""); if (!u) throw new Error("Enter the model server URL."); BTI.net.guard(u, "the image-model server"); const r = await fetch(u + "/health", { headers: tmHeaders() }); if (!r.ok) throw new Error("Server answered " + r.status + (r.status === 401 ? " — check the token." : "")); return r.json(); }
   function cropBlob(bbox) {
     const W = M.img.naturalWidth, H = M.img.naturalHeight, pad = 0.15, x = Math.max(0, bbox[0] - bbox[2] * pad), y = Math.max(0, bbox[1] - bbox[3] * pad), w = Math.min(1 - x, bbox[2] * (1 + 2 * pad)), h = Math.min(1 - y, bbox[3] * (1 + 2 * pad));
     const c = document.createElement("canvas"); c.width = Math.max(8, Math.round(w * W)); c.height = Math.max(8, Math.round(h * H)); c.getContext("2d").drawImage(M.img, x * W, y * H, w * W, h * H, 0, 0, c.width, c.height);
     return new Promise(res => c.toBlob(res, "image/png"));
   }
-  async function tmClassify(blob) { const u = tmCfg().url.replace(/\/+$/, ""), fd = new FormData(); fd.append("image", blob, "cell.png"); const r = await fetch(u + "/classify", { method: "POST", headers: tmHeaders(), body: fd }); if (!r.ok) throw new Error("Classification failed: " + r.status); return r.json(); }
+  async function tmClassify(blob) { const u = tmCfg().url.replace(/\/+$/, ""), fd = new FormData(); BTI.net.guard(u, "the image-model server"); fd.append("image", blob, "cell.png"); const r = await fetch(u + "/classify", { method: "POST", headers: tmHeaders(), body: fd }); if (!r.ok) throw new Error("Classification failed: " + r.status); return r.json(); }
   function tmCardHTML() {
     const c = TM.card, cfg = tmCfg(), tmx = c && c.test_metrics || {};
     const done = M.dets.filter(d => d.trained);

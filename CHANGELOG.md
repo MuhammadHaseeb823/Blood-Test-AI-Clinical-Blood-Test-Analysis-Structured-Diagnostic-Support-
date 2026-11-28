@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.10.1 (2026-11-28)
+Fixes from an independent review of 3.10.0.
+- **Method Verification:** linearity no longer reports a false PASS on degenerate data (all-zero, constant or too-few expected values); a pass/fail is returned only when every value and the limit are finite, otherwise an error is shown. Carry-over now has an acceptance-limit field and a pass/fail result.
+- **Offline mode:** the image-model connection and the CSV-URL import now go through the same guard (`BTI.net.guard`); localhost/LAN addresses are still allowed.
+- **Middleware:** secure defaults. Binds to 127.0.0.1; refuses to start with a provider key and no `AUTH_TOKEN` (min. 16 chars) or with a non-loopback host and no token; exact-origin CORS; timing-safe token check; per-IP rate limit; `/health` no longer reveals the provider.
+- **Lab profiles:** strict validation, change preview and confirmation, automatic restore point, one-click rollback; sections absent from a bundle are left unchanged.
+- **ZIP import:** declared sizes are checked before decompression, inflate is capped, CRC and size are verified, unsafe paths and ZIP64 are rejected.
+- **Folder import:** reports supported files found, read and not read (200-file cap).
+- New reproducible tests: `tests/fuzz.js` (seeded), `tests/zip-adversarial.js`, `tests/middleware-test.js`, `tests/browser/pages.js` (31 pages, desktop and phone), `tests/browser/features.js`. 93 self-tests (was 86).
+- Metadata: CITATION.cff release date aligned with this changelog.
+
 ## 3.10.0 (2026-11-28)
 - Engine Sandbox (formula and reference-interval changes compared old vs new on example cases before activation).
 - Laboratory Profile Manager (named bundles of reference sets, formulas, rules, analysers, aliases, QC rules, units; export/import; imported profiles never auto-applied).
