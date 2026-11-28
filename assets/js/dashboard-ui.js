@@ -28,7 +28,7 @@
   }
   function lastN(recs, days) { const out = []; const t0 = new Date(); t0.setHours(0, 0, 0, 0); for (let i = days - 1; i >= 0; i--) { const d = new Date(t0 - i * 864e5), k = day(d.getTime() + 12 * 36e5 - 12 * 36e5); out.push({ key: d.toISOString().slice(0, 10), label: dlab(d), v: 0 }); } recs.forEach(r => { const k = r.sampleDate || day(r.ts), o = out.find(x => x.key === k); if (o) o.v++; }); return out; }
   let edit = false;
-  const WIDGETS = ["daily", "status", "abnormal", "findings", "profiles", "latest", "review", "engines"], WN = { daily: "Analyses per day", status: "Result values", abnormal: "Most often abnormal", findings: "Automated findings", profiles: "Reference profiles", latest: "Latest analysis", review: "Needs review", engines: "Engines" };
+  const WIDGETS = ["daily", "status", "abnormal", "findings", "profiles", "latest", "review", "engines", "people"], WN = { daily: "Analyses per day", status: "Result values", abnormal: "Most often abnormal", findings: "Automated findings", profiles: "Reference profiles", latest: "Latest analysis", review: "Needs review", engines: "Engines", people: "Recent & favourite patients" };
   function layoutStore() { const l = BTI.store.get("dashLayout", {}); return { order: (l.order || []).filter(x => WIDGETS.includes(x)).concat(WIDGETS.filter(x => !(l.order || []).includes(x))), hidden: l.hidden || [] }; }
   function applyLayout(el) {
     const grid = el.querySelector(".d-grid"), cards = Array.from(grid.children), by = {}; cards.forEach((c, i) => { c.dataset.w = WIDGETS[i]; by[WIDGETS[i]] = c; });
@@ -80,13 +80,23 @@
         <div class="card span2"><div class="card-head"><h3 class="card-title">Latest analysis at a glance</h3>${latest ? `<span class="mini">${esc(latest.patientId || "no ID")} · ${esc(latest.sampleDate || "")}</span>` : ""}</div>${snap ? `<div class="gauges">${snap}</div>` : `<p class="mini">Run an analysis to see each value placed against its reference interval.</p>`}</div>
         <div class="card"><h3 class="card-title">Needs review</h3>${crit.length || pend.length ? crit.slice(-3).reverse().map(r => `<div class="rv crit"><b>${esc(r.patientId || "no ID")}</b><span>${esc(r.summary.critical[0])}</span></div>`).join("") + pend.slice(-3).reverse().map(r => `<div class="rv"><b>${esc(r.patientId || "no ID")}</b><span>Morphology not recorded</span></div>`).join("") : `<p class="mini">Nothing waiting.</p>`}</div>
         <div class="card"><h3 class="card-title">Engines</h3><div class="eng">${eng.map(e => `<span class="pill ${BTI.integrations.on(e[0]) ? "ok" : "mute"}">${esc(e[1])} ${BTI.integrations.on(e[0]) ? "on" : "off"}</span>`).join("")}</div><button class="btn sm ghost" data-go="admin" style="margin-top:8px">Manage</button></div>
+        <div class="card"><h3 class="card-title">Recent &amp; favourite patients</h3>${peopleHTML(pats)}</div>
       </div></div>`;
+    el.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => { BTI.favourites.toggle(b.dataset.fav); dash(el); });
+    el.querySelectorAll("[data-openpat]").forEach(b => b.onclick = () => BTI.openPatient && BTI.openPatient(b.dataset.openpat));
     const a = $("#dAddSamples", el); if (a) a.onclick = () => { addSamples(); dash(el); };
     const r = $("#dRmSamples", el); if (r) r.onclick = () => { BTI.db._save(BTI.db.all().filter(x => x.source !== "demo")); BTI.audit("demo.remove", ""); dash(el); };
     applyLayout(el);
     const rs = $("#dReset", el); if (rs) rs.onclick = () => { BTI.store.del("dashLayout"); dash(el); };
     $("#dLayout", el).onclick = () => { edit = !edit; dash(el); };
     $("#dConv", el).onclick = () => BTI.openConverter && BTI.openConverter();
+  }
+  function peopleHTML(pats) {
+    const fav = BTI.favourites ? BTI.favourites.list() : [], by = Object.fromEntries(pats.map(p => [p.key, p]));
+    const favP = fav.map(k => by[k]).filter(Boolean), rec = pats.filter(p => !fav.includes(p.key)).slice(0, 5);
+    const row = p => `<div class="rv"><button class="btn sm ghost" data-fav="${esc(p.key)}" title="${fav.includes(p.key) ? "Remove from favourites" : "Add to favourites"}" aria-label="Toggle favourite">${fav.includes(p.key) ? "★" : "☆"}</button> <button class="btn sm ghost" data-openpat="${esc(p.key)}"><b>${esc(p.id || "(no ID)")}</b></button><span>${p.records} record(s)</span></div>`;
+    if (!favP.length && !rec.length) return '<p class="mini">No patients yet.</p>';
+    return (favP.length ? '<p class="mini">Favourites</p>' + favP.map(row).join("") : "") + (rec.length ? '<p class="mini">Recent</p>' + rec.map(row).join("") : "");
   }
   BTI.registerPage("dashboard", "Dashboard", dash);
 })(typeof window !== "undefined" ? window : globalThis);

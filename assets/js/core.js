@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
   const BTI = (root.BTI = root.BTI || {});
-  BTI.VERSION = "3.9.0";
+  BTI.VERSION = "3.10.0";
 
   BTI.GROUPS = [
     "Full blood count", "Red-cell indices", "White-cell differential", "Platelets",
@@ -114,6 +114,7 @@
   };
   BTI.DEFAULT_SETTINGS = {
     theme: "auto", lang: "en", preset: "clinical", colors: { light: {}, dark: {} }, fontScale: 1, density: "comfortable", radius: 14,
+    offline: false,
     ai2: { provider: "none", model: "", endpoint: "" },
     ai: { provider: "none", model: "", endpoint: "", rememberKey: false, temperature: 0.2, deidentify: true, includeImages: false, extraSystem: "", maxTokens: 1500 },
     middleware: { enabled: false, url: "", authHeader: "Authorization", authValue: "", allowedOrigins: "" },
@@ -172,6 +173,11 @@
     const r = BTI.settings.role || "admin";
     const map = { viewer: ["view"], tech: ["view", "enter", "review", "morph", "import", "report"], admin: ["view", "enter", "review", "morph", "import", "report", "config", "delete"] };
     return (map[r] || map.viewer).includes(perm);
+  };
+  /* Offline mode: refuses every call that would leave this device (AI providers, CDN libraries, image search). Local servers still work. */
+  BTI.net = {
+    isLocal(u) { try { const h = new URL(u, "http://x").hostname; return /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$)/.test(h) || h === "x"; } catch (e) { return false; } },
+    guard(url, what) { if (BTI.settings.offline && !BTI.net.isLocal(url)) throw new Error("Offline mode is on, so " + (what || "this request") + " is blocked. Turn it off in Settings to use online features."); }
   };
   BTI.audit = function (action, detail) {
     const log = BTI.store.get("audit", []); log.push({ ts: Date.now(), role: BTI.settings.role || "admin", action, detail: detail == null ? "" : String(detail).slice(0, 400) });

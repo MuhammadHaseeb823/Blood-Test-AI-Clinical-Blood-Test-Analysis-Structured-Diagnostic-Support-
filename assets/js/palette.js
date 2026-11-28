@@ -15,6 +15,8 @@
     const patItems = pats.map(p => ({ kind: "Patient", label: (p.id || "(no ID)") + (p.name ? " — " + p.name : ""), hint: p.records + " record(s)", run: () => { if (BTI.openPatient) BTI.openPatient(p.key); else go("records"); } }));
     let forms = []; try { forms = BTI.formulas.library().map(f => ({ kind: "Formula", label: f.name, hint: f.expr, run: () => go("formulas") })); } catch (e) { }
     const acts = [{ kind: "Action", label: "Unit converter", run: () => BTI.openConverter && BTI.openConverter() }, { kind: "Action", label: "Keyboard shortcuts", run: () => help() }, { kind: "Action", label: "Show the first-run tour", run: () => tour(true) }];
+    const favs = (BTI.favourites ? BTI.favourites.list() : []);
+    patItems.sort((a, b) => (favs.some(k => a.label.startsWith(k)) ? 0 : 1) - (favs.some(k => b.label.startsWith(k)) ? 0 : 1));
     if (!q) return patItems.slice(0, 5).map(x => Object.assign({ kind: "Recent" }, x)).concat(pages.slice(0, 8), acts);
     const hit = x => (x.label + " " + (x.hint || "")).toLowerCase().includes(q);
     return [].concat(pages.filter(hit), patItems.filter(hit).slice(0, 8), forms.filter(hit).slice(0, 5), acts.filter(hit)).slice(0, 14);

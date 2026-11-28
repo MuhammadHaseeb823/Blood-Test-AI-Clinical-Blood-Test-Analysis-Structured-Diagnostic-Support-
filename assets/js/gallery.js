@@ -29,7 +29,7 @@
     /* Wikimedia Commons search (CORS-enabled public API). Returns openly licensed candidates with licence + author. */
     async searchCommons(term) {
       const u = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=360&format=json&origin=*&gsrsearch=" + encodeURIComponent(term + " blood smear");
-      const r = await fetch(u); if (!r.ok) throw new Error("Wikimedia Commons returned " + r.status);
+      BTI.net.guard(u, "Wikimedia Commons image search"); const r = await fetch(u); if (!r.ok) throw new Error("Wikimedia Commons returned " + r.status);
       const j = await r.json(), pages = Object.values((j.query && j.query.pages) || {}), strip = h => String(h || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
       return pages.map(p => { const ii = (p.imageinfo || [])[0]; if (!ii) return null; const m = ii.extmetadata || {}; return { title: String(p.title || "").replace(/^File:/, ""), thumb: ii.thumburl || ii.url, url: ii.url, page: ii.descriptionurl, licence: strip((m.LicenseShortName || {}).value) || "unknown", author: strip((m.Artist || {}).value) || strip((m.Credit || {}).value), attribution: (m.AttributionRequired || {}).value === "true" }; }).filter(x => x && /\.(jpe?g|png|webp)$/i.test(x.url));
     },

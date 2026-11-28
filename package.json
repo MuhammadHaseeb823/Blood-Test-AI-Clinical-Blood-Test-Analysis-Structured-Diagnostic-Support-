@@ -1,6 +1,6 @@
 {
   "name": "blood-test-insight",
-  "version": "3.9.0",
+  "version": "3.10.0",
   "description": "Rule-based haematology reasoning and teaching tool (static web app, no build step). Education and research use only.",
   "license": "MIT",
   "private": false,
