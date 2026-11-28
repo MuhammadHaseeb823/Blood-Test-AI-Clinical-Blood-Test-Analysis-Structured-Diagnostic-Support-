@@ -623,7 +623,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 (function (root) {
   "use strict";
   const BTI = (root.BTI = root.BTI || {});
-  BTI.VERSION = "3.9.0";
+  BTI.VERSION = "3.10.0";
 
   BTI.GROUPS = [
     "Full blood count", "Red-cell indices", "White-cell differential", "Platelets",
@@ -734,6 +734,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   };
   BTI.DEFAULT_SETTINGS = {
     theme: "auto", lang: "en", preset: "clinical", colors: { light: {}, dark: {} }, fontScale: 1, density: "comfortable", radius: 14,
+    offline: false,
     ai2: { provider: "none", model: "", endpoint: "" },
     ai: { provider: "none", model: "", endpoint: "", rememberKey: false, temperature: 0.2, deidentify: true, includeImages: false, extraSystem: "", maxTokens: 1500 },
     middleware: { enabled: false, url: "", authHeader: "Authorization", authValue: "", allowedOrigins: "" },
@@ -792,6 +793,11 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const r = BTI.settings.role || "admin";
     const map = { viewer: ["view"], tech: ["view", "enter", "review", "morph", "import", "report"], admin: ["view", "enter", "review", "morph", "import", "report", "config", "delete"] };
     return (map[r] || map.viewer).includes(perm);
+  };
+  /* Offline mode: refuses every call that would leave this device (AI providers, CDN libraries, image search). Local servers still work. */
+  BTI.net = {
+    isLocal(u) { try { const h = new URL(u, "http://x").hostname; return /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$)/.test(h) || h === "x"; } catch (e) { return false; } },
+    guard(url, what) { if (BTI.settings.offline && !BTI.net.isLocal(url)) throw new Error("Offline mode is on, so " + (what || "this request") + " is blocked. Turn it off in Settings to use online features."); }
   };
   BTI.audit = function (action, detail) {
     const log = BTI.store.get("audit", []); log.push({ ts: Date.now(), role: BTI.settings.role || "admin", action, detail: detail == null ? "" : String(detail).slice(0, 400) });
@@ -2159,6 +2165,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       if (!BTI.integrations.on("ai")) throw new Error(BTI.integrations.why("ai"));
       if (pv === "middleware" && !BTI.integrations.on("externalApi")) throw new Error(BTI.integrations.why("externalApi"));
       if (!P || pv === "none") throw new Error("AI explanations are switched off. Choose a provider in Settings → AI.");
+      BTI.net.guard(pv === "compat" ? (opts.endpoint || ai.endpoint) : pv === "middleware" ? ((s.middleware || {}).url || "") : "https://remote.invalid", "AI explanations from an online provider");
       const key = opts.key !== undefined ? opts.key : BTI.secrets.get("ai-key"), model = opts.model || ai.model || P.model;
       const imgs = ((ai.includeImages || opts.forceImages) ? (opts.images || []) : []).map(BTI.ai.splitDataUrl).filter(Boolean).slice(0, opts.maxImages || 4);
       const pdfs = (opts.files || []).filter(f => f && f.mime === "application/pdf" && f.data).slice(0, 3);
@@ -3255,7 +3262,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   }
 
   /* ---------- entry points ---------- */
-  const loadScript = url => new Promise((res, rej) => { if (document.querySelector(`script[src="${url}"]`)) return res(); const s = document.createElement("script"); s.src = url; s.onload = res; s.onerror = () => rej(new Error("Could not load " + url + " — an internet connection to the CDN is required for this file type.")); document.head.appendChild(s); });
+  const loadScript = url => new Promise((res, rej) => { try { BTI.net.guard(url, "OCR and PDF reading libraries (loaded from a CDN)"); } catch (e) { return rej(e); } if (document.querySelector(`script[src="${url}"]`)) return res(); const s = document.createElement("script"); s.src = url; s.onload = res; s.onerror = () => rej(new Error("Could not load " + url + " — an internet connection to the CDN is required for this file type.")); document.head.appendChild(s); });
   async function ocrImage(source, onProgress) {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js");
     const r = await root.Tesseract.recognize(source, "eng", { logger: m => { if (onProgress && m.status === "recognizing text") onProgress(m.progress); } });
@@ -3437,8 +3444,8 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     if (!document.getElementById(id)) { const sec = document.createElement("section"); sec.id = id; sec.className = "page"; document.querySelector("main.container").appendChild(sec); }
   };
   const IC = { home: "M3 11l9-8 9 8M5 10v10h14V10", dashboard: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z", input: "M12 5v14M5 12h14", import: "M12 3v12M7 10l5 5 5-5M4 20h16", results: "M4 20V10M10 20V4M16 20v-7M22 20H2", aiinterp: "M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z", morph: "M12 3a5 5 0 100 10 5 5 0 000-10zM8 21c0-3 2-5 4-5s4 2 4 5", aimorph: "M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M8 12h8M12 8v8", compare: "M4 17l5-6 4 4 7-9", records: "M5 4h14v16H5zM9 9h6M9 13h6", converter: "M7 7h13l-4-4M17 17H4l4 4", explain: "M4 5h16v11H9l-5 4z", train: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3", reports: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6", reflib: "M5 4h5v16H5zM12 6h3v14h-3zM17.5 5.5l3 .8-3.6 13.7-3-.8", formulas: "M4 6h16M8 6l-2 12M16 6l2 12M5 12h14", admin: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z", reference: "M4 5h16M4 12h16M4 19h10", manual: "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 4M12 17h.01", settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0", about: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01" };
-  const NAV = [["Overview", ["home", "dashboard"]], ["Work", ["input", "import", "results", "aiinterp", "morph", "aimorph", "compare", "records", "qc", "analyzers", "converter"]], ["Engines & library", ["explain", "train", "reflib", "dictionary", "gallery", "formulas", "research", "selftest", "admin", "reports"]], ["Help", ["reference", "manual", "settings", "about"]]];
-  const NAVLABEL = { home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
+  const NAV = [["Overview", ["home", "dashboard"]], ["Work", ["input", "import", "results", "aiinterp", "morph", "aimorph", "compare", "records", "qc", "analyzers", "converter"]], ["Engines & library", ["explain", "train", "reflib", "dictionary", "gallery", "formulas", "research", "evidence", "sandbox", "verify", "labprofiles", "selftest", "admin", "reports"]], ["Help", ["reference", "manual", "settings", "about"]]];
+  const NAVLABEL = { home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
   function buildNav() {
     $("#nav").innerHTML = NAV.map(([g, ids]) => (g === "Overview" ? "" : `<div class="nav-sep">${BTI.i18n ? BTI.i18n.t(g) : g}</div>`) + ids.filter(id => id in PAGES).map(id => `<button data-page="${id}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[id] || IC.about}"/></svg></i>${BTI.i18n ? BTI.i18n.t(NAVLABEL[id] || PAGES[id]) : (NAVLABEL[id] || PAGES[id])}${id === "results" ? ' <span class="dot" id="navDot" hidden></span>' : ""}</button>`).join("")).join("");
   }
@@ -3952,6 +3959,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       <div class="set-row"><label>Text size</label><div class="row"><input type="range" min="0.85" max="1.3" step="0.05" value="${s.fontScale}" data-set="fontScale" data-num="1" style="max-width:260px"><span class="mini" id="fsVal">${Math.round(s.fontScale * 100)}%</span></div></div>
       <div class="set-row"><label>Corner radius</label><input type="range" min="4" max="24" step="1" value="${s.radius}" data-set="radius" data-num="1" style="max-width:260px"></div>
       <div class="set-row"><label>Density</label><select data-set="density"><option value="comfortable" ${s.density === "comfortable" ? "selected" : ""}>Comfortable</option><option value="compact" ${s.density === "compact" ? "selected" : ""}>Compact</option></select></div>
+      <div class="set-row"><label>Offline mode<div class="help">Blocks every online feature (AI providers, OCR/PDF libraries, image search). Local model servers on this machine or network still work. Everything else works without internet.</div></label><label class="row" style="margin:0"><input type="checkbox" data-set="offline" ${s.offline ? "checked" : ""}> Stay fully offline</label></div>
       <div class="set-row"><label>Tint inputs by range</label><label class="row" style="margin:0"><input type="checkbox" data-set="showFlagsOnInput" ${s.showFlagsOnInput ? "checked" : ""}> Show low/high colouring while typing</label></div></div>`);
 
     const pv = BTI.ai.PROVIDERS[ai.provider] || {};
@@ -4185,6 +4193,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const batches = BTI.db.batches().slice().reverse();
     el.innerHTML = `<div class="page-head"><div><h2>Batch import</h2><p class="sub">Import many laboratory reports at once. Results are extracted, matched to parameters and units, validated and shown for your confirmation — nothing is imported silently and different patients are never merged without your confirmation.</p></div></div>
       <div class="card"><div class="drop-zone" id="impDrop" tabindex="0" role="button" aria-label="Choose files to import"><b>Drop files here</b> or <u>browse</u><small>PDF · XLSX · CSV · TXT · JSON · XML · HL7 · DOCX · JPG/PNG (scans use OCR) — 10, 50 or 100 files at a time</small><input type="file" id="impFile" multiple accept="${ACCEPT}" hidden></div>
+        <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">Choose a folder…<input type="file" id="impFolder" webkitdirectory multiple hidden></label><span class="mini">Sub-folders are included. Only supported file types are read (up to 200 files, 80 MB).</span></div>
         <div class="row" style="margin-top:10px"><label class="mini">When a unit is not stated:&nbsp;<select id="impPolicy"><option value="ask" ${S.policy === "ask" ? "selected" : ""}>ask me (nothing is assumed)</option><option value="assume" ${S.policy === "assume" ? "selected" : ""}>use the standard unit and flag it</option></select></label>
         ${S.busy ? `<div class="meter-wrap" style="flex:1"><div class="meter"><i id="impBar" style="width:${Math.round(S.done / Math.max(1, S.total) * 100)}%"></i></div><span class="mini" id="impProg">${S.done} / ${S.total} files</span></div>` : ""}</div>
         <p class="mini" style="margin:8px 0 0">Spreadsheet, CSV, JSON, XML and Word files are read in your browser. PDF text and OCR (scans, photos) load PDF.js / Tesseract from a CDN when first used, need an internet connection, and are less reliable — every OCR value is marked for checking.</p></div>
@@ -4194,7 +4203,24 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       ${S.recs.map(recCard).join("")}` : (S.busy ? "" : `<div class="card empty"><h3>No files yet</h3><p>Drop reports above. Try the synthetic sample files from the README to see how extraction and validation work.</p><button class="btn sm" data-impsample>Load a synthetic sample batch</button></div>`)}
       <div class="card"><h3 class="card-title">Import history</h3>${batches.length ? `<table><thead><tr><th>When</th><th>Batch</th><th>Records</th><th></th></tr></thead><tbody>${batches.map(b => `<tr><td class="mini">${dt(b.ts)}</td><td>${esc(b.name)}<div class="mini">${esc((b.files || []).slice(0, 4).join(", "))}${(b.files || []).length > 4 ? " …" : ""}</div></td><td>${b.count}${b.rolledBack ? ` <span class="pill warn">rolled back</span>` : ""}</td><td>${b.rolledBack || !BTI.can("delete") ? "" : `<button class="btn sm ghost" data-impback="${b.id}">Roll back</button>`}</td></tr>`).join("")}</tbody></table>` : `<p class="mini">No imports yet. Each batch can be rolled back as a whole.</p>`}</div>`;
     const dz = $("#impDrop", el), fi = $("#impFile", el);
-    if (dz) { dz.onclick = () => fi.click(); dz.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } }; ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); })); dz.addEventListener("drop", e => processFiles(e.dataTransfer.files)); fi.onchange = () => { processFiles(fi.files); fi.value = ""; }; }
+    if (dz) { dz.onclick = () => fi.click(); dz.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } }; ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); })); dz.addEventListener("drop", async e => { const f = await filesFromDrop(e.dataTransfer); processFiles(f); });
+      const fo = $("#impFolder", el); if (fo) fo.onchange = () => { processFiles(onlySupported(Array.from(fo.files))); fo.value = ""; }; fi.onchange = () => { processFiles(fi.files); fi.value = ""; }; }
+  }
+  const SUP = /\.(pdf|xlsx|xls|csv|txt|json|xml|hl7|astm|docx|zip|jpe?g|png|webp|tiff?)$/i;
+  const onlySupported = a => a.filter(f => SUP.test(f.name)).slice(0, 200);
+  /* a dropped folder arrives as a directory entry; walk it (sub-folders included) */
+  async function filesFromDrop(dt) {
+    const items = dt.items ? Array.from(dt.items) : [];
+    if (!items.length || !items[0].webkitGetAsEntry) return Array.from(dt.files);
+    const entries = items.map(i => i.webkitGetAsEntry()).filter(Boolean), out = [];
+    const readAll = r => new Promise(res => { const all = []; const next = () => r.readEntries(b => { if (!b.length) res(all); else { all.push(...b); next(); } }, () => res(all)); next(); });
+    async function walk(en) {
+      if (out.length >= 200) return;
+      if (en.isFile) await new Promise(res => en.file(f => { if (SUP.test(f.name)) out.push(f); res(); }, res));
+      else if (en.isDirectory) for (const c of await readAll(en.createReader())) await walk(c);
+    }
+    for (const en of entries) await walk(en);
+    return out;
   }
   const find = uid => S.recs.find(r => String(r.uid) === String(uid));
   const rowOf = key => { const [u, i] = key.split("|"); const r = find(u); return r ? { r, row: r.rows[+i], i: +i } : {}; };
@@ -4635,7 +4661,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   }
   function lastN(recs, days) { const out = []; const t0 = new Date(); t0.setHours(0, 0, 0, 0); for (let i = days - 1; i >= 0; i--) { const d = new Date(t0 - i * 864e5), k = day(d.getTime() + 12 * 36e5 - 12 * 36e5); out.push({ key: d.toISOString().slice(0, 10), label: dlab(d), v: 0 }); } recs.forEach(r => { const k = r.sampleDate || day(r.ts), o = out.find(x => x.key === k); if (o) o.v++; }); return out; }
   let edit = false;
-  const WIDGETS = ["daily", "status", "abnormal", "findings", "profiles", "latest", "review", "engines"], WN = { daily: "Analyses per day", status: "Result values", abnormal: "Most often abnormal", findings: "Automated findings", profiles: "Reference profiles", latest: "Latest analysis", review: "Needs review", engines: "Engines" };
+  const WIDGETS = ["daily", "status", "abnormal", "findings", "profiles", "latest", "review", "engines", "people"], WN = { daily: "Analyses per day", status: "Result values", abnormal: "Most often abnormal", findings: "Automated findings", profiles: "Reference profiles", latest: "Latest analysis", review: "Needs review", engines: "Engines", people: "Recent & favourite patients" };
   function layoutStore() { const l = BTI.store.get("dashLayout", {}); return { order: (l.order || []).filter(x => WIDGETS.includes(x)).concat(WIDGETS.filter(x => !(l.order || []).includes(x))), hidden: l.hidden || [] }; }
   function applyLayout(el) {
     const grid = el.querySelector(".d-grid"), cards = Array.from(grid.children), by = {}; cards.forEach((c, i) => { c.dataset.w = WIDGETS[i]; by[WIDGETS[i]] = c; });
@@ -4687,13 +4713,23 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
         <div class="card span2"><div class="card-head"><h3 class="card-title">Latest analysis at a glance</h3>${latest ? `<span class="mini">${esc(latest.patientId || "no ID")} · ${esc(latest.sampleDate || "")}</span>` : ""}</div>${snap ? `<div class="gauges">${snap}</div>` : `<p class="mini">Run an analysis to see each value placed against its reference interval.</p>`}</div>
         <div class="card"><h3 class="card-title">Needs review</h3>${crit.length || pend.length ? crit.slice(-3).reverse().map(r => `<div class="rv crit"><b>${esc(r.patientId || "no ID")}</b><span>${esc(r.summary.critical[0])}</span></div>`).join("") + pend.slice(-3).reverse().map(r => `<div class="rv"><b>${esc(r.patientId || "no ID")}</b><span>Morphology not recorded</span></div>`).join("") : `<p class="mini">Nothing waiting.</p>`}</div>
         <div class="card"><h3 class="card-title">Engines</h3><div class="eng">${eng.map(e => `<span class="pill ${BTI.integrations.on(e[0]) ? "ok" : "mute"}">${esc(e[1])} ${BTI.integrations.on(e[0]) ? "on" : "off"}</span>`).join("")}</div><button class="btn sm ghost" data-go="admin" style="margin-top:8px">Manage</button></div>
+        <div class="card"><h3 class="card-title">Recent &amp; favourite patients</h3>${peopleHTML(pats)}</div>
       </div></div>`;
+    el.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => { BTI.favourites.toggle(b.dataset.fav); dash(el); });
+    el.querySelectorAll("[data-openpat]").forEach(b => b.onclick = () => BTI.openPatient && BTI.openPatient(b.dataset.openpat));
     const a = $("#dAddSamples", el); if (a) a.onclick = () => { addSamples(); dash(el); };
     const r = $("#dRmSamples", el); if (r) r.onclick = () => { BTI.db._save(BTI.db.all().filter(x => x.source !== "demo")); BTI.audit("demo.remove", ""); dash(el); };
     applyLayout(el);
     const rs = $("#dReset", el); if (rs) rs.onclick = () => { BTI.store.del("dashLayout"); dash(el); };
     $("#dLayout", el).onclick = () => { edit = !edit; dash(el); };
     $("#dConv", el).onclick = () => BTI.openConverter && BTI.openConverter();
+  }
+  function peopleHTML(pats) {
+    const fav = BTI.favourites ? BTI.favourites.list() : [], by = Object.fromEntries(pats.map(p => [p.key, p]));
+    const favP = fav.map(k => by[k]).filter(Boolean), rec = pats.filter(p => !fav.includes(p.key)).slice(0, 5);
+    const row = p => `<div class="rv"><button class="btn sm ghost" data-fav="${esc(p.key)}" title="${fav.includes(p.key) ? "Remove from favourites" : "Add to favourites"}" aria-label="Toggle favourite">${fav.includes(p.key) ? "★" : "☆"}</button> <button class="btn sm ghost" data-openpat="${esc(p.key)}"><b>${esc(p.id || "(no ID)")}</b></button><span>${p.records} record(s)</span></div>`;
+    if (!favP.length && !rec.length) return '<p class="mini">No patients yet.</p>';
+    return (favP.length ? '<p class="mini">Favourites</p>' + favP.map(row).join("") : "") + (rec.length ? '<p class="mini">Recent</p>' + rec.map(row).join("") : "");
   }
   BTI.registerPage("dashboard", "Dashboard", dash);
 })(typeof window !== "undefined" ? window : globalThis);
@@ -5477,7 +5513,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     /* Wikimedia Commons search (CORS-enabled public API). Returns openly licensed candidates with licence + author. */
     async searchCommons(term) {
       const u = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=360&format=json&origin=*&gsrsearch=" + encodeURIComponent(term + " blood smear");
-      const r = await fetch(u); if (!r.ok) throw new Error("Wikimedia Commons returned " + r.status);
+      BTI.net.guard(u, "Wikimedia Commons image search"); const r = await fetch(u); if (!r.ok) throw new Error("Wikimedia Commons returned " + r.status);
       const j = await r.json(), pages = Object.values((j.query && j.query.pages) || {}), strip = h => String(h || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
       return pages.map(p => { const ii = (p.imageinfo || [])[0]; if (!ii) return null; const m = ii.extmetadata || {}; return { title: String(p.title || "").replace(/^File:/, ""), thumb: ii.thumburl || ii.url, url: ii.url, page: ii.descriptionurl, licence: strip((m.LicenseShortName || {}).value) || "unknown", author: strip((m.Artist || {}).value) || strip((m.Credit || {}).value), attribution: (m.AttributionRequired || {}).value === "true" }; }).filter(x => x && /\.(jpe?g|png|webp)$/i.test(x.url));
     },
@@ -5782,6 +5818,254 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 
 </script>
 <script>
+/* Laboratory tools: favourites, Engine Sandbox, Laboratory Profile Manager, Evidence & Knowledge Centre, offline cache.
+   Everything is local bookkeeping. Nothing here validates a formula, range or model; it records who reviewed what, and lets you compare before you activate. */
+(function (root) {
+  "use strict";
+  const BTI = (root.BTI = root.BTI || {});
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const toast = m => (BTI.toast ? BTI.toast(m) : null);
+
+  /* ---------------- favourites ---------------- */
+  BTI.favourites = {
+    list: () => BTI.store.get("favourites", []),
+    has(k) { return this.list().includes(k); },
+    toggle(k) { const l = this.list(), i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else l.push(k); BTI.store.set("favourites", l); return i < 0; }
+  };
+
+  /* ---------------- laboratory profiles ---------------- */
+  const STORES = ["refSets", "formulas", "ageBands", "rulesCfg", "unitFactors", "morphGrades", "analyzers", "aliases", "qcRules"];
+  const SETTING_KEYS = ["refs", "integrations", "limits"];
+  BTI.labProfiles = {
+    snapshot() {
+      const stores = {}; STORES.forEach(k => { stores[k] = BTI.store.get(k, null); });
+      const settings = {}; SETTING_KEYS.forEach(k => { if (BTI.settings[k] !== undefined) settings[k] = JSON.parse(JSON.stringify(BTI.settings[k])); });
+      return { kind: "labprofile-bundle", software: BTI.VERSION, stores, settings };
+    },
+    apply(b) {
+      if (!b || b.kind !== "labprofile-bundle") throw new Error("Not a laboratory profile bundle.");
+      STORES.forEach(k => { const v = b.stores ? b.stores[k] : null; if (v == null) BTI.store.del(k); else BTI.store.set(k, v); });
+      SETTING_KEYS.forEach(k => { if (b.settings && b.settings[k] !== undefined) BTI.settings[k] = JSON.parse(JSON.stringify(b.settings[k])); });
+      BTI.saveSettings(); if (BTI.refs && BTI.refs.invalidate) BTI.refs.invalidate();
+    },
+    list: () => BTI.store.get("labProfiles", []),
+    save(name, note) {
+      const l = this.list(), p = { id: "lp" + Date.now().toString(36), name: String(name).trim(), note: note || "", created: new Date().toISOString(), by: BTI.settings.role || "", bundle: this.snapshot() };
+      if (!p.name) throw new Error("Give the profile a name."); l.push(p); BTI.store.set("labProfiles", l); BTI.audit("labprofile.save", p.name); return p;
+    },
+    update(id) { const l = this.list(), p = l.find(x => x.id === id); if (!p) return; p.bundle = this.snapshot(); p.updated = new Date().toISOString(); BTI.store.set("labProfiles", l); BTI.audit("labprofile.update", p.name); },
+    remove(id) { const l = this.list(), p = l.find(x => x.id === id); BTI.store.set("labProfiles", l.filter(x => x.id !== id)); if (p) BTI.audit("labprofile.delete", p.name); }
+  };
+
+  function profilesPage(el) {
+    const l = BTI.labProfiles.list(), act = BTI.store.get("labProfileActive", ""), can = BTI.can("config");
+    el.innerHTML = `<div class="card"><h2 class="card-title">Laboratory profiles</h2><p class="mini">A profile is a named bundle of one laboratory's settings: reference sets and ranges, units, formula library, interpretation rules, analyser mappings, aliases, QC rules, age bands, morphology grading and engine switches. Patient records and API keys are never included. Applying a profile replaces the current configuration (it reloads the page). Imported profiles are never activated automatically.</p>
+      ${can ? "" : '<div class="alert warn"><b>View only</b>Applying or saving profiles needs the administrator role.</div>'}
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Name<input id="lpName" placeholder="e.g. Main lab, Sysmex XN"></label><label class="mini">Note<input id="lpNote" placeholder="what is different about it" style="min-width:240px"></label><button class="btn primary" id="lpSave" ${can ? "" : "disabled"}>Save current configuration as profile</button><label class="btn">Import profile…<input type="file" id="lpIn" accept=".json" hidden></label></div><div class="mini" id="lpMsg" style="margin-top:6px"></div></div>
+    <div class="card"><h3 class="card-title">Saved profiles</h3>${l.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Note</th><th>Saved</th><th>Contains</th><th></th></tr></thead><tbody>${l.map(p => { const s = p.bundle.stores || {}; const n = k => Array.isArray(s[k]) ? s[k].length : s[k] ? Object.keys(s[k]).length : 0; return `<tr><td><b>${esc(p.name)}</b>${p.id === act ? ' <span class="tag s-ok">last applied</span>' : ""}</td><td>${esc(p.note)}</td><td>${esc((p.updated || p.created || "").slice(0, 10))}</td><td class="mini">${n("refSets")} ref sets · ${n("formulas")} formula edits · ${n("analyzers")} analysers · ${n("aliases")} aliases</td><td class="row" style="gap:4px"><button class="btn sm" data-lp="apply|${p.id}" ${can ? "" : "disabled"}>Apply</button><button class="btn sm ghost" data-lp="upd|${p.id}" ${can ? "" : "disabled"}>Update from current</button><button class="btn sm ghost" data-lp="exp|${p.id}">Export</button><button class="btn sm ghost" data-lp="del|${p.id}" ${can ? "" : "disabled"}>Delete</button></td></tr>`; }).join("")}</tbody></table></div>` : '<p class="mini">No profiles saved yet.</p>'}</div>`;
+    const msg = t => { $("#lpMsg", el).textContent = t; };
+    $("#lpSave", el).onclick = () => { try { BTI.labProfiles.save($("#lpName", el).value, $("#lpNote", el).value); profilesPage(el); } catch (e) { msg(e.message); } };
+    $("#lpIn", el).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.kind !== "labprofile" || !j.profile || !j.profile.bundle) throw new Error("Not a laboratory profile file."); const l2 = BTI.labProfiles.list(); l2.push(Object.assign({}, j.profile, { id: "lp" + Date.now().toString(36), note: (j.profile.note || "") + " (imported, not applied)" })); BTI.store.set("labProfiles", l2); BTI.audit("labprofile.import", j.profile.name); profilesPage(el); } catch (x) { msg("Could not import: " + x.message); } };
+    el.querySelectorAll("[data-lp]").forEach(b => b.onclick = () => {
+      const [a, id] = b.dataset.lp.split("|"), p = BTI.labProfiles.list().find(x => x.id === id); if (!p) return;
+      if (a === "apply") { if (!BTI.can("config")) return; if (!confirm(`Replace the current configuration with "${p.name}"? Patient records are not changed.`)) return; BTI.labProfiles.apply(p.bundle); BTI.store.set("labProfileActive", id); BTI.audit("labprofile.apply", p.name); msg("Applied. Reloading…"); setTimeout(() => location.reload(), 600); }
+      else if (a === "upd") { if (confirm(`Overwrite "${p.name}" with the current configuration?`)) { BTI.labProfiles.update(id); profilesPage(el); } }
+      else if (a === "exp") BTI.util.download("labprofile_" + p.name.replace(/\W+/g, "_") + ".json", JSON.stringify({ kind: "labprofile", exported: new Date().toISOString(), software: BTI.VERSION, profile: p }, null, 1), "application/json");
+      else if (a === "del") { if (confirm(`Delete profile "${p.name}"?`)) { BTI.labProfiles.remove(id); profilesPage(el); } }
+    });
+  }
+
+  /* ---------------- sandbox ---------------- */
+  BTI.sandbox = {
+    parseCases(text) {
+      return String(text || "").split(/\n+/).map(l => l.trim()).filter(Boolean).map((l, i) => {
+        const m = l.match(/^([^:=]+):\s*(.*)$/), name = m ? m[1].trim() : "case " + (i + 1), body = m ? m[2] : l, vars = {};
+        body.split(/[,;]\s*/).forEach(kv => { const x = kv.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(-?[\d.]+(?:e-?\d+)?)\s*$/i); if (x) vars[x[1]] = parseFloat(x[2]); });
+        return { name, vars };
+      });
+    },
+    evalFormula(expr, validity, vars) {
+      try { const v = BTI.formulas.evaluate(expr, vars); let ok = true; if (validity) { const r = BTI.formulas.evaluate(validity, vars); ok = !(r === 0 || r === false); if (Number.isNaN(r)) ok = null; } return { v, ok, err: "" }; } catch (e) { return { v: NaN, ok: null, err: e.message }; }
+    },
+    compareFormula(oldF, newExpr, cases) {
+      return cases.map(c => { const a = this.evalFormula(oldF.expr, oldF.validity, c.vars), b = this.evalFormula(newExpr, oldF.validity, c.vars); const same = (Number.isNaN(a.v) && Number.isNaN(b.v)) || Math.abs(a.v - b.v) < 1e-9; return { name: c.name, old: a, now: b, changed: !same }; });
+    },
+    flag(v, lo, hi) { return v == null || isNaN(v) ? "—" : v < lo ? "L" : v > hi ? "H" : "N"; },
+    compareRange(oldR, newR, values) { return values.map(v => { const a = this.flag(v, oldR[0], oldR[1]), b = this.flag(v, newR[0], newR[1]); return { v, old: a, now: b, changed: a !== b }; }); }
+  };
+  const SB = { fid: "mentzer", expr: null, cases: "typical: mcv=68, rbc=5.2, hb=10.5\nthalassaemia-like: mcv=62, rbc=6.1, hb=10.8\nnormal: mcv=88, rbc=4.7, hb=14.2\nmissing RBC: mcv=70, hb=11", pid: "hb", sex: "F", age: 30, lo: "", hi: "", vals: "" };
+  function sandboxPage(el) {
+    const lib = BTI.formulas.library(), f = lib.find(x => x.id === SB.fid) || lib[0]; if (SB.expr == null) SB.expr = f.expr;
+    const params = BTI.PARAMS.filter(p => p.id), p = BTI.BY_ID[SB.pid] || params[0];
+    let cur = null; try { cur = BTI.refs.lookup(p, SB.sex, +SB.age); } catch (e) { }
+    const curR = cur && cur.range ? cur.range : null;
+    const cases = BTI.sandbox.parseCases(SB.cases), cmp = BTI.sandbox.compareFormula(f, SB.expr, cases), errs = BTI.formulas.validate({ id: f.id, expr: SB.expr, validity: f.validity });
+    const lo = SB.lo === "" ? (curR ? curR[0] : NaN) : +SB.lo, hi = SB.hi === "" ? (curR ? curR[1] : NaN) : +SB.hi;
+    const vals = String(SB.vals || "").split(/[,\s]+/).filter(Boolean).map(Number).filter(x => !isNaN(x));
+    const rc = curR && !isNaN(lo) && !isNaN(hi) ? BTI.sandbox.compareRange(curR, [lo, hi], vals) : [];
+    const fmt = x => (typeof x === "number" && isFinite(x) ? +x.toFixed(4) : "—");
+    el.innerHTML = `<div class="card"><h2 class="card-title">Engine Sandbox</h2><p class="mini">Try a changed formula or reference interval on example cases and see old and new results side by side before anything is activated. Nothing here changes your data. Example cases are synthetic.</p></div>
+    <div class="card"><h3 class="card-title">Formula</h3><div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Start from<select id="sbF">${lib.map(x => `<option value="${esc(x.id)}" ${x.id === f.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label><label class="mini" style="flex:1;min-width:260px">Candidate expression<input id="sbE" value="${esc(SB.expr)}" style="width:100%;font-family:monospace"></label></div>
+      <p class="mini">Current: <code>${esc(f.expr)}</code>${f.validity ? ` · valid when <code>${esc(f.validity)}</code>` : ""} · v${esc(f.version || 1)}</p>
+      ${errs.length ? `<div class="alert crit"><b>Candidate is not valid</b>${esc(errs.join(" "))}</div>` : ""}
+      <label class="mini">Cases (one per line: <code>name: key=value, key=value</code>)<textarea id="sbC" rows="5" style="width:100%;font-family:monospace">${esc(SB.cases)}</textarea></label>
+      <div class="table-wrap"><table><thead><tr><th>Case</th><th>Current</th><th>Candidate</th><th>Valid now / candidate</th><th>Changed</th></tr></thead><tbody>${cmp.map(r => `<tr><td>${esc(r.name)}</td><td>${r.old.err ? "error" : fmt(r.old.v)}</td><td>${r.now.err ? esc(r.now.err) : fmt(r.now.v)}</td><td>${r.old.ok == null ? "missing" : r.old.ok ? "yes" : "no"} / ${r.now.ok == null ? "missing" : r.now.ok ? "yes" : "no"}</td><td>${r.changed ? '<span class="tag s-mild">changed</span>' : "same"}</td></tr>`).join("")}</tbody></table></div>
+      <p class="mini">${cmp.filter(r => r.changed).length} of ${cmp.length} cases change. Missing inputs show as "—".</p>
+      <div class="row" style="gap:8px"><button class="btn primary" id="sbAct" ${errs.length || !BTI.can("config") || SB.expr === f.expr ? "disabled" : ""}>Activate candidate (administrator)</button><span class="mini">Saves a new version in the Formula manager with this comparison recorded; the previous version stays in its history and can be restored.</span></div></div>
+    <div class="card"><h3 class="card-title">Reference interval</h3><div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Test<select id="sbP">${params.map(x => `<option value="${esc(x.id)}" ${x.id === p.id ? "selected" : ""}>${esc(x.name || x.id)}</option>`).join("")}</select></label><label class="mini">Sex<select id="sbS"><option ${SB.sex === "F" ? "selected" : ""}>F</option><option ${SB.sex === "M" ? "selected" : ""}>M</option></select></label><label class="mini">Age (years)<input id="sbA" type="number" min="0" max="120" value="${esc(SB.age)}" style="width:80px"></label>
+      <label class="mini">Candidate low<input id="sbLo" type="number" step="any" value="${SB.lo === "" ? "" : esc(SB.lo)}" placeholder="${curR ? curR[0] : ""}" style="width:90px"></label><label class="mini">Candidate high<input id="sbHi" type="number" step="any" value="${SB.hi === "" ? "" : esc(SB.hi)}" placeholder="${curR ? curR[1] : ""}" style="width:90px"></label></div>
+      <p class="mini">${curR ? `Current interval for these inputs: <b>${curR[0]} – ${curR[1]}</b> (${esc(cur.source || "")})` : "No current interval is selected for these inputs (reference profile not set, or none available). Enter candidate limits; the comparison needs a current interval."}</p>
+      <label class="mini">Values to test (comma or space separated)<input id="sbV" value="${esc(SB.vals)}" style="width:100%" placeholder="e.g. 11.5 12 12.5 13 15.6"></label>
+      ${rc.length ? `<div class="table-wrap"><table><thead><tr><th>Value</th><th>Current flag</th><th>Candidate flag</th><th>Changed</th></tr></thead><tbody>${rc.map(r => `<tr><td>${r.v}</td><td>${r.old}</td><td>${r.now}</td><td>${r.changed ? '<span class="tag s-mild">changed</span>' : "same"}</td></tr>`).join("")}</tbody></table></div><p class="mini">${rc.filter(r => r.changed).length} of ${rc.length} values change flag. To use the new interval, add it in Reference library as a reference set with its source and validation status.</p>` : ""}</div>`;
+    const rer = () => sandboxPage(el);
+    $("#sbF", el).onchange = e => { SB.fid = e.target.value; SB.expr = null; rer(); };
+    $("#sbE", el).onchange = e => { SB.expr = e.target.value; rer(); };
+    $("#sbC", el).onchange = e => { SB.cases = e.target.value; rer(); };
+    $("#sbP", el).onchange = e => { SB.pid = e.target.value; SB.lo = ""; SB.hi = ""; rer(); };
+    $("#sbS", el).onchange = e => { SB.sex = e.target.value; rer(); };
+    $("#sbA", el).onchange = e => { SB.age = e.target.value; rer(); };
+    $("#sbLo", el).onchange = e => { SB.lo = e.target.value; rer(); }; $("#sbHi", el).onchange = e => { SB.hi = e.target.value; rer(); };
+    $("#sbV", el).onchange = e => { SB.vals = e.target.value; rer(); };
+    $("#sbAct", el).onclick = () => { if (!confirm("Activate this formula as a new version?")) return; BTI.formulas.save(Object.assign({}, f, { expr: SB.expr }), `sandbox: ${cmp.filter(r => r.changed).length}/${cmp.length} example cases changed`); SB.expr = null; toast("New formula version saved."); rer(); };
+  }
+
+  /* ---------------- evidence & knowledge centre ---------------- */
+  const STATUS = ["not reviewed", "in review", "approved", "retired"];
+  BTI.evidence = {
+    all: () => BTI.store.get("evidence", {}),
+    get(key) { return Object.assign({ status: "not reviewed", reviewer: "", reviewedAt: "", validation: "", limitations: "" }, this.all()[key] || {}); },
+    set(key, patch) { const a = this.all(); a[key] = Object.assign(this.get(key), patch); BTI.store.set("evidence", a); BTI.audit("evidence." + (patch.status || "edit"), key + (patch.status ? " → " + patch.status : "")); },
+    items() {
+      const out = [];
+      try { BTI.formulas.library().forEach(f => out.push({ key: "formula:" + f.id, type: "Formula", name: f.name, version: "v" + (f.version || 1), source: f.source || "", extra: f.enabled === false ? "disabled" : "" })); } catch (e) { }
+      try { const ir = BTI.refs.internalSet(); out.push({ key: "refset:internal", type: "Reference set", name: ir.name || "Internal reference library", version: ir.version || "", source: ir.source || "", extra: "illustrative, not validated" }); BTI.refs.userSets().forEach(s => out.push({ key: "refset:" + s.id, type: "Reference set", name: s.name, version: s.version || "", source: s.source || "", extra: s.validated === "yes" ? "marked laboratory-validated" : "not marked validated" })); } catch (e) { }
+      out.push({ key: "rules:internal", type: "Rule set", name: "Interpretation and pattern rules", version: BTI.VERSION, source: "Internal rules with per-rule citations", extra: (BTI.store.get("rulesReview", null) || {}).by ? "review sign-off recorded" : "no sign-off" });
+      BTI.store.get("modelVersions", []).forEach(m => out.push({ key: "model:ml:" + (m.n || m.version || m.ts), type: "ML model", name: "Numeric model " + (m.label || m.algo || ""), version: "v" + (m.n || m.version || ""), source: "trained in this browser", extra: m.approved ? "approved in ML page" : "candidate" }));
+      BTI.store.get("imageModels", []).forEach((m, i) => out.push({ key: "model:img:" + i, type: "Image model", name: m.name || m.model || "Image model", version: m.version || "", source: m.url || "model server", extra: "stated: " + (m.status || "unknown") }));
+      return out;
+    },
+    refs: () => BTI.store.get("knowledge", [])
+  };
+  const EV = { tab: "items", filter: "all", q: "" };
+  function evidencePage(el) {
+    const items = BTI.evidence.items().filter(x => (EV.filter === "all" || x.type === EV.filter) && (!EV.q || (x.name + " " + x.source).toLowerCase().includes(EV.q.toLowerCase())));
+    const recs = BTI.evidence.all(), approved = BTI.evidence.items().filter(x => BTI.evidence.get(x.key).status === "approved").length, total = BTI.evidence.items().length, kn = BTI.evidence.refs(), adm = BTI.can("config"), canE = BTI.can("enter");
+    const types = ["all"].concat(Array.from(new Set(BTI.evidence.items().map(x => x.type))));
+    el.innerHTML = `<div class="card"><h2 class="card-title">Evidence &amp; Knowledge Centre</h2><p class="mini">One place to record, for every formula, reference set, rule set and model: its source, validation status, who reviewed it and when, and its known limitations. Approval is a record that a named person reviewed it; this software does not validate anything itself. ${approved} of ${total} items are marked approved.</p>
+      <div class="row" style="gap:6px"><button class="btn sm ${EV.tab === "items" ? "primary" : ""}" data-t="items">Evidence register</button><button class="btn sm ${EV.tab === "lib" ? "primary" : ""}" data-t="lib">Knowledge library (${kn.length})</button></div></div>
+    ${EV.tab === "items" ? `<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Type<select id="evT">${types.map(t => `<option ${t === EV.filter ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><label class="mini">Search<input id="evQ" value="${esc(EV.q)}"></label><button class="btn sm" id="evCsv">Export CSV</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Type</th><th>Item</th><th>Version</th><th>Source</th><th>Status</th><th>Reviewer</th><th>Last reviewed</th><th>Validation note</th><th>Known limitations</th></tr></thead><tbody>${items.map(x => { const r = BTI.evidence.get(x.key); return `<tr><td>${esc(x.type)}</td><td><b>${esc(x.name)}</b><div class="mini">${esc(x.extra)}</div></td><td>${esc(x.version)}</td><td class="mini">${esc(x.source)}</td>
+        <td><select data-ev="${esc(x.key)}|status" ${canE ? "" : "disabled"}>${STATUS.map(s => `<option ${r.status === s ? "selected" : ""} ${s === "approved" && !adm ? "disabled" : ""}>${s}</option>`).join("")}</select></td>
+        <td><input data-ev="${esc(x.key)}|reviewer" value="${esc(r.reviewer)}" style="width:110px" ${canE ? "" : "disabled"}></td><td>${esc(r.reviewedAt)}</td>
+        <td><input data-ev="${esc(x.key)}|validation" value="${esc(r.validation)}" style="width:170px" ${canE ? "" : "disabled"}></td><td><input data-ev="${esc(x.key)}|limitations" value="${esc(r.limitations)}" style="width:200px" ${canE ? "" : "disabled"}></td></tr>`; }).join("") || '<tr><td colspan="9" class="mini">Nothing matches.</td></tr>'}</tbody></table></div>
+      <p class="mini">Setting a status needs a reviewer name; "approved" needs the administrator role. Every change is written to the audit log.</p></div>`
+    : `<div class="card"><h3 class="card-title">Knowledge library</h3><p class="mini">Guidelines, papers, SOPs, manuals and textbooks your laboratory relies on. The AI is told only what you pass it; it does not read this library.</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:end"><label class="mini">Title<input id="kT" style="min-width:220px"></label><label class="mini">Type<select id="kY"><option>Guideline</option><option>Paper</option><option>SOP</option><option>Analyser manual</option><option>Textbook</option><option>Other</option></select></label><label class="mini">Citation<input id="kC" style="min-width:220px"></label><label class="mini">URL<input id="kU"></label><label class="mini">Version<input id="kV" style="width:70px"></label><label class="mini">Published<input id="kD" type="date"></label><label class="mini">Next review<input id="kR" type="date"></label><button class="btn primary" id="kAdd" ${canE ? "" : "disabled"}>Add</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Citation</th><th>Version</th><th>Published</th><th>Next review</th><th>Status</th><th></th></tr></thead><tbody>${kn.map((k, i) => `<tr><td>${k.url ? `<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.title)}</a>` : esc(k.title)}</td><td>${esc(k.type)}</td><td class="mini">${esc(k.citation)}</td><td>${esc(k.version)}</td><td>${esc(k.date)}</td><td>${esc(k.review)}${k.review && k.review < new Date().toISOString().slice(0, 10) ? ' <span class="tag s-mild">overdue</span>' : ""}</td><td><select data-ks="${i}" ${adm ? "" : "disabled"}>${STATUS.map(s => `<option ${k.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td><td><button class="btn sm ghost" data-kd="${i}" ${canE ? "" : "disabled"}>Remove</button></td></tr>`).join("") || '<tr><td colspan="8" class="mini">No references yet.</td></tr>'}</tbody></table></div></div>`}`;
+    el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { EV.tab = b.dataset.t; evidencePage(el); });
+    const evT = $("#evT", el); if (evT) { evT.onchange = () => { EV.filter = evT.value; evidencePage(el); }; $("#evQ", el).onchange = e => { EV.q = e.target.value; evidencePage(el); };
+      $("#evCsv", el).onclick = () => { const rows = [["type", "item", "version", "source", "status", "reviewer", "last_reviewed", "validation_note", "known_limitations"]].concat(BTI.evidence.items().map(x => { const r = BTI.evidence.get(x.key); return [x.type, x.name, x.version, x.source, r.status, r.reviewer, r.reviewedAt, r.validation, r.limitations]; })); BTI.util.download("evidence_register.csv", rows.map(r => r.map(c => '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"').join(",")).join("\n"), "text/csv"); }; }
+    el.querySelectorAll("[data-ev]").forEach(i => i.onchange = () => {
+      const [key, f] = i.dataset.ev.split("|"), cur = BTI.evidence.get(key);
+      if (f === "status") { const reviewer = cur.reviewer || (prompt("Reviewer name for this status change:") || "").trim(); if (!reviewer) { evidencePage(el); return; } BTI.evidence.set(key, { status: i.value, reviewer, reviewedAt: new Date().toISOString().slice(0, 10) }); }
+      else BTI.evidence.set(key, { [f]: i.value });
+      evidencePage(el);
+    });
+    const ka = $("#kAdd", el); if (ka) ka.onclick = () => { const t = $("#kT", el).value.trim(); if (!t) return; const l = BTI.evidence.refs(); l.push({ title: t, type: $("#kY", el).value, citation: $("#kC", el).value, url: /^https?:\/\//i.test($("#kU", el).value) ? $("#kU", el).value : "", version: $("#kV", el).value, date: $("#kD", el).value, review: $("#kR", el).value, status: "not reviewed" }); BTI.store.set("knowledge", l); BTI.audit("knowledge.add", t); evidencePage(el); };
+    el.querySelectorAll("[data-kd]").forEach(b => b.onclick = () => { const l = BTI.evidence.refs(); const [x] = l.splice(+b.dataset.kd, 1); BTI.store.set("knowledge", l); BTI.audit("knowledge.remove", x && x.title); evidencePage(el); });
+    el.querySelectorAll("[data-ks]").forEach(s => s.onchange = () => { const l = BTI.evidence.refs(); l[+s.dataset.ks].status = s.value; BTI.store.set("knowledge", l); BTI.audit("knowledge.status", l[+s.dataset.ks].title + " → " + s.value); });
+  }
+
+  /* ---------------- offline cache (only when served over http/https) ---------------- */
+  try { if (typeof navigator !== "undefined" && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => { }); } catch (e) { }
+
+  if (typeof document !== "undefined" && BTI.registerPage) {
+    BTI.registerPage("sandbox", "Engine Sandbox", sandboxPage);
+    BTI.registerPage("labprofiles", "Laboratory profiles", profilesPage);
+    BTI.registerPage("evidence", "Evidence & Knowledge", evidencePage);
+  }
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Method Verification Centre: the statistics laboratories use when verifying a method, with the working shown and the result stored as a record.
+   It calculates; it does not decide. Acceptance limits are yours (from your SOP or the manufacturer) and are recorded with each study. */
+(function (root) {
+  "use strict";
+  const BTI = (root.BTI = root.BTI || {});
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const nums = t => String(t || "").split(/[\s,;]+/).filter(Boolean).map(Number).filter(x => isFinite(x));
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const sd = a => { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) * (x - m), 0) / (a.length - 1)); };
+  const pairs = t => { const n = nums(t); const out = []; for (let i = 0; i + 1 < n.length; i += 2) out.push([n[i], n[i + 1]]); return out; };
+  const r4 = x => (isFinite(x) ? +x.toFixed(4) : null);
+
+  const V = BTI.verify = {
+    /* repeatability / within-run precision: mean, SD, CV% against a claimed CV% */
+    precision(vals, claimCV) {
+      if (vals.length < 2) return { error: "Need at least 2 replicates (20 is usual)." };
+      const m = mean(vals), s = sd(vals), cv = m ? s / Math.abs(m) * 100 : NaN;
+      return { n: vals.length, mean: r4(m), sd: r4(s), cv: r4(cv), claim: claimCV, pass: claimCV == null || isNaN(claimCV) ? null : cv <= claimCV };
+    },
+    /* method comparison: pairs of (candidate, comparator). Mean difference, % bias, Bland-Altman limits, Pearson r, least-squares line */
+    comparison(p, allowBiasPct) {
+      if (p.length < 3) return { error: "Need at least 3 pairs (40 is usual)." };
+      const x = p.map(a => a[1]), y = p.map(a => a[0]), d = p.map(a => a[0] - a[1]), md = mean(d), sdd = sd(d), mx = mean(x), my = mean(y);
+      let sxy = 0, sxx = 0, syy = 0; p.forEach(a => { sxy += (a[1] - mx) * (a[0] - my); sxx += (a[1] - mx) ** 2; syy += (a[0] - my) ** 2; });
+      const slope = sxx ? sxy / sxx : NaN, bias = mx ? md / mx * 100 : NaN;
+      return { n: p.length, meanDiff: r4(md), biasPct: r4(bias), loa: [r4(md - 1.96 * sdd), r4(md + 1.96 * sdd)], r: r4(sxy / Math.sqrt(sxx * syy)), slope: r4(slope), intercept: r4(my - slope * mx), allow: allowBiasPct, pass: allowBiasPct == null || isNaN(allowBiasPct) ? null : Math.abs(bias) <= allowBiasPct };
+    },
+    /* linearity: pairs of (expected, measured) */
+    linearity(p, allowDevPct) {
+      if (p.length < 3) return { error: "Need at least 3 levels (5 is usual)." };
+      const x = p.map(a => a[0]), y = p.map(a => a[1]), mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0; p.forEach(a => { sxy += (a[0] - mx) * (a[1] - my); sxx += (a[0] - mx) ** 2; syy += (a[1] - my) ** 2; });
+      const slope = sxy / sxx, icpt = my - slope * mx, dev = p.map(a => a[0] ? (a[1] - a[0]) / a[0] * 100 : NaN), maxDev = Math.max(...dev.filter(isFinite).map(Math.abs));
+      return { n: p.length, slope: r4(slope), intercept: r4(icpt), r2: r4(sxy * sxy / (sxx * syy)), maxDevPct: r4(maxDev), allow: allowDevPct, pass: allowDevPct == null || isNaN(allowDevPct) ? null : maxDev <= allowDevPct };
+    },
+    /* carry-over from three high then three low replicates: (L1 - L3) / (H3 - L3) x 100 */
+    carryover(h, l) {
+      if (h.length < 3 || l.length < 3) return { error: "Need three high and three low results, in run order." };
+      const den = h[2] - l[2]; return { carryoverPct: den ? r4((l[0] - l[2]) / den * 100) : null };
+    },
+    /* reference-interval verification: how many of the verification samples fall outside the interval being verified */
+    refcheck(vals, lo, hi, maxOutsidePct) {
+      if (vals.length < 20) return { error: "At least 20 samples from reference individuals are needed." };
+      const out = vals.filter(v => v < lo || v > hi).length, pct = out / vals.length * 100, lim = maxOutsidePct == null || isNaN(maxOutsidePct) ? 10 : maxOutsidePct;
+      return { n: vals.length, outside: out, outsidePct: r4(pct), limitPct: lim, pass: pct <= lim, note: "The common 2-of-20 rule corresponds to 10%. If it fails, test another 20 samples before rejecting the interval." };
+    }
+  };
+
+  const S = { kind: "precision", out: null, input: {}, record: null };
+  const KINDS = {
+    precision: { label: "Precision (repeatability)", fields: [["vals", "Replicate results (one level, same run)"], ["limit", "Claimed maximum CV %", "num"]], run: i => V.precision(nums(i.vals), i.limit === "" ? NaN : +i.limit) },
+    comparison: { label: "Method comparison / bias", fields: [["pairs", "Pairs: candidate method then comparator, e.g. 13.1 13.0 8.2 8.0 …"], ["limit", "Allowable bias %", "num"]], run: i => V.comparison(pairs(i.pairs), i.limit === "" ? NaN : +i.limit) },
+    linearity: { label: "Linearity", fields: [["pairs", "Pairs: expected then measured, e.g. 2 2.1 4 4.0 …"], ["limit", "Allowable deviation %", "num"]], run: i => V.linearity(pairs(i.pairs), i.limit === "" ? NaN : +i.limit) },
+    carryover: { label: "Carry-over", fields: [["high", "Three high results, in run order"], ["low", "Three low results, in run order"]], run: i => V.carryover(nums(i.high), nums(i.low)) },
+    refcheck: { label: "Reference interval check", fields: [["vals", "Results from at least 20 reference individuals"], ["lo", "Interval low", "num"], ["hi", "Interval high", "num"], ["limit", "Allowed outside % (default 10)", "num"]], run: i => V.refcheck(nums(i.vals), +i.lo, +i.hi, i.limit === "" ? NaN : +i.limit) }
+  };
+  const records = () => BTI.store.get("verifyRecords", []);
+  function page(el) {
+    const K = KINDS[S.kind], o = S.out, recs = records(), canE = BTI.can("enter");
+    const fieldHTML = K.fields.map(f => f[2] === "num" ? `<label class="mini">${esc(f[1])}<input data-vf="${f[0]}" type="number" step="any" value="${esc(S.input[f[0]] || "")}" style="width:130px"></label>` : `<label class="mini" style="flex:1;min-width:280px">${esc(f[1])}<textarea data-vf="${f[0]}" rows="3" style="width:100%;font-family:monospace">${esc(S.input[f[0]] || "")}</textarea></label>`).join("");
+    const res = o ? (o.error ? `<div class="alert warn"><b>Cannot calculate</b>${esc(o.error)}</div>` : `<div class="alert ${o.pass === false ? "crit" : o.pass === true ? "ok" : "info"}"><b>${o.pass === true ? "Within your limit" : o.pass === false ? "Outside your limit" : "Calculated (no limit given)"}</b><pre style="white-space:pre-wrap;margin:6px 0 0">${esc(Object.entries(o).filter(([k]) => k !== "pass").map(([k, v]) => k + ": " + (Array.isArray(v) ? v.join(" to ") : v)).join("\n"))}</pre></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="mini">Analyte / method<input id="vmN" placeholder="e.g. Hb, analyser A"></label><label class="mini">Protocol / SOP ref<input id="vmP"></label><label class="mini">Reviewer<input id="vmR"></label><button class="btn primary" id="vmSave" ${canE ? "" : "disabled"}>Save as verification record</button></div>`) : "";
+    el.innerHTML = `<div class="card"><h2 class="card-title">Method Verification Centre</h2><p class="mini">Statistics for verifying a method before release. You supply the data and the acceptance limit from your SOP or the manufacturer; the software shows the calculation and the result. It does not decide whether a method is fit for use. Raw data is stored with each record.</p></div>
+    <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(KINDS).map(([k, v]) => `<button class="btn sm ${S.kind === k ? "primary" : ""}" data-k="${k}">${esc(v.label)}</button>`).join("")}</div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px">${fieldHTML}<button class="btn primary" id="vmRun">Calculate</button></div>${res}</div>
+    <div class="card"><div class="card-head"><h3 class="card-title">Verification records</h3><span class="mini">${recs.length}</span></div>${recs.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Study</th><th>Analyte / method</th><th>Result</th><th>Protocol</th><th>Reviewer</th></tr></thead><tbody>${recs.slice().reverse().map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.label)}</td><td>${esc(r.name)}</td><td class="mini">${esc(r.summary)}</td><td>${esc(r.protocol)}</td><td>${esc(r.reviewer)}</td></tr>`).join("")}</tbody></table></div><button class="btn sm" id="vmJson">Export records (JSON, with raw data)</button>` : '<p class="mini">None yet.</p>'}</div>`;
+    el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { S.kind = b.dataset.k; S.out = null; S.input = {}; page(el); });
+    el.querySelectorAll("[data-vf]").forEach(i => i.onchange = () => { S.input[i.dataset.vf] = i.value; });
+    $("#vmRun", el).onclick = () => { el.querySelectorAll("[data-vf]").forEach(i => { S.input[i.dataset.vf] = i.value; }); S.out = K.run(Object.assign({ limit: "" }, S.input)); page(el); };
+    const sv = $("#vmSave", el); if (sv) sv.onclick = () => { const n = $("#vmN", el).value.trim(), rv = $("#vmR", el).value.trim(); if (!n || !rv) { alert("Enter the analyte/method and the reviewer."); return; } const l = records(); l.push({ date: new Date().toISOString().slice(0, 10), kind: S.kind, label: K.label, name: n, protocol: $("#vmP", el).value, reviewer: rv, input: Object.assign({}, S.input), result: S.out, summary: S.out.pass === true ? "within limit" : S.out.pass === false ? "OUTSIDE limit" : "calculated" }); BTI.store.set("verifyRecords", l); BTI.audit("verify.record", K.label + " — " + n + " — " + (S.out.pass === false ? "outside limit" : "recorded")); S.out = null; page(el); };
+    const js = $("#vmJson", el); if (js) js.onclick = () => BTI.util.download("verification_records.json", JSON.stringify(records(), null, 1), "application/json");
+  }
+  if (typeof document !== "undefined" && BTI.registerPage) BTI.registerPage("verify", "Method verification", page);
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
 /* Quick search / command palette (Ctrl or ⌘ + K), keyboard shortcuts (g then a letter, ? for help) and a short first-run tour. */
 (function (root) {
   "use strict";
@@ -5799,6 +6083,8 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const patItems = pats.map(p => ({ kind: "Patient", label: (p.id || "(no ID)") + (p.name ? " — " + p.name : ""), hint: p.records + " record(s)", run: () => { if (BTI.openPatient) BTI.openPatient(p.key); else go("records"); } }));
     let forms = []; try { forms = BTI.formulas.library().map(f => ({ kind: "Formula", label: f.name, hint: f.expr, run: () => go("formulas") })); } catch (e) { }
     const acts = [{ kind: "Action", label: "Unit converter", run: () => BTI.openConverter && BTI.openConverter() }, { kind: "Action", label: "Keyboard shortcuts", run: () => help() }, { kind: "Action", label: "Show the first-run tour", run: () => tour(true) }];
+    const favs = (BTI.favourites ? BTI.favourites.list() : []);
+    patItems.sort((a, b) => (favs.some(k => a.label.startsWith(k)) ? 0 : 1) - (favs.some(k => b.label.startsWith(k)) ? 0 : 1));
     if (!q) return patItems.slice(0, 5).map(x => Object.assign({ kind: "Recent" }, x)).concat(pages.slice(0, 8), acts);
     const hit = x => (x.label + " " + (x.hint || "")).toLowerCase().includes(q);
     return [].concat(pages.filter(hit), patItems.filter(hit).slice(0, 8), forms.filter(hit).slice(0, 5), acts.filter(hit)).slice(0, 14);
@@ -5925,6 +6211,16 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       add("AI-07", "AI", "Second opinion: keyword comparison lists terms only one answer uses", "A: microcytic anaemia; B: anaemia, urgent", "onlyA=microcytic|onlyB=urgent", () => { const c = BTI.ai.compareAnswers("Microcytic anaemia is likely.", "Anaemia seen; urgent review."); return "onlyA=" + c.onlyA.join(",") + "|onlyB=" + c.onlyB.join(","); });
       add("AI-08", "AI", "Second opinion is not ready until a second provider and key are set", "default settings", "false", () => String(BTI.ai.secondReady()));
       add("AI-09", "AI", "Second opinion view shows a failed provider without hiding the other", "A ok, B failed", "both shown", () => { const h = BTI.ai.secondHTML({ names: ["x", "y"], a: { ok: true, text: "fine" }, b: { ok: false, error: "boom" }, compare: { onlyA: [], onlyB: [], shared: 0 } }, s => String(s), s => String(s)); return /fine/.test(h) && /boom/.test(h) ? "both shown" : "missing"; });
+      add("VER-01", "Method verification", "Precision: mean, SD and CV% are computed correctly", "10,10,10,12 (n=4)", "mean 10.5, sd 1, cv 9.5238", () => { const r = BTI.verify.precision([10, 10, 10, 12], 5); return `mean ${r.mean}, sd ${+r.sd.toFixed(0)}, cv ${r.cv}` + (r.pass === false ? "" : " WRONG-PASS"); });
+      add("VER-02", "Method verification", "Method comparison: constant +1 offset gives mean difference 1 and slope 1", "pairs (11,10),(21,20),(31,30)", "diff 1, slope 1, r 1", () => { const r = BTI.verify.comparison([[11, 10], [21, 20], [31, 30]], 10); return `diff ${r.meanDiff}, slope ${r.slope}, r ${r.r}`; });
+      add("VER-03", "Method verification", "Linearity: perfect line gives slope 1 and R squared 1", "expected=measured", "slope 1, r2 1, dev 0", () => { const r = BTI.verify.linearity([[1, 1], [2, 2], [4, 4], [8, 8]], 5); return `slope ${r.slope}, r2 ${r.r2}, dev ${r.maxDevPct}`; });
+      add("VER-04", "Method verification", "Carry-over formula (L1-L3)/(H3-L3)", "H 100,100,100; L 2,1,1", "1.0101", () => String(BTI.verify.carryover([100, 100, 100], [2, 1, 1]).carryoverPct));
+      add("VER-05", "Method verification", "Reference check passes at 2/20 outside and fails at 3/20", "20 values", "pass,fail", () => { const base = Array(18).fill(5), a = BTI.verify.refcheck(base.concat([1, 9]), 3, 7), b = BTI.verify.refcheck(Array(17).fill(5).concat([1, 9, 10]), 3, 7); return (a.pass ? "pass" : "fail") + "," + (b.pass ? "pass" : "fail"); });
+      add("VER-06", "Method verification", "Too few samples are refused, not guessed", "10 values", "error", () => BTI.verify.refcheck(Array(10).fill(5), 3, 7).error ? "error" : "accepted");
+      add("SBX-01", "Sandbox", "Formula sandbox reports changed and unchanged cases", "mcv/rbc vs mcv/rbc*2", "all changed", () => { const f = { expr: "mcv/rbc", validity: "rbc>0" }, c = BTI.sandbox.parseCases("a: mcv=68, rbc=5.2\nb: mcv=62, rbc=6.1"), r = BTI.sandbox.compareFormula(f, "mcv/rbc*2", c); return r.every(x => x.changed) ? "all changed" : "wrong"; });
+      add("SBX-02", "Sandbox", "Interval sandbox flags only the values whose flag changes", "12-16 -> 11-15 on 11.5, 15.5", "11.5 changes; 15.5 changes", () => { const r = BTI.sandbox.compareRange([12, 16], [11, 15], [11.5, 15.5]); return r.map(x => x.v + (x.changed ? " changes" : " same")).join("; "); });
+      add("SBX-03", "Sandbox", "A missing input shows as missing, never as zero", "mcv=70 only", "NaN", () => { const r = BTI.sandbox.evalFormula("mcv/rbc", "rbc>0", { mcv: 70 }); return Number.isNaN(r.v) ? "NaN" : String(r.v); });
+      add("LAB-01", "Laboratory profile", "A profile bundle excludes API keys and patient records", "snapshot keys", "no ai, no records", () => { const b = BTI.labProfiles.snapshot(); const k = JSON.stringify(Object.keys(b.stores).concat(Object.keys(b.settings))); return /"ai"|records|middleware/.test(k) ? "leaks" : "no ai, no records"; });
       add("AI-03", "AI", "Data-URL splitting for image attachments", "data:image/jpeg;base64,AAAA", "image/jpeg|AAAA", () => { const x = BTI.ai.splitDataUrl("data:image/jpeg;base64,AAAA"); return x.mime + "|" + x.data; });
     }
 

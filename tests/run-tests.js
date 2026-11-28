@@ -1,6 +1,6 @@
 /* node tests/run-tests.js  → runs the built-in suite, prints a table, writes tests/report.json and tests/report.csv. Exit code 1 on any failure. */
 const path = require("path"), fs = require("fs"), J = path.join(__dirname, "..", "assets", "js") + path.sep;
-["core", "rules-supplied", "units", "refs", "formulas", "insight", "interp", "morph-data", "api", "ai", "db", "zip", "importer", "lab-ops", "selftest"].forEach(f => { try { require(J + f + ".js"); } catch (e) { if (f !== "lab-ops") throw e; } });
+["core", "rules-supplied", "units", "refs", "formulas", "insight", "interp", "morph-data", "api", "ai", "db", "zip", "importer", "lab-ops", "lab", "verify", "selftest"].forEach(f => { try { require(J + f + ".js"); } catch (e) { if (f !== "lab-ops") throw e; } });
 const B = globalThis.BTI; if (B.refs && B.refs.ready === false && B.refs.init) B.refs.init();
 (async () => {
 const rep = B.selftest.run();

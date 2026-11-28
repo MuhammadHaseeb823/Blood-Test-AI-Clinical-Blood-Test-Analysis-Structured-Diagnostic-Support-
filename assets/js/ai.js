@@ -126,6 +126,7 @@
       if (!BTI.integrations.on("ai")) throw new Error(BTI.integrations.why("ai"));
       if (pv === "middleware" && !BTI.integrations.on("externalApi")) throw new Error(BTI.integrations.why("externalApi"));
       if (!P || pv === "none") throw new Error("AI explanations are switched off. Choose a provider in Settings → AI.");
+      BTI.net.guard(pv === "compat" ? (opts.endpoint || ai.endpoint) : pv === "middleware" ? ((s.middleware || {}).url || "") : "https://remote.invalid", "AI explanations from an online provider");
       const key = opts.key !== undefined ? opts.key : BTI.secrets.get("ai-key"), model = opts.model || ai.model || P.model;
       const imgs = ((ai.includeImages || opts.forceImages) ? (opts.images || []) : []).map(BTI.ai.splitDataUrl).filter(Boolean).slice(0, opts.maxImages || 4);
       const pdfs = (opts.files || []).filter(f => f && f.mime === "application/pdf" && f.data).slice(0, 3);

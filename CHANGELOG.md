@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.10.0 (2026-11-28)
+- Engine Sandbox (formula and reference-interval changes compared old vs new on example cases before activation).
+- Laboratory Profile Manager (named bundles of reference sets, formulas, rules, analysers, aliases, QC rules, units; export/import; imported profiles never auto-applied).
+- Evidence & Knowledge Centre (source, version, status, reviewer, date, validation note and limitations for every formula, reference set, rule set and model; knowledge library with review dates).
+- Method Verification Centre (precision, method comparison/bias with Bland-Altman limits, linearity, carry-over, reference-interval check; records saved with raw data).
+- Dashboard "Recent & favourite patients" widget; favourites shown first in Ctrl/Cmd+K.
+- Folder and sub-folder import (picker and drag-drop).
+- Offline mode switch (blocks AI providers, CDN libraries, image search; local servers still work) and an offline cache when served over http(s).
+- 86 self-tests (was 76).
+
 ## 3.9.0 (2026-11-27)
 - Fixed horizontal overflow on the Manual page (desktop and phone); fuzz-tested 1,500 random/garbage inputs through the engine with no errors.
 - Second-opinion AI mode (two providers, side-by-side, keyword difference note).

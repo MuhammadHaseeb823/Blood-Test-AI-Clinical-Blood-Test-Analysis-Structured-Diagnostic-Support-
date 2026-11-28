@@ -476,7 +476,7 @@
   }
 
   /* ---------- entry points ---------- */
-  const loadScript = url => new Promise((res, rej) => { if (document.querySelector(`script[src="${url}"]`)) return res(); const s = document.createElement("script"); s.src = url; s.onload = res; s.onerror = () => rej(new Error("Could not load " + url + " — an internet connection to the CDN is required for this file type.")); document.head.appendChild(s); });
+  const loadScript = url => new Promise((res, rej) => { try { BTI.net.guard(url, "OCR and PDF reading libraries (loaded from a CDN)"); } catch (e) { return rej(e); } if (document.querySelector(`script[src="${url}"]`)) return res(); const s = document.createElement("script"); s.src = url; s.onload = res; s.onerror = () => rej(new Error("Could not load " + url + " — an internet connection to the CDN is required for this file type.")); document.head.appendChild(s); });
   async function ocrImage(source, onProgress) {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js");
     const r = await root.Tesseract.recognize(source, "eng", { logger: m => { if (onProgress && m.status === "recognizing text") onProgress(m.progress); } });
