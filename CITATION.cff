@@ -10,7 +10,7 @@ authors:
     given-names: "M. H."
 repository-code: "https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-"
 abstract: >-
-  A static, dependency-free web application that applies reference ranges, formulas and an
+  A static web application with no package dependencies (optional PDF/OCR features load libraries from a CDN and need internet access; offline mode disables them) that applies reference ranges, formulas and an
   explainable rule and pattern engine to complete blood count and related results, with optional
   AI explanations, QC (Westgard) tools, multi-format import and in-browser model training.
   For education and research; not a medical device and not clinically validated.

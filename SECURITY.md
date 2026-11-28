@@ -2,7 +2,7 @@
 
 - The app is static; data stays in the browser (localStorage) unless you configure an AI provider or middleware.
 - AI provider keys are held for the browser tab only unless you tick "Remember". Prefer the middleware option for shared use.
-- Roles are interface-level. There is no authentication; do not store real patient data in a public deployment.
+- Roles are interface-level. The app has no user accounts or login (the optional middleware has only a shared-token check, not per-user access); do not store real patient data in a public deployment.
 - Report a vulnerability by opening a private security advisory on the GitHub repository (Security tab), not a public issue.
 
 ## Middleware deployment (secure defaults)
