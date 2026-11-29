@@ -70,6 +70,8 @@ def main():
     tf = T.Compose([T.Resize((a.size, a.size)), T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
     files, skipped = [], {}
     for p in sorted(Path(a.data).rglob("*")):
+        if p.name.startswith(".") or "__MACOSX" in p.parts:
+            continue   # hidden Mac junk files inside the zip
         if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}:
             c = p.parent.name.lower()
             if c in ACEVEDO_MAP: files.append((p, ACEVEDO_MAP[c]))
