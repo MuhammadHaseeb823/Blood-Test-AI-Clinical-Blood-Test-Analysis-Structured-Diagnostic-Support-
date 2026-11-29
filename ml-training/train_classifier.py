@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--size", type=int, default=224)
     ap.add_argument("--patience", type=int, default=4); ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--exclude-blurred", action="store_true")
+    ap.add_argument("--strong-aug", action="store_true",
+                    help="stronger stain/colour/scale/focus variation to reduce dependence on one scanner (does not replace external validation)")
     a = ap.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -63,9 +65,17 @@ def main():
     assert split["train"] and split["val"] and split["test"], "empty split - check prepare_data.py output"
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    train_tf = T.Compose([T.Resize((a.size, a.size)), T.RandomHorizontalFlip(), T.RandomVerticalFlip(), T.RandomRotation(180),
-                          T.ColorJitter(0.25, 0.25, 0.25, 0.05), T.RandomApply([T.GaussianBlur(5, (0.1, 1.5))], p=0.2),
-                          T.ToTensor(), T.Normalize(MEAN, STD)])
+    if a.strong_aug:
+        # scale: imitates different magnification/crop; colour+hue: different stains and cameras; grayscale+blur: colour-independence and focus
+        train_tf = T.Compose([T.RandomResizedCrop((a.size, a.size), scale=(0.55, 1.0), ratio=(0.85, 1.18)),
+                              T.RandomHorizontalFlip(), T.RandomVerticalFlip(), T.RandomRotation(180),
+                              T.ColorJitter(0.45, 0.45, 0.55, 0.12), T.RandomGrayscale(p=0.1),
+                              T.RandomApply([T.GaussianBlur(7, (0.1, 2.5))], p=0.35),
+                              T.ToTensor(), T.Normalize(MEAN, STD), T.RandomErasing(p=0.15, scale=(0.02, 0.08))])
+    else:
+        train_tf = T.Compose([T.Resize((a.size, a.size)), T.RandomHorizontalFlip(), T.RandomVerticalFlip(), T.RandomRotation(180),
+                              T.ColorJitter(0.25, 0.25, 0.25, 0.05), T.RandomApply([T.GaussianBlur(5, (0.1, 1.5))], p=0.2),
+                              T.ToTensor(), T.Normalize(MEAN, STD)])
     eval_tf = T.Compose([T.Resize((a.size, a.size)), T.ToTensor(), T.Normalize(MEAN, STD)])
     tl = DataLoader(Manifest(split["train"], classes, train_tf), batch_size=a.batch, shuffle=True, num_workers=2)
     vl = DataLoader(Manifest(split["val"], classes, eval_tf), batch_size=64, shuffle=False, num_workers=2)
