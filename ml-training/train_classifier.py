@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--size", type=int, default=224)
     ap.add_argument("--patience", type=int, default=4); ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--exclude-blurred", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="continue from <out>/last.pt (saved after every epoch)")
+    ap.add_argument("--stop-after", type=int, default=0, help="run at most N epochs in this session, save last.pt and pause (0 = no limit)")
     ap.add_argument("--strong-aug", action="store_true",
                     help="stronger stain/colour/scale/focus variation to reduce dependence on one scanner (does not replace external validation)")
     a = ap.parse_args()
@@ -88,8 +90,14 @@ def main():
     crit = nn.CrossEntropyLoss(weight=weights)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
 
-    best, bad, hist = 1e9, 0, []
-    for ep in range(a.epochs):
+    best, bad, hist, start_ep = 1e9, 0, [], 0
+    if a.resume and (out / "last.pt").exists():
+        ck = torch.load(out / "last.pt", map_location=device)
+        model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
+        start_ep, best, bad, hist = ck["epoch"] + 1, ck["best"], ck["bad"], ck["hist"]
+        print(f"resumed from epoch {ck['epoch'] + 1}; best val_loss so far {best:.4f}")
+    ran = 0
+    for ep in range(start_ep, a.epochs):
         model.train(); t0 = time.time(); tl_sum = 0
         for x, y, _ in tl:
             x, y = x.to(device), y.to(device)
@@ -101,10 +109,16 @@ def main():
                 vloss += crit(o, y).item() * len(y); vok += (o.argmax(1) == y).sum().item(); n += len(y)
         vloss /= n; hist.append(dict(epoch=ep + 1, train_loss=tl_sum / len(split["train"]), val_loss=vloss, val_acc=vok / n))
         print(hist[-1], f"{time.time() - t0:.0f}s")
+        stop = False
         if vloss < best: best, bad = vloss, 0; torch.save(model.state_dict(), out / "best.pt")
         else:
             bad += 1
-            if bad >= a.patience: print("early stop"); break
+            if bad >= a.patience: print("early stop"); stop = True
+        torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), epoch=ep, best=best, bad=bad, hist=hist), out / "last.pt")
+        ran += 1
+        if stop: break
+        if a.stop_after and ran >= a.stop_after and ep + 1 < a.epochs:
+            print(f"PAUSED after epoch {ep + 1}. Download the checkpoint, then run again with --resume. (No test predictions yet.)"); return 0
     model.load_state_dict(torch.load(out / "best.pt", map_location=device))
     predict_split(model, split["val"], classes, a.size, device, out / "predictions_val.csv")
     predict_split(model, split["test"], classes, a.size, device, out / "predictions_test.csv")   # test split used once, here
