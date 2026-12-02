@@ -24,8 +24,11 @@ run = Path(a.run); cfg = json.loads((run / "config.json").read_text()); classes 
 m = models.efficientnet_b0(weights=None); m.classifier[1] = nn.Linear(m.classifier[1].in_features, len(classes))
 m.load_state_dict(torch.load(run / "best.pt", map_location="cpu")); m.eval()
 size = cfg["size"]
-torch.onnx.export(m, torch.randn(1, 3, size, size), run / "model.onnx", input_names=["input"], output_names=["logits"],
-                  dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}}, opset_version=17)
+_kw = dict(input_names=["input"], output_names=["logits"], dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}}, opset_version=17)
+try:   # newer PyTorch defaults to the dynamo exporter (needs onnxscript); the classic exporter is the well-trodden path
+    torch.onnx.export(m, torch.randn(1, 3, size, size), run / "model.onnx", dynamo=False, **_kw)
+except TypeError:   # older PyTorch has no dynamo argument
+    torch.onnx.export(m, torch.randn(1, 3, size, size), run / "model.onnx", **_kw)
 import csv
 reg = {r["dataset_id"]: r for r in csv.DictReader(open(a.register, newline="", encoding="utf-8"))}
 metrics = json.loads(Path(a.metrics).read_text())
