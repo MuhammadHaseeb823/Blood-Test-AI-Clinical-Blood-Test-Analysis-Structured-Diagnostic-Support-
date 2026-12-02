@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (ML work, 2026-12)
+- **Dataset register:** now lists the six open-licensed datasets that were checked (Acevedo PBC, Elsafty RBC, AneRBC v1, Bodzas WBC, Park multi-focus WBC, KU-Optofil PBC) and the seven that were NOT cleared; in-app register matches `ml-training/dataset_register.csv` and has `downloaded` / `contents_checked` columns. KU-Optofil marked downloaded and checked.
+- **ML pipeline (`ml-training/`):** fetch, manifest, patient-level re-split, EfficientNet-B0 training (resume, strong augmentation), external test on Acevedo, ONNX export with model card.
+- **First trained model (research only, not validated for clinical use):** KU-Optofil, 13 classes. Internal test accuracy 92.1%, macro-F1 0.69 (patient-level split). On Acevedo (another scanner) mature cell types scored about 89.5%, erythroblasts were found only 36% of the time, immature-granulocyte calls were right about 80% of the time. Weights are the epoch-3 best checkpoint. Rare classes are unreliable; blast evidence rests on very few patients.
+
 ## 3.10.1 (2026-11-28)
 Fixes from an independent review of 3.10.0.
 - **Method Verification:** linearity no longer reports a false PASS on degenerate data (all-zero, constant or too-few expected values); a pass/fail is returned only when every value and the limit are finite, otherwise an error is shown. Carry-over now has an acceptance-limit field and a pass/fail result.
