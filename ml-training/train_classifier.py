@@ -95,6 +95,9 @@ def main():
         ck = torch.load(out / "last.pt", map_location=device)
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
         start_ep, best, bad, hist = ck["epoch"] + 1, ck["best"], ck["bad"], ck["hist"]
+        if ck.get("finished"):
+            sys.exit(f"this run already finished after epoch {ck['epoch'] + 1} (early stop or last epoch). Not resuming: it would train past the stopping point. Use the existing best.pt.")
+        torch.manual_seed(a.seed + start_ep); np.random.seed(a.seed + start_ep)   # new shuffle/augmentation sequence, not a replay of epoch 1
         print(f"resumed from epoch {ck['epoch'] + 1}; best val_loss so far {best:.4f}")
     ran = 0
     for ep in range(start_ep, a.epochs):
@@ -114,7 +117,8 @@ def main():
         else:
             bad += 1
             if bad >= a.patience: print("early stop"); stop = True
-        torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), epoch=ep, best=best, bad=bad, hist=hist), out / "last.pt")
+        torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), epoch=ep, best=best, bad=bad, hist=hist,
+                        finished=bool(stop or ep + 1 >= a.epochs)), out / "last.pt")
         ran += 1
         if stop: break
         if a.stop_after and ran >= a.stop_after and ep + 1 < a.epochs:
