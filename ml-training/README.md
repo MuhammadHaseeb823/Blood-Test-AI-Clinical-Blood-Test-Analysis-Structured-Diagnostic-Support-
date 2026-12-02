@@ -31,3 +31,8 @@ export scripts follow the standard PyTorch API but need your GPU/CPU run and you
 * `gradcam.py` — Grad-CAM overlays for reviewing failures of the EfficientNet classifier (`--only-wrong`). Explains where the model looked; it is not validation.
 * `train_detector.py` — YOLO whole-field detection (needs a box-annotated dataset you are licensed to use; PBC-style single-cell sets cannot train it). Segmentation (U-Net/Mask R-CNN) is not included.
 * In the app, **Research centre** holds the editable dataset register (download it as `dataset_register.csv`), the image-quality check, exported candidate annotations and the history of connected model servers.
+
+
+## Status of trained models (read before using anything)
+* `ku_wbc_classifier` v0.2.0: research only. Trained on KU-Optofil (CC BY 4.0). See the model card `known_limits` and `external_validation` fields: it is weak on erythroblasts and rare granulocyte stages and was tested on one outside dataset only.
+* Datasets used and not used are recorded in `dataset_register.csv`; only rows with licence_verified = YES may be used. Step-by-step instructions: `GUIDE_DOWNLOAD_AND_TRAIN.md`.
