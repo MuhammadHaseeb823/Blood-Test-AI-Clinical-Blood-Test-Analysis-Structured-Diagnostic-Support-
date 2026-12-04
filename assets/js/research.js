@@ -65,12 +65,12 @@
   "YES",
   "YES",
   "model training, redistribution with attribution",
-  "Use this record only; per-slide records not checked. 25 patients: split by patient.",
+  "Use this record only; per-slide records not checked. 25 patients: split by patient. Figshare API licence field read empty on 3 Dec 2026 (was CC BY 4.0 earlier the same day): confirm on the record page before publishing. All 25 patients have myelofibrosis.",
   "Elsafty A et al., 1 Million Segmented Red Blood Cells With 240 K Classified in 9 Shapes and 47 K Patches of 25 Manual Blood Smears. Sci Data (2024). CC BY 4.0",
   "",
   "2026-11-29",
-  "NO",
-  "NO"
+  "YES",
+  "YES (240,507 cells 80x80, 9 classes, 25 slides; file md5 verified; 7 classes used, overlapping classes 4-5 excluded; split by slide)"
  ],
  [
   "anerbc_v1",
