@@ -28,7 +28,7 @@
   {
    "id": "elsafty_rbc",
    "name": "Elsafty RBCs for Classification (240,507 cells, 9 shape classes; 7 used)",
-   "licence": "CC BY 4.0 (read from the Figshare API on 3 Dec 2026; the API licence field later returned empty - confirm on the record page before publishing)",
+   "licence": "CC BY 4.0 (Licence line confirmed on the Figshare record page, 5 Dec 2026)",
    "source": "https://doi.org/10.6084/m9.figshare.25599981",
    "attribution": "Elsafty A et al., Elsafty_RBCs_for_Classification, Figshare, doi 10.6084/m9.figshare.25599981.v1. See arXiv 2403.18468. CC BY 4.0"
   }
@@ -292,6 +292,6 @@
   "Angled cells are the weakest class (F1 0.925); borderline ovalocytes are confused with ovalocytes and rounded cells (a subjective label).",
   "Accuracy is measured on 4 test slides only; the range from resampling slides is rough.",
   "Confidence referral at 0.89 keeps 94.1% of test cells; 113 of 537 errors still pass.",
-  "Licence: confirm CC BY 4.0 on the Figshare record page before publishing."
+  "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field."
  ]
 }
