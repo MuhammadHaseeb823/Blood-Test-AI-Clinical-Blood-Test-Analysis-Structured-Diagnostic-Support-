@@ -5987,6 +5987,66 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   "2026-11-29",
   "NO",
   "NO"
+ ],
+ [
+  "redtell_rbc",
+  "Red Blood Cell RedTell Dataset (Makhro et al.): sickle cell, thalassaemia, healthy RBC images",
+  "https://doi.org/10.5281/zenodo.7801430",
+  "CC BY 4.0",
+  "YES (Zenodo record page, v3)",
+  "YES (record lists approvals: UMC Utrecht 15/426M; IDIBAPS 2013/8436; Canton Zurich KEK-ZH 2015-0297)",
+  "model training, redistribution with attribution",
+  "LEAD, not downloaded or inspected. Single-cell labels follow the discocyte-stomatocyte-echinocyte sequence; the anaemia set holds sickle cell disease, thalassaemia and healthy RBCs (label level and patient IDs still to be checked). Small (about 45 MB + 23 MB). Does NOT provide target cells or spherocytes. Check whether a newer version exists.",
+  "Makhro A, Hegemann I, Goede JS, van Wijk R, Mañú-Pereira M, Sadafi A, Marr C, Kaestner L, Bogdanova A. Red Blood Cell RedTell Dataset. Zenodo 10.5281/zenodo.7801430. CC BY 4.0",
+  "Claude (search 5 Dec 2026)",
+  "2026-12-05",
+  "NO",
+  "NO"
+ ],
+ [
+  "erythrocytes_idb",
+  "erythrocytesIDB (sickle cell disease smears, Cuba)",
+  "https://doi.org/10.5281/zenodo.18299473",
+  "CC BY-NC-ND 4.0",
+  "NO",
+  "NO",
+  "none",
+  "NOT CLEARED: non-commercial and no-derivatives terms conflict with publishing a trained model; classes are only circular/elongated/other; no ethics statement ('volunteer patients' only).",
+  "",
+  "Claude (search 5 Dec 2026)",
+  "2026-12-05",
+  "NO",
+  "NO"
+ ],
+ [
+  "bbbc041_malaria",
+  "BBBC041 P. vivax infected blood smears (Broad)",
+  "https://bbbc.broadinstitute.org/bbbc041",
+  "CC BY-NC-SA 3.0",
+  "NO",
+  "NO",
+  "none",
+  "NOT CLEARED: non-commercial and share-alike terms conflict with releasing a model under the project's licences; no ethics statement on the page.",
+  "",
+  "Claude (search 5 Dec 2026)",
+  "2026-12-05",
+  "NO",
+  "NO"
+ ],
+ [
+  "nlm_malaria_thin",
+  "NLM-Falciparum-Thin-Cell-Images",
+  "https://lhncbc.nlm.nih.gov/LHC-research/LHC-projects/image-processing/malaria-datasheet.html",
+  "NOT STATED",
+  "NO",
+  "NO",
+  "none",
+  "NOT CLEARED: the NLM pages read on 5 Dec 2026 state no licence or terms and no ethics statement. Do not use until the terms are found in writing.",
+  "",
+  "Claude (search 5 Dec 2026)",
+  "2026-12-05",
+  "NO",
+  "NO"
  ]
 ].map(r => Object.fromEntries(COLS.map((c, i) => [c, r[i]])));
   const reg = () => { const r = BTI.store.get("datasetRegister", null); return r && r.length ? r : SEED.map(x => Object.assign({}, x)); };
