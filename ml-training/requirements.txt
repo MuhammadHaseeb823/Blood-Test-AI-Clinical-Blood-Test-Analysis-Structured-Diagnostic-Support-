@@ -1,0 +1,14 @@
+# Data preparation + evaluation (CPU only)
+numpy>=1.26
+pandas>=2.1
+pillow>=10.0
+scikit-learn>=1.4
+# Training + export (install the build for your hardware from pytorch.org)
+torch>=2.2
+torchvision>=0.17
+onnx>=1.16
+# Serving
+onnxruntime>=1.17
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart>=0.0.9

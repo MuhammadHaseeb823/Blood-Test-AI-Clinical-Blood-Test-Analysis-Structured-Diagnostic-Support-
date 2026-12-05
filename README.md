@@ -1,49 +1,65 @@
-# Blood Test AI
+# Blood Test Insight (v3.10.1)
 
-## Educational Clinical Blood Test Analysis System
+[![tests](https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-/actions/workflows/tests.yml/badge.svg)](https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-/actions)
 
-Blood Test AI is a rule-based educational system designed to analyse laboratory blood-test parameters and provide structured findings, suggestions, severity indicators, and clinical explanations.
+Modular haematology reasoning and teaching platform: a static front end (GitHub Pages) with an optional Node middleware. **For education and research only. Not a medical device, not clinically validated, not a diagnosis. Use synthetic or properly de-identified, openly licensed data in any public deployment.** See [VALIDATION.md](VALIDATION.md) for exactly what has and has not been tested.
 
-### Features
+## Quick start
+No build step and no dependencies. Open `index.html`, or publish the folder on GitHub Pages. For a single portable file use `blood-test-insight-single.html`. Press **Ctrl/Cmd+K** for search, and use "Load example" on first run.
 
-- Patient information entry
-- Comprehensive blood-test parameter input
-- Male and female reference ranges
-- SI laboratory units
-- Automated rule-based analysis
-- Anaemia classification
-- Iron deficiency assessment
-- B12/folate deficiency assessment
-- Microcytic and macrocytic pattern detection
-- Infection/inflammation indicators
-- White-cell abnormalities
-- Platelet abnormalities
-- Haematological pattern detection
-- Blood-film morphology guidance
-- Clinical explanation section
-- Structured results
-- Patient JSON export
-- Printable report
-- Educational clinical reasoning
+## Cite
+Use [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button). Archived releases are on Zenodo: add the DOI here after the first release, in the form `https://doi.org/10.5281/zenodo.XXXXXXX`.
 
-### Important Disclaimer
+## Known limits
+- Roles are interface-level only; there is no login or server-side access control.
+- Built-in validation cases are synthetic; reference ranges are illustrative until your laboratory verifies them.
+- No trained image model is included; `ml-training/` holds scripts that have only been syntax-checked.
+- Live AI-provider behaviour, analyser gateways and the ClinQC API are not tested here (the ClinQC link is CSV file exchange only).
+- Interface translation covers navigation and titles only.
 
-This application is intended strictly for educational and demonstration purposes.
+## Run
+No build step. Open `index.html` or publish the folder on GitHub Pages. There is no access code or login screen.
 
-It is not a medical device and must not be used as a substitute for professional medical advice, diagnosis, treatment, laboratory interpretation, or emergency clinical decision-making.
+## Pages → master-plan sections
+| Page | What it does |
+|---|---|
+| Dashboard | KPI tiles with sparklines, analyses-per-day chart, result-status and reference-profile donuts, most-abnormal and automated-finding bars, range gauges for the latest analysis, review list, engine status; one-click synthetic sample data |
+| Patient & results | patient fields (age + unit, sex, pregnancy/trimester, sample date, lab, context), **automatic reference profile** (neonate/infant/paediatric/adolescent/adult/pregnancy) with **logged manual override**, inline unit selectors, draft autosave |
+| Batch import | PDF, XLSX, CSV, TXT, JSON, XML, DOCX, images/scans (OCR); parameter + unit matching, validation, preview/edit, duplicate detection, patient-match confirmation, history, rollback, export |
+| Results | colour **and written** status, reference source on every result, calculated indices (labelled), alerts, critical flags, delta checks, engine comparison |
+| AI interpretation | separate engine, 7-section structure, provenance shown; Claude / ChatGPT / Gemini / compatible / your middleware |
+| Manual morphology | 41 findings with schematic teaching pictures, per-finding protocols (grade, count+fields, ICSH schistocytes, NRBC/100 WBC, lobes, distribution), summary, atlas + quiz; feeds rule engines if enabled |
+| AI morphology | separate page; image → suggested cells with confidence + coordinates + annotation; human accept/reject/reclassify/add; never overwrites manual record; manual-vs-AI disagreement table |
+| Comparison | trends, % change, abnormality tracking, delta checks, morphology and AI history |
+| Patients & records / search | structured local records, global search |
+| Unit converter | top bar, own page and inline |
+| Reference library | internal library on/off, your own sets (manual or CSV import), active set, source shown everywhere |
+| Formula manager | add/edit/disable, validity + required inputs, version history, restore, test box (no AI involved) |
+| Administration | integrations (each genuinely gates its feature), interpretation rules/thresholds, critical + delta limits, age bands, unit factors, grading scale, audit log, config backup/restore, role (UI-level) |
+| Quality control | Levey-Jennings charts, Westgard rules (1-2s warning, 1-3s, 2-2s, R-4s, 4-1s, 10x), lots, corrective actions, QC status shown on results, CSV exchange with ClinQC Pro (file-based) |
+| Analyzers | instrument registry, per-analyzer test-code/unit mapping, HL7 v2 message tester; `.hl7` files also read by Batch import |
+| Test dictionary | standard names, codes, units, formula use, your own import aliases |
+| Reports | 7 report types → PDF (print), DOCX, XLSX, CSV, JSON; sections labelled automatic / AI / manual; review & approval block |
+| ML engine & data | open/in-house CSV training in the browser (kept separate from the other engines) |
 
-All findings require appropriate professional review and confirmation using validated laboratory methods and clinical information.
+Six engines stay separate: formula, rule, AI, ML, manual morphology, AI morphology (+ your supplied rule table and the pattern engine). The comparison matrix shows agreement and disagreement and never picks a winner.
 
-### Technology
+## Layout
+`assets/js/`: `core` `units` `refs` `formulas` `insight` `interp` `rules-supplied` `morph-data` `api` `db` `zip` `importer` `import-ui` `morph-ui` `pages-core` `compare` `ai` `ai-pages` `admin` `reports` `images` `ml` `kb` `app`. Engines load in Node too (used by the middleware).
 
-- HTML5
-- CSS3
-- JavaScript
-- Client-side rule-based analysis
-- No server required
+## Middleware
+```
+ANTHROPIC_API_KEY=... AUTH_TOKEN=use-a-long-random-token-16+chars ALLOWED_ORIGIN=https://your-site.example node middleware/server.js   # or OPENAI_API_KEY / GEMINI_API_KEY
+```
+Routes: `GET /health`, `POST /api/analyse`, `POST /api/explain` (also `/api/interpret`, `/api/morphology`). Set Settings → Middleware to its URL; keys never reach the browser.
 
-### Version
+See `ROADMAP.md` for exactly what is complete, partial or needs a backend.
 
-**Blood Test AI**
+## Single file
+`blood-test-insight-single.html` is the same app with all CSS and JS inlined — it works alone (e.g. opened from a phone or uploaded as the only file). Rebuild it after edits with the inliner described in ROADMAP.md.
 
-Build Aug 2026 · M. H. Tariq
+## Operating profiles
+Administration → Integrations has one-click profiles (Basic, Laboratory, Research, AI-assisted, Manual morphology, Full hybrid); each switch can still be tuned.
+
+## Tests
+`node tests/run-tests.js` runs the built-in verification suite (reference selection, formulas, units, QC rules, import parsers). The same suite runs in-app under Engines & library → Self-test. `node tests/build-single.js` regenerates `blood-test-insight-single.html`.

@@ -6,3 +6,11 @@ Thumbs.db
 node_modules/
 .env
 .env.*
+__pycache__/
+*.pyc
+tests/report.json
+tests/report.csv
+ml-training/datasets/
+ml-training/downloads/
+ml-training/runs/
+ml-training/manifest.csv

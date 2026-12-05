@@ -1,0 +1,11 @@
+{
+  "title": "Blood Test Insight: a rule-based haematology reasoning and teaching tool",
+  "upload_type": "software",
+  "version": "3.10.1",
+  "license": "MIT",
+  "creators": [{ "name": "Tariq, M. H." }],
+  "description": "<p>Static web application with no package dependencies (optional PDF/OCR features load libraries from a CDN and need internet access) for haematology teaching and research. It combines reference-range selection, a formula engine, an explainable rule and pattern engine, Levey-Jennings/Westgard QC, multi-format result import (CSV, Excel, PDF, HL7, ASTM, FHIR), optional AI explanations and in-browser model training.</p><p><b>Limitations:</b> not a medical device; not clinically validated; the built-in validation cases are synthetic; the supplied reference ranges are illustrative; roles are interface-level only (no user accounts or per-user authorisation; the optional middleware has only a shared-token check); no trained image model is included. Do not use for patient care.</p>",
+  "keywords": ["haematology", "complete blood count", "decision support", "education", "rule-based", "explainable"],
+  "access_right": "open",
+  "related_identifiers": [{ "identifier": "https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-", "relation": "isSupplementTo", "scheme": "url" }]
+}

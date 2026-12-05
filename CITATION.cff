@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Blood Test Insight: a rule-based haematology reasoning and teaching tool"
+version: 3.10.1
+date-released: 2026-11-28
+license: MIT
+type: software
+authors:
+  - family-names: Tariq
+    given-names: "M. H."
+repository-code: "https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-"
+abstract: >-
+  A static web application with no package dependencies (optional PDF/OCR features load libraries from a CDN and need internet access; offline mode disables them) that applies reference ranges, formulas and an
+  explainable rule and pattern engine to complete blood count and related results, with optional
+  AI explanations, QC (Westgard) tools, multi-format import and in-browser model training.
+  For education and research; not a medical device and not clinically validated.
+keywords: [haematology, complete blood count, clinical decision support, education, rule-based, explainable]

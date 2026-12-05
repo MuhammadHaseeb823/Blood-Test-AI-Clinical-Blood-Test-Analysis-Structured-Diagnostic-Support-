@@ -1,0 +1,51 @@
+# Changelog
+
+## Unreleased (ML work, 2026-12)
+- **Dataset register:** now lists the six open-licensed datasets that were checked (Acevedo PBC, Elsafty RBC, AneRBC v1, Bodzas WBC, Park multi-focus WBC, KU-Optofil PBC) and the seven that were NOT cleared; in-app register matches `ml-training/dataset_register.csv` and has `downloaded` / `contents_checked` columns. KU-Optofil marked downloaded and checked.
+- **ML pipeline (`ml-training/`):** fetch, manifest, patient-level re-split, EfficientNet-B0 training (resume, strong augmentation), external test on Acevedo, ONNX export with model card.
+- **First trained model (research only, not validated for clinical use):** KU-Optofil, 13 classes. Internal test accuracy 92.1%, macro-F1 0.69 (patient-level split). On Acevedo (another scanner) mature cell types scored about 89.5%, erythroblasts were found only 36% of the time, immature-granulocyte calls were right about 80% of the time. Weights are the epoch-3 best checkpoint. Rare classes are unreliable; blast evidence rests on very few patients.
+- **Red cell shape model v0.1.0 (research only, not validated for clinical use):** EfficientNet-B0 on the Elsafty RBC set (7 of 9 classes; overlapping-cell classes excluded), split by slide (17 train / 4 val / 4 test, seed 42), trained to the best validation epoch (19, early stopping). Test (4 unseen slides, 25,712 cells): accuracy 97.9%, macro-F1 0.973 (slide-resampling range 0.956-0.975). Weakest: angled cells (F1 0.925). Referral threshold 0.89 chosen on validation: keeps 94.1% of test cells at 99.5% accuracy; 113 of 537 errors still pass. ONNX export agrees with PyTorch on all 512 real test images checked. All 25 patients have myelofibrosis, one lab/scanner; no external red-cell test exists. Target cells, spherocytes, sickle cells are not covered. Model cards: `ml-training/model_cards/`.
+
+## 3.10.1 (2026-11-28)
+Fixes from an independent review of 3.10.0.
+- **Method Verification:** linearity no longer reports a false PASS on degenerate data (all-zero, constant or too-few expected values); a pass/fail is returned only when every value and the limit are finite, otherwise an error is shown. Carry-over now has an acceptance-limit field and a pass/fail result.
+- **Offline mode:** the image-model connection and the CSV-URL import now go through the same guard (`BTI.net.guard`); localhost/LAN addresses are still allowed.
+- **Middleware:** secure defaults. Binds to 127.0.0.1; refuses to start with a provider key and no `AUTH_TOKEN` (min. 16 chars) or with a non-loopback host and no token; exact-origin CORS; timing-safe token check; per-IP rate limit; `/health` no longer reveals the provider.
+- **Lab profiles:** strict validation, change preview and confirmation, automatic restore point, one-click rollback; sections absent from a bundle are left unchanged.
+- **ZIP import:** declared sizes are checked before decompression, inflate is capped, CRC and size are verified, unsafe paths and ZIP64 are rejected.
+- **Folder import:** reports supported files found, read and not read (200-file cap).
+- New reproducible tests: `tests/fuzz.js` (seeded), `tests/zip-adversarial.js`, `tests/middleware-test.js`, `tests/browser/pages.js` (31 pages, desktop and phone), `tests/browser/features.js`. 93 self-tests (was 86).
+- Docs: authentication wording clarified (shared-token middleware, no user accounts); "dependency-free" clarified (optional PDF/OCR use a CDN).
+- Metadata: CITATION.cff release date aligned with this changelog.
+
+## 3.10.0 (2026-11-28)
+- Engine Sandbox (formula and reference-interval changes compared old vs new on example cases before activation).
+- Laboratory Profile Manager (named bundles of reference sets, formulas, rules, analysers, aliases, QC rules, units; export/import; imported profiles never auto-applied).
+- Evidence & Knowledge Centre (source, version, status, reviewer, date, validation note and limitations for every formula, reference set, rule set and model; knowledge library with review dates).
+- Method Verification Centre (precision, method comparison/bias with Bland-Altman limits, linearity, carry-over, reference-interval check; records saved with raw data).
+- Dashboard "Recent & favourite patients" widget; favourites shown first in Ctrl/Cmd+K.
+- Folder and sub-folder import (picker and drag-drop).
+- Offline mode switch (blocks AI providers, CDN libraries, image search; local servers still work) and an offline cache when served over http(s).
+- 86 self-tests (was 76).
+
+## 3.9.0 (2026-11-27)
+- Fixed horizontal overflow on the Manual page (desktop and phone); fuzz-tested 1,500 random/garbage inputs through the engine with no errors.
+- Second-opinion AI mode (two providers, side-by-side, keyword difference note).
+- GitHub Actions workflow (tests, single-file build, Python syntax check).
+- `ml-training/fetch_datasets.py`; release metadata (CITATION.cff, .zenodo.json, VALIDATION.md, package.json).
+- Version string now reads 3.9.0 everywhere (earlier builds showed 3.0.0).
+
+## 3.8
+- Synthetic validation library (VAL-01..12), clinical rule-review sign-off, AI answer checker, command palette (Ctrl/Cmd+K), shortcuts, first-run tour.
+
+## 3.7
+- Attachments (pictures, PDF, spreadsheets, Word, text) in the AI explanation panel.
+
+## 3.6
+- Gemini refusal handling (retry with laboratory-education framing), Research centre, image-quality check, ML pipeline extras (Grad-CAM, detector).
+
+## 3.2 - 3.5
+- Import confidence and verification, ZIP/XLS/ASTM/FHIR, sample workflow with two-person rule, model versioning and external validation, i18n for navigation, draggable dashboard, self-test page.
+
+## 3.1 and earlier
+- Master-plan modules: QC, analyzers/HL7, dictionary, operating profiles, ClinQC CSV exchange, chart dashboard.
