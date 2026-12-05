@@ -1,0 +1,287 @@
+{
+ "name": "ku_wbc_classifier",
+ "version": "0.3.0",
+ "classes": [
+  "band_neutrophil",
+  "basophil",
+  "blast",
+  "eosinophil",
+  "erythroblast",
+  "giant_platelet",
+  "lymphocyte",
+  "metamyelocyte",
+  "monocyte",
+  "myelocyte",
+  "platelet_cluster",
+  "reactive_lymphocyte",
+  "segmented_neutrophil"
+ ],
+ "input_size": 224,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "abstain_below": 0.759,
+ "status": "research - not validated for clinical use",
+ "intended_use": "Classification of single, centred cell crops as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+ "datasets": [
+  {
+   "id": "ku_optofil_pbc",
+   "name": "KU-Optofil PBC (31,489 images, 13 classes)",
+   "licence": "CC BY 4.0",
+   "source": "https://doi.org/10.5281/zenodo.17333317",
+   "attribution": "Yarikan AE et al., KU-Optofil PBC dataset, Zenodo 10.5281/zenodo.17333317; Sci Data 13, 417 (2026). CC BY 4.0"
+  }
+ ],
+ "training": {
+  "seed": 42,
+  "manifest_sha256": "926e5e66e074e7f14a1cd04c083805205b7abcf5157e4190bd08618b032fb94d",
+  "n": {
+   "train": 22653,
+   "val": 3065,
+   "test": 5765
+  },
+  "epochs_run": 10,
+  "best_epoch": 6,
+  "stopped": "early stopping (patience 4) on validation loss; deployed weights = epoch 6 (val loss 0.3000)",
+  "augmentation": "strong (scale, colour, grayscale, blur, erasing)",
+  "loss": "class-weighted cross-entropy",
+  "split": "authors' patient-level split; 3 patients moved train->val so rare classes appear in validation",
+  "history": [
+   {
+    "epoch": 1,
+    "train_loss": 1.1090381783044128,
+    "val_loss": 0.4172643275284261,
+    "val_acc": 0.8629690048939641
+   },
+   {
+    "epoch": 2,
+    "train_loss": 0.523180649175221,
+    "val_loss": 0.34737085757160263,
+    "val_acc": 0.8792822185970636
+   },
+   {
+    "epoch": 3,
+    "train_loss": 0.46552305754665685,
+    "val_loss": 0.3025319817696271,
+    "val_acc": 0.8893964110929853
+   },
+   {
+    "epoch": 4,
+    "train_loss": 0.41045434496363065,
+    "val_loss": 0.3114933890896754,
+    "val_acc": 0.9027732463295269
+   },
+   {
+    "epoch": 5,
+    "train_loss": 0.3770945077791691,
+    "val_loss": 0.30417882423319204,
+    "val_acc": 0.898205546492659
+   },
+   {
+    "epoch": 6,
+    "train_loss": 0.363846595220201,
+    "val_loss": 0.3000465139430654,
+    "val_acc": 0.9164763458401305
+   },
+   {
+    "epoch": 7,
+    "train_loss": 0.3476575380594521,
+    "val_loss": 0.3599088540279457,
+    "val_acc": 0.8766721044045677
+   },
+   {
+    "epoch": 8,
+    "train_loss": 0.3391627071459278,
+    "val_loss": 0.43152570652594674,
+    "val_acc": 0.8587275693311582
+   },
+   {
+    "epoch": 9,
+    "train_loss": 0.3155408341693956,
+    "val_loss": 0.44293837032324923,
+    "val_acc": 0.8548123980424144
+   },
+   {
+    "epoch": 10,
+    "train_loss": 0.31856302617375376,
+    "val_loss": 0.36749558466050597,
+    "val_acc": 0.867862969004894
+   }
+  ]
+ },
+ "test_metrics": {
+  "n": 5765,
+  "accuracy": 0.9417172593235039,
+  "accuracy_ci95": [
+   0.9354683434518647,
+   0.9476149176062446
+  ],
+  "macro_f1": 0.6907858031338462,
+  "macro_auc": 0.9905351501128609,
+  "ece": 0.0037004829141370193,
+  "per_class": [
+   {
+    "label": "band_neutrophil",
+    "support": 32,
+    "precision": 0.23636363636363636,
+    "sensitivity": 0.8125,
+    "specificity": 0.9853479853479854,
+    "f1": 0.36619718309859156,
+    "roc_auc": 0.9856913919413919
+   },
+   {
+    "label": "basophil",
+    "support": 46,
+    "precision": 0.9574468085106383,
+    "sensitivity": 0.9782608695652174,
+    "specificity": 0.9996502885119776,
+    "f1": 0.967741935483871,
+    "roc_auc": 0.9991523297627284
+   },
+   {
+    "label": "blast",
+    "support": 86,
+    "precision": 0.6576576576576577,
+    "sensitivity": 0.8488372093023255,
+    "specificity": 0.9933086811058285,
+    "f1": 0.7411167512690355,
+    "roc_auc": 0.9685919564941421
+   },
+   {
+    "label": "eosinophil",
+    "support": 140,
+    "precision": 0.9395973154362416,
+    "sensitivity": 1.0,
+    "specificity": 0.9984,
+    "f1": 0.9688581314878892,
+    "roc_auc": 0.9999873015873015
+   },
+   {
+    "label": "erythroblast",
+    "support": 16,
+    "precision": 0.6363636363636364,
+    "sensitivity": 0.875,
+    "specificity": 0.998608453644112,
+    "f1": 0.7368421052631579,
+    "roc_auc": 0.9994890415724474
+   },
+   {
+    "label": "giant_platelet",
+    "support": 629,
+    "precision": 0.9777777777777777,
+    "sensitivity": 0.9793322734499205,
+    "specificity": 0.9972741433021807,
+    "f1": 0.9785544082605242,
+    "roc_auc": 0.9951987962398903
+   },
+   {
+    "label": "lymphocyte",
+    "support": 1155,
+    "precision": 0.9619220308250227,
+    "sensitivity": 0.9186147186147187,
+    "specificity": 0.9908893709327549,
+    "f1": 0.9397697077059345,
+    "roc_auc": 0.9967908086129343
+   },
+   {
+    "label": "metamyelocyte",
+    "support": 13,
+    "precision": 0.1891891891891892,
+    "sensitivity": 0.5384615384615384,
+    "specificity": 0.9947844228094576,
+    "f1": 0.28,
+    "roc_auc": 0.9869744302984917
+   },
+   {
+    "label": "monocyte",
+    "support": 286,
+    "precision": 0.9764705882352941,
+    "sensitivity": 0.8706293706293706,
+    "specificity": 0.9989049096550465,
+    "f1": 0.9205175600739371,
+    "roc_auc": 0.9923161798960302
+   },
+   {
+    "label": "myelocyte",
+    "support": 22,
+    "precision": 1.0,
+    "sensitivity": 0.045454545454545456,
+    "specificity": 1.0,
+    "f1": 0.08695652173913043,
+    "roc_auc": 0.9966362211704368
+   },
+   {
+    "label": "platelet_cluster",
+    "support": 27,
+    "precision": 0.7368421052631579,
+    "sensitivity": 0.5185185185185185,
+    "specificity": 0.9991286162425932,
+    "f1": 0.6086956521739131,
+    "roc_auc": 0.97794430889586
+   },
+   {
+    "label": "reactive_lymphocyte",
+    "support": 74,
+    "precision": 0.32,
+    "sensitivity": 0.5405405405405406,
+    "specificity": 0.9850641363556493,
+    "f1": 0.4020100502512563,
+    "roc_auc": 0.9792512596940642
+   },
+   {
+    "label": "segmented_neutrophil",
+    "support": 3239,
+    "precision": 0.9958808618504436,
+    "sensitivity": 0.9703612225995678,
+    "specificity": 0.9948535233570863,
+    "f1": 0.98295543393276,
+    "roc_auc": 0.998932925301471
+   }
+  ],
+  "accuracy_range_patient_resampling_95": [
+   0.928,
+   0.957
+  ],
+  "macro_f1_range_patient_resampling_95": [
+   0.558,
+   0.72
+  ],
+  "test_patients": 56,
+  "note": "Image-level CIs above ignore that images from one patient are correlated; the patient-level ranges (56 test patients) are the honest ones. Blast rests on 3 test patients and erythroblast on 2."
+ },
+ "known_limits": [
+  "Single training source (KU-Optofil, one lab); no outside-lab test exists for this version.",
+  "Rare classes are unreliable: myelocyte recall 4.5% (22 test cells), metamyelocyte F1 0.28, band neutrophil precision 0.24, platelet_cluster and reactive_lymphocyte recall about 50%.",
+  "Blast and erythroblast results rest on 3 and 2 test patients; the patient-level macro-F1 range is wide (0.56 to 0.72).",
+  "With referral at 0.759, 129 of 336 test errors still pass.",
+  "Research only; not validated for clinical use; not for diagnosis."
+ ],
+ "referral": {
+  "rule": "threshold chosen on VALIDATION only: 95% accuracy on accepted cells",
+  "threshold": 0.759,
+  "test_kept_share": 0.913,
+  "test_kept_accuracy": 0.9755,
+  "test_errors_total": 336,
+  "test_errors_kept": 129
+ },
+ "comparison_with_v0.2.0": {
+  "note": "Chosen by validation (val loss, val accuracy), not by test. Test, paired by patient: accuracy +1.5 to +2.8 points; macro-F1 difference -0.025 to +0.031 (no evidence of a difference). v0.3.0 is worse on rare classes (myelocyte recall 0.05 vs 0.27; platelet_cluster 0.52 vs 0.70; reactive_lymphocyte 0.54 vs 0.72) and better on lymphocyte and common classes."
+ },
+ "export_check": {
+  "n_real_images_checked": 512,
+  "max_abs_logit_diff_torch_vs_onnx": 0.00019288063049316406,
+  "argmax_agreement_torch_vs_onnx": 1.0,
+  "argmax_agreement_onnx_vs_saved_predictions_csv": 1.0,
+  "onnx_sha256": "fd45bbdb0a54ef3efaf330253e686094c0b7499183be7267c4bcdc6a34bfe765",
+  "best_pt_sha256": "2148dea28efda34dc684c5709adfc9bc77b0e0c9c5118370d7eca5f1f25606ee"
+ },
+ "external_validation": null,
+ "external_validation_note": "NOT DONE for v0.3.0: the Acevedo download returned HTTP 403 on Kaggle. The external results quoted in the v0.2.0 card belong to v0.2.0 only and must not be read as v0.3.0 results."
+}
