@@ -1,6 +1,6 @@
 /* node tests/run-tests.js  → runs the built-in suite, prints a table, writes tests/report.json and tests/report.csv. Exit code 1 on any failure. */
 const path = require("path"), fs = require("fs"), J = path.join(__dirname, "..", "assets", "js") + path.sep;
-["core", "rules-supplied", "units", "refs", "formulas", "insight", "interp", "morph-data", "api", "ai", "db", "zip", "importer", "lab-ops", "lab", "verify", "selftest"].forEach(f => { try { require(J + f + ".js"); } catch (e) { if (f !== "lab-ops") throw e; } });
+["core", "rules-supplied", "units", "refs", "formulas", "insight", "interp", "morph-data", "api", "ai", "db", "zip", "importer", "lab-ops", "lab", "verify", "models-data", "models-ui", "selftest"].forEach(f => { try { require(J + f + ".js"); } catch (e) { if (f !== "lab-ops") throw e; } });
 const B = globalThis.BTI; if (B.refs && B.refs.ready === false && B.refs.init) B.refs.init();
 (async () => {
 const rep = B.selftest.run();
@@ -31,6 +31,15 @@ try { const buf = fs.readFileSync(path.join(__dirname, "fixtures", "sample.xls")
   add("WFL-07", "Re-open with reason is logged in history", "2 reviewed/authorised + reopen", () => { const r = A("analysed", "Bob", "wrong patient"); return r.ok && B.db.get("w1").wf.history.length === 3 ? "2 reviewed/authorised + reopen" : "fail"; });
   add("WFL-08", "Reject needs a reason", "refused", () => A("rejected", "Ann", "").ok ? "allowed" : "refused");
   rep.total = rep.results.length; rep.passed = rep.results.filter(r => r.pass).length; rep.results.slice(-8).forEach(r => console.log((r.pass ? "PASS " : "FAIL ") + r.id.padEnd(8) + r.description)); }
+/* trained-models page: pure helpers and model-card integrity (Node only) */
+{ const crypto = require("crypto"); const add = (id, desc, exp, fn) => { let a, ok = false; try { a = String(fn()); ok = a === exp; } catch (e) { a = "ERROR " + e.message; } rep.results.push({ id, category: "Models", description: desc, input: "", expected: exp, actual: a, pass: ok }); };
+  add("MDL-01", "Preprocess: CHW layout and normalisation", "0.0|1|3", () => { const px = new Uint8Array([255, 0, 0, 255]); const o = B.modelPreprocess(px, 1, 1, [1, 0, 0], [1, 1, 1]); return [o[0].toFixed(1), o[1] === 0 ? 1 : 0, o.length].join("|"); });
+  add("MDL-02", "Softmax sums to 1", "1.0000", () => B.modelSoftmax([3, 1, -2, 0.5]).reduce((a, b) => a + b, 0).toFixed(4));
+  add("MDL-03", "Below threshold means refer to a human", "true|false", () => [B.modelDecision([0.5, 0.3, 0.2], ["a", "b", "c"], 0.7).refer, B.modelDecision([0.9, 0.05, 0.05], ["a", "b", "c"], 0.7).refer].join("|"));
+  add("MDL-04", "Every model card says not validated for clinical use", "3|3", () => { const c = B.modelCards; return [c.length, c.filter(m => /not validated for clinical use/.test(m.status)).length].join("|"); });
+  add("MDL-05", "ONNX files match the SHA-256 in their cards", "3", () => B.modelCards.filter(m => { const f = path.join(__dirname, "..", m.dir, "model.onnx"); return fs.existsSync(f) && crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") === m.onnx_sha256; }).length);
+  add("MDL-06", "Thresholds fixed on validation are stated in every card", "3", () => B.modelCards.filter(m => m.threshold > 0 && m.threshold < 1 && /validation/.test(m.referral)).length);
+  rep.total = rep.results.length; rep.passed = rep.results.filter(r => r.pass).length; rep.results.slice(-6).forEach(r => console.log((r.pass ? "PASS " : "FAIL ") + r.id.padEnd(8) + r.description)); }
 console.log(`\n${rep.passed}/${rep.total} passed (software ${rep.version})`);
 fs.writeFileSync(path.join(__dirname, "report.json"), JSON.stringify(rep, null, 2));
 fs.writeFileSync(path.join(__dirname, "report.csv"), B.selftest.csv(rep));

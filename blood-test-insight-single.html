@@ -3470,8 +3470,8 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     if (!document.getElementById(id)) { const sec = document.createElement("section"); sec.id = id; sec.className = "page"; document.querySelector("main.container").appendChild(sec); }
   };
   const IC = { home: "M3 11l9-8 9 8M5 10v10h14V10", dashboard: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z", input: "M12 5v14M5 12h14", import: "M12 3v12M7 10l5 5 5-5M4 20h16", results: "M4 20V10M10 20V4M16 20v-7M22 20H2", aiinterp: "M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z", morph: "M12 3a5 5 0 100 10 5 5 0 000-10zM8 21c0-3 2-5 4-5s4 2 4 5", aimorph: "M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M8 12h8M12 8v8", compare: "M4 17l5-6 4 4 7-9", records: "M5 4h14v16H5zM9 9h6M9 13h6", converter: "M7 7h13l-4-4M17 17H4l4 4", explain: "M4 5h16v11H9l-5 4z", train: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3", reports: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6", reflib: "M5 4h5v16H5zM12 6h3v14h-3zM17.5 5.5l3 .8-3.6 13.7-3-.8", formulas: "M4 6h16M8 6l-2 12M16 6l2 12M5 12h14", admin: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z", reference: "M4 5h16M4 12h16M4 19h10", manual: "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 4M12 17h.01", settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0", about: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01" };
-  const NAV = [["Overview", ["home", "dashboard"]], ["Work", ["input", "import", "results", "aiinterp", "morph", "aimorph", "compare", "records", "qc", "analyzers", "converter"]], ["Engines & library", ["explain", "train", "reflib", "dictionary", "gallery", "formulas", "research", "evidence", "sandbox", "verify", "labprofiles", "selftest", "admin", "reports"]], ["Help", ["reference", "manual", "settings", "about"]]];
-  const NAVLABEL = { home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
+  const NAV = [["Overview", ["home", "dashboard"]], ["Work", ["input", "import", "results", "aiinterp", "morph", "aimorph", "compare", "records", "qc", "analyzers", "converter"]], ["Engines & library", ["explain", "train", "models", "reflib", "dictionary", "gallery", "formulas", "research", "evidence", "sandbox", "verify", "labprofiles", "selftest", "admin", "reports"]], ["Help", ["reference", "manual", "settings", "about"]]];
+  const NAVLABEL = { models: "Trained models", home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
   function buildNav() {
     $("#nav").innerHTML = NAV.map(([g, ids]) => (g === "Overview" ? "" : `<div class="nav-sep">${BTI.i18n ? BTI.i18n.t(g) : g}</div>`) + ids.filter(id => id in PAGES).map(id => `<button data-page="${id}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[id] || IC.about}"/></svg></i>${BTI.i18n ? BTI.i18n.t(NAVLABEL[id] || PAGES[id]) : (NAVLABEL[id] || PAGES[id])}${id === "results" ? ' <span class="dot" id="navDot" hidden></span>' : ""}</button>`).join("")).join("");
   }
@@ -6090,6 +6090,544 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     $("#tplCsv", el).onclick = () => BTI.util.download("numeric_model_template.csv", "PatientID,Age,Sex,Hb,RBC,Hct,MCV,MCH,MCHC,RDW,WBC,Plt,Ferritin,Iron,TIBC,HbA2,HbF,Diagnosis\nP001,34,F,9.2,5.6,0.30,65,19,29,17,7.5,280,12,,,,,reference_diagnosis_here\n", "text/csv");
   }
   if (typeof document !== "undefined" && BTI.registerPage) BTI.registerPage("research", "Research centre", page);
+  if (typeof module !== "undefined" && module.exports) module.exports = BTI;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* GENERATED by tools/make-models-data.py from the model cards in models/ - do not edit by hand. */
+(function (root) { const BTI = (root.BTI = root.BTI || {}); BTI.modelCards = [
+ {
+  "id": "rbc_shape_classifier",
+  "dir": "models/rbc_shape_classifier",
+  "title": "Red cell shape classifier",
+  "area": "Red blood cells",
+  "name": "rbc_shape_classifier",
+  "version": "0.1.0",
+  "status": "research - not validated for clinical use",
+  "intended_use": "Shape class of a single, centred 80x80 red-cell crop from a blood smear, as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+  "input_size": 96,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "threshold": 0.89,
+  "classes": [
+   "Angled Cells",
+   "Borderline Ovalocytes",
+   "Burr Cells",
+   "Fragmented RBCs",
+   "Ovalocytes",
+   "Rounded RBCs",
+   "Teardrops"
+  ],
+  "dataset": {
+   "name": "Elsafty RBCs for Classification (240,507 cells, 9 shape classes; 7 used)",
+   "licence": "CC BY 4.0 (Licence line confirmed on the Figshare record page, 5 Dec 2026)",
+   "source": "https://doi.org/10.6084/m9.figshare.25599981",
+   "attribution": "Elsafty A et al., Elsafty_RBCs_for_Classification, Figshare, doi 10.6084/m9.figshare.25599981.v1. See arXiv 2403.18468. CC BY 4.0"
+  },
+  "test": {
+   "n": 25712,
+   "accuracy": 0.9791,
+   "macro_f1": 0.9726,
+   "acc_range": [
+    0.9760106754010858,
+    0.982015858742745
+   ],
+   "f1_range": [
+    0.9555009928950187,
+    0.9748078423486483
+   ],
+   "per_class": [
+    {
+     "label": "Angled Cells",
+     "support": 1664,
+     "precision": 0.908,
+     "recall": 0.942,
+     "f1": 0.925
+    },
+    {
+     "label": "Borderline Ovalocytes",
+     "support": 5172,
+     "precision": 0.974,
+     "recall": 0.972,
+     "f1": 0.973
+    },
+    {
+     "label": "Burr Cells",
+     "support": 1084,
+     "precision": 0.961,
+     "recall": 0.986,
+     "f1": 0.974
+    },
+    {
+     "label": "Fragmented RBCs",
+     "support": 654,
+     "precision": 0.986,
+     "recall": 0.983,
+     "f1": 0.985
+    },
+    {
+     "label": "Ovalocytes",
+     "support": 7604,
+     "precision": 0.987,
+     "recall": 0.979,
+     "f1": 0.983
+    },
+    {
+     "label": "Rounded RBCs",
+     "support": 8106,
+     "precision": 0.994,
+     "recall": 0.988,
+     "f1": 0.991
+    },
+    {
+     "label": "Teardrops",
+     "support": 1428,
+     "precision": 0.97,
+     "recall": 0.986,
+     "f1": 0.978
+    }
+   ]
+  },
+  "referral": "Referral threshold 0.89, fixed on validation: keeps 94.1% of test cells at 99.5% accuracy; 113 of 537 errors still pass.",
+  "outside": "None: no cleared outside red-cell test set exists. All 25 patients have myelofibrosis.",
+  "limits": [
+   "All 25 patients have myelofibrosis; one lab, one scanner, one annotation team. No external red-cell test exists, so performance elsewhere is unknown.",
+   "Only 7 shape classes: target cells, spherocytes, sickle cells, schistocyte subtypes, parasites and overlapping cells are NOT covered; any other cell is forced into one of the 7 classes.",
+   "Angled cells are the weakest class (F1 0.925); borderline ovalocytes are confused with ovalocytes and rounded cells (a subjective label).",
+   "Accuracy is measured on 4 test slides only; the range from resampling slides is rough.",
+   "Confidence referral at 0.89 keeps 94.1% of test cells; 113 of 537 errors still pass.",
+   "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field."
+  ],
+  "onnx_sha256": "bb331a954a440fb23e3321f191a5663b9a01db05fd169af88a89218062fdb628",
+  "onnx_bytes": 16056063
+ },
+ {
+  "id": "ku_wbc_classifier_v0.3.0",
+  "dir": "models/ku_wbc_classifier_v0.3.0",
+  "title": "White cell classifier",
+  "area": "White blood cells",
+  "name": "ku_wbc_classifier",
+  "version": "0.3.0",
+  "status": "research - not validated for clinical use",
+  "intended_use": "Classification of single, centred cell crops as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+  "input_size": 224,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "threshold": 0.759,
+  "classes": [
+   "band_neutrophil",
+   "basophil",
+   "blast",
+   "eosinophil",
+   "erythroblast",
+   "giant_platelet",
+   "lymphocyte",
+   "metamyelocyte",
+   "monocyte",
+   "myelocyte",
+   "platelet_cluster",
+   "reactive_lymphocyte",
+   "segmented_neutrophil"
+  ],
+  "dataset": {
+   "name": "KU-Optofil PBC (31,489 images, 13 classes)",
+   "licence": "CC BY 4.0",
+   "source": "https://doi.org/10.5281/zenodo.17333317",
+   "attribution": "Yarikan AE et al., KU-Optofil PBC dataset, Zenodo 10.5281/zenodo.17333317; Sci Data 13, 417 (2026). CC BY 4.0"
+  },
+  "test": {
+   "n": 5765,
+   "accuracy": 0.9417,
+   "macro_f1": 0.6908,
+   "acc_range": [
+    0.928,
+    0.957
+   ],
+   "f1_range": [
+    0.558,
+    0.72
+   ],
+   "per_class": [
+    {
+     "label": "band_neutrophil",
+     "support": 32,
+     "precision": 0.236,
+     "recall": 0.812,
+     "f1": 0.366
+    },
+    {
+     "label": "basophil",
+     "support": 46,
+     "precision": 0.957,
+     "recall": 0.978,
+     "f1": 0.968
+    },
+    {
+     "label": "blast",
+     "support": 86,
+     "precision": 0.658,
+     "recall": 0.849,
+     "f1": 0.741
+    },
+    {
+     "label": "eosinophil",
+     "support": 140,
+     "precision": 0.94,
+     "recall": 1.0,
+     "f1": 0.969
+    },
+    {
+     "label": "erythroblast",
+     "support": 16,
+     "precision": 0.636,
+     "recall": 0.875,
+     "f1": 0.737
+    },
+    {
+     "label": "giant_platelet",
+     "support": 629,
+     "precision": 0.978,
+     "recall": 0.979,
+     "f1": 0.979
+    },
+    {
+     "label": "lymphocyte",
+     "support": 1155,
+     "precision": 0.962,
+     "recall": 0.919,
+     "f1": 0.94
+    },
+    {
+     "label": "metamyelocyte",
+     "support": 13,
+     "precision": 0.189,
+     "recall": 0.538,
+     "f1": 0.28
+    },
+    {
+     "label": "monocyte",
+     "support": 286,
+     "precision": 0.976,
+     "recall": 0.871,
+     "f1": 0.921
+    },
+    {
+     "label": "myelocyte",
+     "support": 22,
+     "precision": 1.0,
+     "recall": 0.045,
+     "f1": 0.087
+    },
+    {
+     "label": "platelet_cluster",
+     "support": 27,
+     "precision": 0.737,
+     "recall": 0.519,
+     "f1": 0.609
+    },
+    {
+     "label": "reactive_lymphocyte",
+     "support": 74,
+     "precision": 0.32,
+     "recall": 0.541,
+     "f1": 0.402
+    },
+    {
+     "label": "segmented_neutrophil",
+     "support": 3239,
+     "precision": 0.996,
+     "recall": 0.97,
+     "f1": 0.983
+    }
+   ]
+  },
+  "referral": "Referral threshold 0.759, fixed on validation: keeps 91.3% of test cells at 97.6% accuracy; 129 of 336 errors still pass.",
+  "outside": "Not done for this version (the Acevedo download failed). v0.2.0 is the externally checked version.",
+  "limits": [
+   "Single training source (KU-Optofil, one lab); no outside-lab test exists for this version.",
+   "Rare classes are unreliable: myelocyte recall 4.5% (22 test cells), metamyelocyte F1 0.28, band neutrophil precision 0.24, platelet_cluster and reactive_lymphocyte recall about 50%.",
+   "Blast and erythroblast results rest on 3 and 2 test patients; the patient-level macro-F1 range is wide (0.56 to 0.72).",
+   "With referral at 0.759, 129 of 336 test errors still pass.",
+   "Research only; not validated for clinical use; not for diagnosis."
+  ],
+  "onnx_sha256": "fd45bbdb0a54ef3efaf330253e686094c0b7499183be7267c4bcdc6a34bfe765",
+  "onnx_bytes": 16086809
+ },
+ {
+  "id": "ku_wbc_classifier_v0.2.0",
+  "dir": "models/ku_wbc_classifier_v0.2.0",
+  "title": "White cell classifier",
+  "area": "White blood cells",
+  "name": "ku_wbc_classifier",
+  "version": "0.2.0",
+  "status": "research - not validated for clinical use",
+  "intended_use": "Classification of single, centred cell crops as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+  "input_size": 224,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "threshold": 0.703,
+  "classes": [
+   "band_neutrophil",
+   "basophil",
+   "blast",
+   "eosinophil",
+   "erythroblast",
+   "giant_platelet",
+   "lymphocyte",
+   "metamyelocyte",
+   "monocyte",
+   "myelocyte",
+   "platelet_cluster",
+   "reactive_lymphocyte",
+   "segmented_neutrophil"
+  ],
+  "dataset": {
+   "name": "KU-Optofil PBC (31,489 images, 13 classes)",
+   "licence": "CC BY 4.0",
+   "source": "https://doi.org/10.5281/zenodo.17333317",
+   "attribution": "Yarikan AE et al., KU-Optofil PBC dataset, Zenodo 10.5281/zenodo.17333317; Sci Data 13, 417 (2026). CC BY 4.0"
+  },
+  "test": {
+   "n": 5765,
+   "accuracy": 0.9206,
+   "macro_f1": 0.6902,
+   "acc_range": null,
+   "f1_range": null,
+   "per_class": [
+    {
+     "label": "band_neutrophil",
+     "support": 32,
+     "precision": 0.191,
+     "recall": 0.844,
+     "f1": 0.312
+    },
+    {
+     "label": "basophil",
+     "support": 46,
+     "precision": 0.957,
+     "recall": 0.957,
+     "f1": 0.957
+    },
+    {
+     "label": "blast",
+     "support": 86,
+     "precision": 0.615,
+     "recall": 0.837,
+     "f1": 0.709
+    },
+    {
+     "label": "eosinophil",
+     "support": 140,
+     "precision": 0.915,
+     "recall": 1.0,
+     "f1": 0.956
+    },
+    {
+     "label": "erythroblast",
+     "support": 16,
+     "precision": 0.469,
+     "recall": 0.938,
+     "f1": 0.625
+    },
+    {
+     "label": "giant_platelet",
+     "support": 629,
+     "precision": 0.982,
+     "recall": 0.973,
+     "f1": 0.978
+    },
+    {
+     "label": "lymphocyte",
+     "support": 1155,
+     "precision": 0.986,
+     "recall": 0.83,
+     "f1": 0.901
+    },
+    {
+     "label": "metamyelocyte",
+     "support": 13,
+     "precision": 0.184,
+     "recall": 0.538,
+     "f1": 0.275
+    },
+    {
+     "label": "monocyte",
+     "support": 286,
+     "precision": 0.948,
+     "recall": 0.892,
+     "f1": 0.919
+    },
+    {
+     "label": "myelocyte",
+     "support": 22,
+     "precision": 0.375,
+     "recall": 0.273,
+     "f1": 0.316
+    },
+    {
+     "label": "platelet_cluster",
+     "support": 27,
+     "precision": 0.679,
+     "recall": 0.704,
+     "f1": 0.691
+    },
+    {
+     "label": "reactive_lymphocyte",
+     "support": 74,
+     "precision": 0.239,
+     "recall": 0.716,
+     "f1": 0.358
+    },
+    {
+     "label": "segmented_neutrophil",
+     "support": 3239,
+     "precision": 0.997,
+     "recall": 0.956,
+     "f1": 0.976
+    }
+   ]
+  },
+  "referral": "Referral threshold 0.703, fixed on validation. On the outside Acevedo set it keeps 69% of images at 94.7% accuracy; 539 of 2,560 wrong answers still pass.",
+  "outside": "Acevedo PBC (another scanner, normal cells only): mature cell types about 89.5%; erythroblasts found only 36% of the time; immature granulocyte calls right about 80%.",
+  "limits": [
+   "Trained on images from the listed datasets only: other microscopes, stains and laboratories are untested.",
+   "Classes are those of the training data; anything else is forced into the nearest class unless abstained.",
+   "External validation on your own laboratory's images is required before any use beyond research.",
+   "On the external set, erythroblasts were found only 36% of the time (many called lymphocyte): do not rely on this class.",
+   "Immature-granulocyte calls were right about 80% of the time on the external set (mature cells are sometimes over-called as immature).",
+   "Mature cell types scored about 89.5% on the external set before referral; internal test accuracy was 92.1%.",
+   "Blast and erythroblast results rest on 3 and 2 test patients respectively; rare classes (myelocyte, metamyelocyte, band neutrophil, reactive lymphocyte) are weak."
+  ],
+  "onnx_sha256": "9032879be7db66f5487d7acde9b26a79cf0815a92d90570e4e6f9628af9a32d7",
+  "onnx_bytes": 16086809
+ }
+]; })(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Trained models page: shows the model cards of the models trained for this project and, when the app is opened from a web address,
+   runs them inside the browser with onnxruntime-web (no server; the image never leaves the device).
+   Research only. Every answer is a candidate label for a trained morphologist to check, never a diagnosis. */
+(function (root) {
+  "use strict";
+  const BTI = (root.BTI = root.BTI || {});
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pct = x => (x * 100).toFixed(1) + "%";
+
+  /* ---------- pure helpers (unit-tested in Node) ---------- */
+  BTI.modelPreprocess = function (rgba, w, h, mean, std) {
+    const n = w * h, out = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) out[c * n + i] = (rgba[i * 4 + c] / 255 - mean[c]) / std[c];
+    return out;
+  };
+  BTI.modelSoftmax = function (logits) {
+    let m = -Infinity; for (const v of logits) if (v > m) m = v;
+    const e = Array.from(logits, v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s);
+  };
+  BTI.modelDecision = function (probs, classes, threshold) {
+    const idx = probs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]);
+    return { top: idx.slice(0, 3).map(([p, i]) => ({ label: classes[i], p })), refer: idx[0][0] < threshold };
+  };
+
+  /* ---------- runtime (browser only) ---------- */
+  const RT = { ort: null, sessions: {}, busy: {}, res: {}, err: {} };
+  const canRun = () => typeof location !== "undefined" && /^https?:$/.test(location.protocol);
+  function loadOrt() {
+    if (RT.ort) return Promise.resolve(RT.ort);
+    return new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = "assets/vendor/ort/ort.wasm.min.js";
+      s.onload = () => { try { root.ort.env.wasm.wasmPaths = new URL("assets/vendor/ort/", document.baseURI).href; root.ort.env.wasm.numThreads = 1; RT.ort = root.ort; ok(RT.ort); } catch (e) { no(e); } };
+      s.onerror = () => no(new Error("Could not load the model runtime (assets/vendor/ort). Open the app from its web address, not from a saved file."));
+      document.head.appendChild(s);
+    });
+  }
+  async function session(m) {
+    if (RT.sessions[m.id]) return RT.sessions[m.id];
+    const ort = await loadOrt(), r = await fetch(m.dir + "/model.onnx");
+    if (!r.ok) throw new Error("Model file not found: " + m.dir + "/model.onnx (HTTP " + r.status + ")");
+    const buf = await r.arrayBuffer();
+    const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)), b => b.toString(16).padStart(2, "0")).join("");
+    if (sha !== m.onnx_sha256) throw new Error("The model file does not match its model card (checksum differs). Not used.");
+    return (RT.sessions[m.id] = await ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: ["wasm"] }));
+  }
+  function imgPixels(file, size) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, size, size); URL.revokeObjectURL(url); ok(x.getImageData(0, 0, size, size).data); };
+      im.onerror = () => { URL.revokeObjectURL(url); no(new Error("That file is not an image the browser can open.")); }; im.src = url;
+    });
+  }
+  async function classify(m, file) {
+    const s = await session(m), px = await imgPixels(file, m.input_size), t = BTI.modelPreprocess(px, m.input_size, m.input_size, m.mean, m.std);
+    const out = await s.run({ [s.inputNames[0]]: new root.ort.Tensor("float32", t, [1, 3, m.input_size, m.input_size]) });
+    const probs = BTI.modelSoftmax(out[s.outputNames[0]].data), d = BTI.modelDecision(probs, m.classes, m.threshold);
+    try { BTI.audit && BTI.audit("model.classify", { model: m.name + " v" + m.version, refer: d.refer }); } catch (e) { /* audit is best effort */ }
+    return d;
+  }
+
+  /* ---------- page ---------- */
+  function perClass(m) { return `<details><summary>Per-class test results (${m.test.per_class.length} classes)</summary><div class="table-wrap"><table><thead><tr><th>Class</th><th>Test cells</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>${m.test.per_class.map(r => `<tr><td>${esc(r.label)}</td><td>${r.support}</td><td>${r.precision.toFixed(2)}</td><td>${r.recall.toFixed(2)}</td><td>${r.f1.toFixed(2)}</td></tr>`).join("")}</tbody></table></div><p class="mini">Classes with few test cells have very uncertain numbers.</p></details>`; }
+  function resultHTML(m) {
+    if (RT.busy[m.id]) return `<p class="mini">Classifying…</p>`;
+    if (RT.err[m.id]) return `<div class="alert warn"><b>Model</b> ${esc(RT.err[m.id])}</div>`;
+    const r = RT.res[m.id]; if (!r) return "";
+    return `<div class="alert ${r.refer ? "warn" : "info"}"><b>${r.refer ? "Below this model's confidence threshold (" + m.threshold + "): refer to a human reviewer." : "Above the confidence threshold (" + m.threshold + "): still only a candidate label, not a diagnosis."}</b></div>
+      <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Probability</th></tr></thead><tbody>${r.top.map(t => `<tr><td>${esc(t.label)}</td><td>${pct(t.p)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  function card(m) {
+    const t = m.test, rng = t.acc_range ? ` (patient-level range ${pct(t.acc_range[0])} to ${pct(t.acc_range[1])})` : " (patient-level range not computed)";
+    const f1r = t.f1_range ? ` (range ${t.f1_range[0].toFixed(2)} to ${t.f1_range[1].toFixed(2)})` : "";
+    return `<div class="card" data-model="${esc(m.id)}"><div class="card-head"><h3 class="card-title">${esc(m.title)} <span class="mini">${esc(m.area)}</span></h3><span class="pill mute">${esc(m.name)} v${esc(m.version)}</span></div>
+      <div class="alert warn"><b>${esc(m.status)}.</b> ${esc(m.intended_use)}</div>
+      <p><b>Test results</b> on ${t.n.toLocaleString()} cells not used for training: accuracy ${pct(t.accuracy)}${rng}; macro-F1 ${t.macro_f1.toFixed(3)}${f1r}.</p>
+      <p class="mini"><b>Referral.</b> ${esc(m.referral)}</p>
+      <p class="mini"><b>Outside-lab check.</b> ${esc(m.outside)}</p>
+      ${perClass(m)}
+      <details><summary>Known limits (${m.limits.length})</summary><ul>${m.limits.map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>
+      <details><summary>Data, licence and file</summary><p class="mini">${esc(m.dataset.name)}. Licence ${esc(m.dataset.licence)}. <a href="${esc(m.dataset.source)}" target="_blank" rel="noopener">Source</a>.<br>${esc(m.dataset.attribution)}<br>Input ${m.input_size}×${m.input_size}, ${(m.onnx_bytes / 1e6).toFixed(1)} MB, SHA-256 <code>${esc(m.onnx_sha256.slice(0, 16))}…</code></p></details>
+      <div class="row" style="gap:8px;margin-top:10px;align-items:center">${canRun() ? `<label class="btn primary" style="cursor:pointer">Classify one cell image in this browser<input type="file" accept="image/*" data-run="${esc(m.id)}" hidden></label><span class="mini">One centred, cropped single cell. The image stays on this device.</span>` : `<span class="mini">Running a model needs the app opened from its web address (GitHub Pages or a local server), not from a saved file.</span>`}</div>
+      <div data-out="${esc(m.id)}">${resultHTML(m)}</div></div>`;
+  }
+  function page(el) {
+    const cards = BTI.modelCards || [];
+    el.innerHTML = `<div class="page-head"><div><h2>Trained models</h2><p class="mini">Models trained for this project, with their cards. They run in your browser: no server, no upload.</p></div></div>
+      <div class="alert crit"><b>Research only. Not validated for clinical use.</b> These models classify single cropped cells and give candidate labels for a trained morphologist to check. They do not diagnose. Each result below is limited by its own test results and limits.</div>
+      ${cards.map(card).join("") || `<div class="card"><p>No model cards are installed.</p></div>`}
+      <div class="card"><p class="mini">Other ways to use a model: the <b>AI morphology</b> page can also connect to your own model server (see <code>ml-training/</code>). Results from this page are not stored with patient records. Licence and ethics readings for the training data are in the Research centre dataset register and are not legal advice.</p></div>`;
+    el.querySelectorAll("[data-run]").forEach(inp => inp.onchange = async () => {
+      const m = cards.find(c => c.id === inp.dataset.run), f = inp.files[0]; if (!m || !f) return;
+      RT.busy[m.id] = true; RT.err[m.id] = ""; RT.res[m.id] = null; page(el);
+      try { RT.res[m.id] = await classify(m, f); } catch (e) { RT.err[m.id] = e.message || String(e); }
+      RT.busy[m.id] = false; page(el);
+    });
+  }
+  if (typeof document !== "undefined" && BTI.registerPage) BTI.registerPage("models", "Trained models", page);
   if (typeof module !== "undefined" && module.exports) module.exports = BTI;
 })(typeof window !== "undefined" ? window : globalThis);
 
