@@ -1,0 +1,217 @@
+{
+  "name": "ku_wbc_classifier",
+  "version": "0.2.0",
+  "classes": [
+    "band_neutrophil",
+    "basophil",
+    "blast",
+    "eosinophil",
+    "erythroblast",
+    "giant_platelet",
+    "lymphocyte",
+    "metamyelocyte",
+    "monocyte",
+    "myelocyte",
+    "platelet_cluster",
+    "reactive_lymphocyte",
+    "segmented_neutrophil"
+  ],
+  "input_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "abstain_below": 0.703,
+  "status": "research - not validated for clinical use",
+  "intended_use": "Classification of single, centred cell crops as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+  "datasets": [
+    {
+      "id": "ku_optofil_pbc",
+      "name": "KU-Optofil PBC (31,489 images, 13 classes)",
+      "licence": "CC BY 4.0",
+      "source": "https://doi.org/10.5281/zenodo.17333317",
+      "attribution": "Yarikan AE et al., KU-Optofil PBC dataset, Zenodo 10.5281/zenodo.17333317; Sci Data 13, 417 (2026). CC BY 4.0"
+    }
+  ],
+  "training": {
+    "seed": 42,
+    "manifest_sha256": "94afcaa3d7956a6f918386a759c4e5a07e0bbe47574ef6118598ebd7f30161a0",
+    "n": {
+      "train": 22653,
+      "val": 3065,
+      "test": 5765
+    },
+    "epochs_run": 10,
+    "best_epoch": 3,
+    "note": "Weights are the best-validation-loss checkpoint, which is epoch 3 (saved before any resume). Epochs 4-10 were run after a resume-code bug (augmentation sequence replayed) and past early stopping; they are NOT used. Augmentation: strong (scale, colour, grayscale, blur, erasing). Split: patient-level, authors' test split unchanged; 3 patients moved train->val so rare classes appear in validation."
+  },
+  "test_metrics": {
+    "n": 5765,
+    "accuracy": 0.9205550737207285,
+    "accuracy_ci95": [
+      0.9136123156981786,
+      0.9276669557675629
+    ],
+    "macro_f1": 0.690169346445619,
+    "macro_auc": 0.992061220233684,
+    "ece": 0.009826596357328748,
+    "per_class": [
+      {
+        "label": "band_neutrophil",
+        "support": 32,
+        "precision": 0.19148936170212766,
+        "sensitivity": 0.84375,
+        "specificity": 0.9801151229722659,
+        "f1": 0.31213872832369943,
+        "roc_auc": 0.9817939996511424
+      },
+      {
+        "label": "basophil",
+        "support": 46,
+        "precision": 0.9565217391304348,
+        "sensitivity": 0.9565217391304348,
+        "specificity": 0.9996502885119776,
+        "f1": 0.9565217391304348,
+        "roc_auc": 0.9992397576347339
+      },
+      {
+        "label": "blast",
+        "support": 86,
+        "precision": 0.6153846153846154,
+        "sensitivity": 0.8372093023255814,
+        "specificity": 0.9920760697305864,
+        "f1": 0.7093596059113301,
+        "roc_auc": 0.9816858929470877
+      },
+      {
+        "label": "eosinophil",
+        "support": 140,
+        "precision": 0.9150326797385621,
+        "sensitivity": 1.0,
+        "specificity": 0.9976888888888888,
+        "f1": 0.9556313993174061,
+        "roc_auc": 0.999983492063492
+      },
+      {
+        "label": "erythroblast",
+        "support": 16,
+        "precision": 0.46875,
+        "sensitivity": 0.9375,
+        "specificity": 0.997042963993738,
+        "f1": 0.625,
+        "roc_auc": 0.999304226822056
+      },
+      {
+        "label": "giant_platelet",
+        "support": 629,
+        "precision": 0.9823434991974318,
+        "sensitivity": 0.972972972972973,
+        "specificity": 0.9978582554517134,
+        "f1": 0.9776357827476039,
+        "roc_auc": 0.993877037427752
+      },
+      {
+        "label": "lymphocyte",
+        "support": 1155,
+        "precision": 0.9856115107913669,
+        "sensitivity": 0.8303030303030303,
+        "specificity": 0.9969631236442517,
+        "f1": 0.9013157894736842,
+        "roc_auc": 0.9970000281713947
+      },
+      {
+        "label": "metamyelocyte",
+        "support": 13,
+        "precision": 0.18421052631578946,
+        "sensitivity": 0.5384615384615384,
+        "specificity": 0.9946105702364395,
+        "f1": 0.27450980392156865,
+        "roc_auc": 0.9895019792446775
+      },
+      {
+        "label": "monocyte",
+        "support": 286,
+        "precision": 0.9479553903345725,
+        "sensitivity": 0.8916083916083916,
+        "specificity": 0.9974447891951086,
+        "f1": 0.918918918918919,
+        "roc_auc": 0.9963930940386498
+      },
+      {
+        "label": "myelocyte",
+        "support": 22,
+        "precision": 0.375,
+        "sensitivity": 0.2727272727272727,
+        "specificity": 0.9982587497823437,
+        "f1": 0.3157894736842105,
+        "roc_auc": 0.9974514428632486
+      },
+      {
+        "label": "platelet_cluster",
+        "support": 27,
+        "precision": 0.6785714285714286,
+        "sensitivity": 0.7037037037037037,
+        "specificity": 0.9984315092366678,
+        "f1": 0.6909090909090909,
+        "roc_auc": 0.9881653176355163
+      },
+      {
+        "label": "reactive_lymphocyte",
+        "support": 74,
+        "precision": 0.23873873873873874,
+        "sensitivity": 0.7162162162162162,
+        "specificity": 0.9703039887541732,
+        "f1": 0.3581081081081081,
+        "roc_auc": 0.9732104270849657
+      },
+      {
+        "label": "segmented_neutrophil",
+        "support": 3239,
+        "precision": 0.9971033150949469,
+        "sensitivity": 0.9564680456931152,
+        "specificity": 0.996437054631829,
+        "f1": 0.9763630633469902,
+        "roc_auc": 0.9991891674531767
+      }
+    ]
+  },
+  "known_limits": [
+    "Trained on images from the listed datasets only: other microscopes, stains and laboratories are untested.",
+    "Classes are those of the training data; anything else is forced into the nearest class unless abstained.",
+    "External validation on your own laboratory's images is required before any use beyond research.",
+    "On the external set, erythroblasts were found only 36% of the time (many called lymphocyte): do not rely on this class.",
+    "Immature-granulocyte calls were right about 80% of the time on the external set (mature cells are sometimes over-called as immature).",
+    "Mature cell types scored about 89.5% on the external set before referral; internal test accuracy was 92.1%.",
+    "Blast and erythroblast results rest on 3 and 2 test patients respectively; rare classes (myelocyte, metamyelocyte, band neutrophil, reactive lymphocyte) are weak."
+  ],
+  "external_validation": {
+    "dataset": "Acevedo PBC (CellaVision DM96, Hospital Clinic Barcelona), CC BY 4.0, not used in training",
+    "date": "2026-12-02",
+    "n_images": 14744,
+    "note": "Classes compared in groups: lymphocyte = lymphocyte+reactive; neutrophil = segmented+band; ig = myelocyte+metamyelocyte (Acevedo ig also contains promyelocytes, absent from the training set); platelets excluded.",
+    "overall_accuracy_on_groups": 0.8263,
+    "sensitivity_by_group": {
+      "basophil": 0.911,
+      "eosinophil": 0.997,
+      "lymphocyte": 0.929,
+      "monocyte": 0.792,
+      "neutrophil": 0.826,
+      "erythroblast": 0.364,
+      "ig": 0.829
+    },
+    "referral_at_threshold": {
+      "threshold": 0.703,
+      "share_kept": 0.69,
+      "accuracy_on_kept": 0.947,
+      "wrong_answers_kept": 539,
+      "wrong_answers_total": 2560
+    },
+    "caveat": "Single external dataset from one laboratory; not a clinical validation."
+  }
+}
