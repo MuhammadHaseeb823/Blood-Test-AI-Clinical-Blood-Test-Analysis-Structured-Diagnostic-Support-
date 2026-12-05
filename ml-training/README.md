@@ -34,6 +34,9 @@ export scripts follow the standard PyTorch API but need your GPU/CPU run and you
 
 
 ## Status of trained models (read before using anything)
-* `ku_wbc_classifier` v0.2.0: research only. Trained on KU-Optofil (CC BY 4.0). See the model card `known_limits` and `external_validation` fields: it is weak on erythroblasts and rare granulocyte stages and was tested on one outside dataset only.
+* `ku_wbc_classifier` v0.2.0 (externally checked on Acevedo) and v0.3.0 (clean retrain, higher accuracy, worse on rare classes, NOT externally checked): research only. Trained on KU-Optofil (CC BY 4.0). See the model card `known_limits` and `external_validation` fields: it is weak on erythroblasts and rare granulocyte stages and was tested on one outside dataset only.
 * Datasets used and not used are recorded in `dataset_register.csv`; only rows with licence_verified = YES may be used. Step-by-step instructions: `GUIDE_DOWNLOAD_AND_TRAIN.md`.
 * `rbc_shape_classifier` (research only): trained on Elsafty RBC (CC BY 4.0, Licence line confirmed on the Figshare record page 5 Dec 2026). 7 classes, slide-level split, internal test accuracy 97.9% on 4 unseen slides from the same lab. Not tested on any other scanner or disease. See its model card `known_limits`.
+
+## Using a trained model without a server
+Copy a model folder (model.onnx + model_card.json + classes.json) into `models/<name>/`, then run `python tools/make-models-data.py`. The app's **Trained models** page lists it and can classify a cropped cell image in the browser when the app is served over http(s) (GitHub Pages or `python -m http.server`). The server route (`serve.py`) still works for the AI morphology card.
