@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased (ML work, 2026-12)
+## 3.11.0 (2026-12-06)
+Master-plan release: evidence fusion, uncertainty, trends, blood-film pipeline, reader study, experiment tools; three research-only image models. Research use only; not clinically validated.
+- **Integrated view (new page):** the separate engines' findings grouped by evidence line (engines reading the same numbers count as one line), contradictions with human observations, missing information, teaching-card clues and questions, "what would have to change" per flagged value, a structured human review that is saved and exportable, knowledge-card search (BM25) and a citation checker for AI text (checks cited cards exist and that numbers match; it does not prove a claim).
+- **Uncertainty and abstention:** model answers now carry a confidence tier relative to the model's own validation threshold, margin, entropy, and simple unvalidated input checks; low-confidence or unsupported input returns "Unclassified, expert assessment required". Occlusion map on the Trained models page shows what the model used (not that it is right).
+- **Trends over time (new page):** per-parameter slope, change between results against the reference change value, and several parameters moving together. The biological-variation values are illustrative defaults and are labelled as such.
+- **Blood film pipeline (new page):** image quality check, threshold-based cell finder (not a trained detector, not validated), per-cell measurements, optional per-cell candidate labels from a trained model, summary and CSV. Counts are candidate labels, never "percent abnormal".
+- **Reader study (new page):** Cohen and Fleiss kappa, consensus with ties left for discussion, and a human-alone / AI / human-with-AI analysis (help, harm, automation bias, McNemar).
+- **Experiments and monitoring (new page):** experiment log with CSV export, dataset fingerprint (SHA-256 of a file manifest), drift monitoring of model confidence (PSI, proposal thresholds), SVG figures (confusion matrix, reliability diagram).
+- **Statistics module:** Wilson intervals, exact McNemar, cluster and paired bootstrap, kappa, ECE, Brier, risk-coverage, AUC, PSI, reference change value.
+- **Tests:** 99 core + 49 module tests (`npm test` runs both).
+- **Fixed during development:** the cell finder did not flag cells touching the image edge because the opening step removed edge pixels.
+
+## Earlier ML work (2026-12, released in 3.11.0)
 - **Red cell model outside test (RedTell, 2026-12-06): FAILED.** 5,701 cells from healthy donors, unstained grayscale brightfield. Plan fixed beforehand (Discocyte to Rounded RBCs, Echinocyte to Burr Cells), one run, no tuning. The model never predicted Rounded RBCs; discocyte recall 0.0%, echinocyte recall 2.1%; only 34% of cells passed the referral threshold. This shows it does not transfer to images unlike its myelofibrosis training slides; it is not a test on other stained-slide labs. Crop style was not matched to the training crops, and there are no donor IDs. Recorded in the model card, register and Trained models page. RedTell's anaemia part has only image-level group labels (no per-cell shape), so it cannot train sickle or target cell classes.
 - **Collapsible sidebar:** pages are grouped and each group folds; Engines & library and Help start folded (choice remembered); a "Find a page" box filters all 32 pages; Trained models now sits under Work.
 - **Documentation sync:** README, VALIDATION and .zenodo.json no longer say that no trained model exists; test count updated to 99.
