@@ -13,7 +13,7 @@ Use [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button).
 ## Known limits
 - Roles are interface-level only; there is no login or server-side access control.
 - Built-in validation cases are synthetic; reference ranges are illustrative until your laboratory verifies them.
-- No trained image model is included; `ml-training/` holds scripts that have only been syntax-checked.
+- Three research-only image models are included (white cell v0.2.0 and v0.3.0, red cell shape v0.1.0; see the **Trained models** page and `ml-training/model_cards/`). They were tested on held-out data from their own datasets only. Only white cell v0.2.0 has an outside-lab check; v0.3.0 and the red cell model have none. The red cell data come from 25 myelofibrosis patients at one lab. No model is clinically validated.
 - Live AI-provider behaviour, analyser gateways and the ClinQC API are not tested here (the ClinQC link is CSV file exchange only).
 - Interface translation covers navigation and titles only.
 
