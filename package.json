@@ -4,7 +4,7 @@
   "description": "Rule-based haematology reasoning and teaching tool (static web app, no build step). Education and research use only.",
   "license": "MIT",
   "private": false,
-  "scripts": { "test": "node tests/run-tests.js && node tests/new-modules.js", "build": "node tests/build-single.js" },
+  "scripts": { "test": "node tests/run-tests.js && node tests/new-modules.js && node tests/accounts-test.js && node tests/middleware-test.js", "build": "node tests/build-single.js" },
   "engines": { "node": ">=18" },
   "repository": { "type": "git", "url": "https://github.com/muhammadhaseeb823/Blood-Test-AI-Clinical-Blood-Test-Analysis-Structured-Diagnostic-Support-.git" }
 }

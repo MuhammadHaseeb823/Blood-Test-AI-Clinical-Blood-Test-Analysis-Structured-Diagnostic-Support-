@@ -9,7 +9,10 @@ Master-plan release: evidence fusion, uncertainty, trends, blood-film pipeline, 
 - **Reader study (new page):** Cohen and Fleiss kappa, consensus with ties left for discussion, and a human-alone / AI / human-with-AI analysis (help, harm, automation bias, McNemar).
 - **Experiments and monitoring (new page):** experiment log with CSV export, dataset fingerprint (SHA-256 of a file manifest), drift monitoring of model confidence (PSI, proposal thresholds), SVG figures (confusion matrix, reliability diagram).
 - **Statistics module:** Wilson intervals, exact McNemar, cluster and paired bootstrap, kappa, ECE, Brier, risk-coverage, AUC, PSI, reference change value.
-- **Tests:** 99 core + 49 module tests (`npm test` runs both).
+- **Middleware account mode:** per-person logins with server-checked roles, salted scrypt passwords, lockout, session expiry, hash-chained audit log, optional encrypted user file (35 + 11 tests). Not a complete security solution; see SECURITY.md.
+- **Documentation set (`docs/`):** architecture, model evaluation (Wilson intervals), statistical analysis plan, evidence levels, formula and reference audit (no arithmetic errors; one misnamed id), clinical rule register (52 rows, all UNREVIEWED), expert review pack, risk file, monitoring plan, reproducibility, paper outlines, collaboration pack.
+- **Training configs:** `ml-training/configs/*.json` and `run_config.py` write a run record (config, command, git commit, manifest hash, versions). Unrecorded settings are left null, not guessed.
+- **Tests:** 99 core + 49 module + 35 account + 11 middleware checks (`npm test`).
 - **Fixed during development:** the cell finder did not flag cells touching the image edge because the opening step removed edge pixels.
 
 ## Earlier ML work (2026-12, released in 3.11.0)

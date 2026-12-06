@@ -46,19 +46,25 @@ async function callModel(p) {
   throw new Error("No provider configured. Set ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY.");
 }
 
+/* optional per-person accounts: set USERS_DIR (and optionally DATA_KEY, 64 hex) to replace the shared token with logins and roles */
+const USERS_DIR = process.env.USERS_DIR || "", accounts = USERS_DIR ? require("./accounts.js").open(USERS_DIR, { key: process.env.DATA_KEY || "" }) : null;
 const hasKey = !!(process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY);
 (function startupChecks() {
   const fail = m => { console.error("Refusing to start: " + m); process.exit(1); };
   if (TOKEN && TOKEN.length < 16) fail("AUTH_TOKEN must be at least 16 characters.");
-  if (!TOKEN && hasKey) fail("a provider API key is set but AUTH_TOKEN is not. Anyone who can reach this server could spend your API allowance. Set AUTH_TOKEN.");
-  if (!TOKEN && !isLoop(HOST)) fail("HOST is not a loopback address and AUTH_TOKEN is not set.");
-  if (!TOKEN && process.env.INSECURE_NO_AUTH !== "1") fail("AUTH_TOKEN is not set. Set it, or run on loopback with INSECURE_NO_AUTH=1 for local rule-engine testing only.");
-  if (ALLOW.includes("*") && !TOKEN) fail("ALLOWED_ORIGIN=* needs AUTH_TOKEN.");
+  if (accounts && !accounts.count()) fail("USERS_DIR has no users. Create one: BTI_ADMIN_PASSWORD='...' node middleware/accounts.js create-admin <name> " + USERS_DIR);
+  if (accounts && !isLoop(HOST) && process.env.BEHIND_TLS_PROXY !== "1") fail("account logins must not travel over plain HTTP. Bind to loopback behind an HTTPS proxy, or set BEHIND_TLS_PROXY=1 if one already terminates TLS.");
+  if (accounts && hasKey) { /* provider key is allowed: only logged-in users with the 'ai' permission can spend it */ }
+  if (!accounts && !TOKEN && hasKey) fail("a provider API key is set but AUTH_TOKEN is not. Anyone who can reach this server could spend your API allowance. Set AUTH_TOKEN.");
+  if (!accounts && !TOKEN && !isLoop(HOST)) fail("HOST is not a loopback address and AUTH_TOKEN is not set.");
+  if (!accounts && !TOKEN && process.env.INSECURE_NO_AUTH !== "1") fail("AUTH_TOKEN is not set. Set it, or run on loopback with INSECURE_NO_AUTH=1 for local rule-engine testing only.");
+  if (ALLOW.includes("*") && !TOKEN && !accounts) fail("ALLOWED_ORIGIN=* needs AUTH_TOKEN.");
 })();
 const hits = new Map();
 setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (t - v.t > 60000) hits.delete(k); }, 30000).unref();
 function limited(req) { const k = req.socket.remoteAddress || "?", t = Date.now(); let v = hits.get(k); if (!v || t - v.t > 60000) { v = { t, n: 0 }; hits.set(k, v); } return ++v.n > RATE; }
-function authOK(req) { if (!TOKEN) return true; const a = Buffer.from(req.headers.authorization || ""), b = Buffer.from("Bearer " + TOKEN); return a.length === b.length && crypto.timingSafeEqual(a, b); }
+const bearer = req => String(req.headers.authorization || "").replace(/^Bearer /, "");
+function authOK(req) { if (accounts) return !!accounts.session(bearer(req));  if (!TOKEN) return true; const a = Buffer.from(req.headers.authorization || ""), b = Buffer.from("Bearer " + TOKEN); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 
 http.createServer(async (req, res) => {
   res.req = req;
@@ -66,8 +72,22 @@ http.createServer(async (req, res) => {
   if (limited(req)) { return send(res, 429, { error: "too many requests" }); }
   const url = req.url.split("?")[0];
   if (url === "/health") return send(res, 200, { ok: true, version: BTI.VERSION });
-  if (!authOK(req)) return send(res, 401, { error: "unauthorised" });
+  const ip = req.socket.remoteAddress || "";
   try {
+    if (accounts && req.method === "POST" && url === "/auth/login") { const b = await body(req), r = accounts.login(b.username, b.password, ip); return send(res, r.ok ? 200 : r.locked ? 429 : 401, r.ok ? { token: r.token, role: r.role } : { error: r.error }); }
+    if (!authOK(req)) return send(res, 401, { error: "unauthorised" });
+    if (accounts) {
+      const sess = accounts.session(bearer(req)), need = (perm, act) => { if (!accounts.can(sess, perm)) { accounts.audit(sess.user, sess.role, "denied", act); send(res, 403, { error: "your role is not allowed to do that" }); return false; } return true; };
+      if (url === "/auth/me") return send(res, 200, { user: sess.user, role: sess.role });
+      if (req.method === "POST" && url === "/auth/logout") return send(res, 200, accounts.logout(bearer(req), ip));
+      if (req.method === "GET" && url === "/admin/users") { if (!need("users", url)) return; return send(res, 200, accounts.listUsers()); }
+      if (req.method === "POST" && url === "/admin/users") { if (!need("users", url)) return; const b = await body(req), r = accounts.addUser(b.username, b.password, b.role, sess.user); return send(res, r.ok ? 200 : 400, r); }
+      if (req.method === "POST" && url === "/admin/users/disable") { if (!need("users", url)) return; const b = await body(req); return send(res, 200, accounts.setDisabled(b.username, b.disabled !== false, sess.user)); }
+      if (req.method === "GET" && url === "/admin/audit") { if (!need("audit", url)) return; return send(res, 200, { verify: accounts.verifyAudit(), entries: accounts.readAudit(200) }); }
+      if (url === "/api/analyse" && !need("analyse", url)) return;
+      if (/^\/(api\/(explain|interpret|morphology))?$/.test(url) && req.method === "POST" && !need("ai", url)) return;
+      accounts.audit(sess.user, sess.role, "request", req.method + " " + url);
+    }
     if (req.method === "POST" && url === "/api/analyse") return send(res, 200, BTI.runFull(await body(req)));
     if (req.method === "POST" && (url === "/api/explain" || url === "/api/interpret" || url === "/api/morphology" || url === "/")) {
       const p = await body(req);

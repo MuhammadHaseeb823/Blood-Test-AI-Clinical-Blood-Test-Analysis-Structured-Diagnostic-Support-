@@ -1,0 +1,21 @@
+{
+  "purpose": "White cell classifier v0.3.0 (clean Kaggle retrain)",
+  "datasets": [
+    "ku_optofil_pbc"
+  ],
+  "manifest": "manifest_resplit.csv",
+  "size": 224,
+  "seed": 42,
+  "patience": 4,
+  "epochs": 10,
+  "batch": null,
+  "lr": null,
+  "strong_aug": true,
+  "expected": {
+    "best_epoch": 6,
+    "test_accuracy": 0.9417,
+    "test_macro_f1": 0.691,
+    "manifest_sha256": "926e5e66e074e7f14a1cd04c083805205b7abcf5157e4190bd08618b032fb94d"
+  },
+  "note": "Settings not stored in the model card are left null: fill them from your notebook before claiming an exact reproduction."
+}
