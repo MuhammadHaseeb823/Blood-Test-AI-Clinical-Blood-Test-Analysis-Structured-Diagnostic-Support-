@@ -57,21 +57,24 @@
     if (!document.getElementById(id)) { const sec = document.createElement("section"); sec.id = id; sec.className = "page"; document.querySelector("main.container").appendChild(sec); }
   };
   const IC = { models: "M12 2l8 4.5v9L12 20l-8-4.5v-9zM4 6.5L12 11l8-4.5M12 11v9", home: "M3 11l9-8 9 8M5 10v10h14V10", dashboard: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z", input: "M12 5v14M5 12h14", import: "M12 3v12M7 10l5 5 5-5M4 20h16", results: "M4 20V10M10 20V4M16 20v-7M22 20H2", aiinterp: "M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z", morph: "M12 3a5 5 0 100 10 5 5 0 000-10zM8 21c0-3 2-5 4-5s4 2 4 5", aimorph: "M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M8 12h8M12 8v8", compare: "M4 17l5-6 4 4 7-9", records: "M5 4h14v16H5zM9 9h6M9 13h6", converter: "M7 7h13l-4-4M17 17H4l4 4", explain: "M4 5h16v11H9l-5 4z", train: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3", reports: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6", reflib: "M5 4h5v16H5zM12 6h3v14h-3zM17.5 5.5l3 .8-3.6 13.7-3-.8", formulas: "M4 6h16M8 6l-2 12M16 6l2 12M5 12h14", admin: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z", reference: "M4 5h16M4 12h16M4 19h10", manual: "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 4M12 17h.01", settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0", about: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01" };
-  const NAV = [["Overview", ["home", "dashboard"]], ["Work", ["input", "import", "results", "aiinterp", "morph", "aimorph", "models", "compare", "fusion", "trends", "records", "qc", "analyzers", "converter"]], ["Research tools", ["film", "readers", "experiments"]], ["Engines & library", ["explain", "train", "reflib", "dictionary", "gallery", "formulas", "research", "evidence", "sandbox", "verify", "labprofiles", "selftest", "admin", "reports"]], ["Help", ["reference", "manual", "settings", "about"]]];
+  const NAV = [["Overview", ["home", "dashboard"]], ["Analyse", ["input", "import", "results", "compare", "trends", "records"]], ["AI & morphology", ["aiinterp", "morph", "aimorph", "models", "film", "fusion"]], ["Laboratory", ["qc", "analyzers", "verify", "converter", "dictionary", "labprofiles"]], ["Research", ["research", "readers", "experiments", "evidence", "sandbox", "train"]], ["Library & reports", ["explain", "reflib", "gallery", "formulas", "reports"]], ["Help & system", ["reference", "manual", "settings", "admin", "selftest", "about"]]];
   const NAVLABEL = { fusion: "Integrated view", trends: "Trends over time", film: "Blood film pipeline", readers: "Reader study", experiments: "Experiments & monitoring", models: "Trained models", home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
   /* sidebar: groups fold away so the list stays short; the group holding the open page opens itself; a filter box finds any page */
-  const navShut = () => { try { return BTI.store.get("navShut", { "Engines & library": true, "Help": true }); } catch (e) { return { "Engines & library": true, "Help": true }; } };
+  const navOpen = () => { try { return BTI.store.get("navOpen", "Analyse"); } catch (e) { return "Analyse"; } };
+  const setOpen = g => { $$("#nav .nav-grp").forEach(x => { const shut = x.dataset.g !== g; x.classList.toggle("shut", shut); const h = x.querySelector(".nav-sep"); if (h) h.setAttribute("aria-expanded", String(!shut)); }); try { BTI.store.set("navOpen", g || ""); } catch (e) { /* not saved */ } };
   function navBtn(id) { const lbl = BTI.i18n ? BTI.i18n.t(NAVLABEL[id] || PAGES[id]) : (NAVLABEL[id] || PAGES[id]); return `<button data-page="${id}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[id] || IC.about}"/></svg></i>${lbl}${id === "results" ? ' <span class="dot" id="navDot" hidden></span>' : ""}</button>`; }
   function buildNav() {
-    const shut = navShut();
-    $("#nav").innerHTML = `<input id="navFilter" class="nav-filter" type="search" placeholder="Find a page…" aria-label="Find a page" autocomplete="off">` + NAV.map(([g, ids]) => {
+    const open = navOpen();
+    const listed = new Set(NAV.flatMap(x => x[1])), extra = Object.keys(PAGES).filter(id => !listed.has(id));
+    const groups = extra.length ? NAV.concat([["More", extra]]) : NAV;
+    $("#nav").innerHTML = `<input id="navFilter" class="nav-filter" type="search" placeholder="Find a page…" aria-label="Find a page" autocomplete="off">` + groups.map(([g, ids]) => {
       const items = ids.filter(id => id in PAGES).map(navBtn).join("");
       if (g === "Overview") return items;
-      const closed = !!shut[g], lbl = BTI.i18n ? BTI.i18n.t(g) : g;
+      const closed = g !== open, lbl = BTI.i18n ? BTI.i18n.t(g) : g;
       return `<div class="nav-grp${closed ? " shut" : ""}" data-g="${g}"><div class="nav-sep" role="button" tabindex="0" aria-expanded="${!closed}"><span>${lbl}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div><div class="nav-items">${items}</div></div>`;
     }).join("");
     $$("#nav .nav-sep").forEach(h => {
-      const tog = () => { const grp = h.parentNode, st = navShut(), now = !grp.classList.contains("shut"); grp.classList.toggle("shut", now); h.setAttribute("aria-expanded", String(!now)); st[grp.dataset.g] = now; try { BTI.store.set("navShut", st); } catch (e) { /* not saved */ } };
+      const tog = () => { const grp = h.parentNode; setOpen(grp.classList.contains("shut") ? grp.dataset.g : ""); };
       h.onclick = tog; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } };
     });
     const f = $("#navFilter"); f.oninput = () => {
@@ -81,7 +84,7 @@
     };
     const on = location.hash.replace("#/", ""); if (on && PAGES[on]) openGroupOf(on);
   }
-  function openGroupOf(id) { const b = $('#nav [data-page="' + id + '"]'), g = b && b.closest(".nav-grp"); if (g && g.classList.contains("shut")) { g.classList.remove("shut"); const h = g.querySelector(".nav-sep"); if (h) h.setAttribute("aria-expanded", "true"); } }
+  function openGroupOf(id) { const b = $('#nav [data-page="' + id + '"]'), g = b && b.closest(".nav-grp"); if (g && g.classList.contains("shut")) setOpen(g.dataset.g); }
   function show(id, noHash) {
     if (!PAGES[id]) id = "home";
     const gk = BTI.pageGate[id];
