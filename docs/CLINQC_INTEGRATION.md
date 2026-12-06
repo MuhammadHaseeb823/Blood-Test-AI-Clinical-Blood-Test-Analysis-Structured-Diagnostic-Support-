@@ -10,12 +10,17 @@ Both are browser apps. Blood Test Insight opens ClinQC in a hidden frame and sen
 - list lot, reagent lot and calibration records,
 - optionally **ask for confirmation before saving a record** when QC has failed (the choice is written to the audit log).
 
-## Setup (about 10 minutes, doable on a phone through GitHub)
-1. In the ClinQC Pro repository, add the file `integrations/clinqc-bridge.js` from this repository (copy it as `clinqc-bridge.js`).
-2. In ClinQC's `index.html`, add `<script src="clinqc-bridge.js"></script>` before `</body>`.
-3. Edit `provider()` in that file so it returns ClinQC's current data (the shape is in the file's comment). I need ClinQC's data layout to write this for you: send the part of ClinQC that stores QC results.
-4. Commit and wait for GitHub Pages to update.
-5. In Blood Test Insight open **Laboratory, ClinQC link**, check the address, switch **Use ClinQC status on results** on, save, press **Read ClinQC now**.
+## Setup (about 5 minutes, doable on a phone through GitHub)
+The ready-made bridge is in the ClinQC Pro repository on the branch `bti-bridge` (file `clinqc-bridge.js` plus one script line in `index.html`).
+1. Merge that branch into ClinQC's `main` (open https://github.com/MuhammadHaseeb823/Clinqc-Pro/compare/main...bti-bridge, Create pull request, Merge). Wait about a minute for GitHub Pages.
+2. In Blood Test Insight open **Laboratory, ClinQC link**, check the address, switch **Use ClinQC status on results** on, save, press **Read ClinQC now**.
+3. Open ClinQC Pro once on the same device and enter or import some QC runs. The bridge reads the signed-in user's saved data (IndexedDB `ClinQC_Pro_DB`, key `clinqc_db_<email>`, guest if nobody is signed in), so both apps must run in the same browser.
+
+## How ClinQC data becomes a status
+For each analyte and control level, from the latest run: **rejected** if it broke a Westgard rule (1-3s, 2-2s, R-4s, 4-1s, 10x); **warning** if it raised only a ClinQC trend/AI alert (EWMA, isolation forest, one-class SVM); **in control** if it raised no alert; **no data** if there are no runs or no target mean and SD.
+
+## Which analytes connect
+ClinQC Pro is a clinical **biochemistry** QC tool; this app is haematology. They share only: urea, creatinine, iron, calcium, uric acid, total bilirubin, ALP and LDH. Other ClinQC analytes (ALT, glucose, sodium, ...) are shown on the ClinQC link page as "not mapped" and raise no warning on results. Haematology analytes (Hb, WBC, platelets) have no ClinQC counterpart, so QC for them still has to be entered on the QC page here. ClinQC holds simulated/training data, so this link is for teaching and research.
 
 ## Message format (version 1)
 Request from Blood Test Insight: `{source:"bti", type:"clinqc:status", id, version:1}`.
@@ -30,4 +35,4 @@ Each analyte: `name` (required), `code`, `instrument`, `level`, `lot`, `reagentL
 - A cached status goes stale. The warning on results says how old it is.
 
 ## What this is not
-It is not a replacement for ClinQC or for your laboratory's QC procedures, it has not been validated against ClinQC's real data, and the Westgard re-check uses this app's rule settings. Do not use it for patient care.
+It is not a replacement for ClinQC or for your laboratory's QC procedures. It was tested against the real ClinQC Pro page with synthetic data only, and the Westgard re-check uses this app's rule settings. Do not use it for patient care.
