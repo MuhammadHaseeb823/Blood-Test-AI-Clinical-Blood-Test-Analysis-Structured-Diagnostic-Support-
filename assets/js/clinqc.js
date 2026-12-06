@@ -7,6 +7,8 @@
   const BTI = (root.BTI = root.BTI || {});
   const LIM = { analytes: 200, points: 2000, text: 120 };
   const STATUS = { in_control: "ok", warning: "warn", rejected: "crit", no_data: "na" };
+  /* ClinQC Pro (biochemistry) names and abbreviations that mean the same test as a field here; the user map overrides these */
+  const DEFAULT_MAP = { "Bilirubin (Total)": "bili", TBIL: "bili", "Uric Acid": "uric", UA: "uric", Iron: "iron", FE: "iron", "Calcium (Total)": "ca", CA: "ca", CREAT: "creat", UREA: "urea", ALP: "alp", LDH: "ldh" };
   const DEFAULT = { enabled: false, url: "https://muhammadhaseeb823.github.io/Clinqc-Pro/", staleHours: 24, confirmSave: false, map: {} };
   const cfg = () => Object.assign({}, DEFAULT, (BTI.settings && BTI.settings.clinqc) || {});
   const str = (x, n) => (typeof x === "string" ? x : x == null ? "" : String(x)).slice(0, n || LIM.text);
@@ -17,7 +19,7 @@
   /* map a ClinQC analyte name or code to a BTI parameter id; the user's own map wins, otherwise exact name/id/short-name match, never a guess */
   function mapParam(name, userMap) {
     const k = str(name).trim().toLowerCase(); if (!k) return null;
-    const um = userMap || cfg().map || {};
+    const um = Object.assign({}, DEFAULT_MAP, userMap || cfg().map || {});
     for (const key of Object.keys(um)) if (key.toLowerCase() === k) return BTI.BY_ID && BTI.BY_ID[um[key]] ? um[key] : null;
     const P = BTI.PARAMS || [];
     const hit = P.find(p => [p.id, p.key, p.f, p.n].some(v => v && String(v).toLowerCase() === k));
@@ -94,7 +96,7 @@
     BTI.emit && BTI.emit("clinqc:updated", cache); return cache;
   }
 
-  BTI.clinqc = { mapParam, sanitise, recheck, alerts, ageHours, getCache, refresh, config: cfg, DEFAULT, LIMITS: LIM };
+  BTI.clinqc = { DEFAULT_MAP, mapParam, sanitise, recheck, alerts, ageHours, getCache, refresh, config: cfg, DEFAULT, LIMITS: LIM };
 
   /* ---------- page ---------- */
   if (typeof document !== "undefined" && BTI.registerPage) {
