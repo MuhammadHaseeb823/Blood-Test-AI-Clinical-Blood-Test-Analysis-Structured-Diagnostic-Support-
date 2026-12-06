@@ -176,7 +176,7 @@
   <div class="page-head"><div><h2>Manual</h2><p class="sub">Everything you need to use, configure and extend the app.</p></div></div>
   <div class="manual">
     <aside class="toc card"><b>Contents</b>
-      <a href="#m-start">Quick start</a><a href="#m-enter">Entering data</a><a href="#m-read">Reading results</a><a href="#m-images">Images</a><a href="#m-ai">AI explanations</a><a href="#m-mw">Middleware</a><a href="#m-embed">Embedding &amp; API</a><a href="#m-train">Data &amp; training</a><a href="#m-settings">Settings</a><a href="#m-faq">FAQ</a><a href="#m-models">Trained models</a><a href="#m-fusion">Integrated view</a><a href="#m-trends">Trends</a><a href="#m-film">Blood film pipeline</a><a href="#m-readers">Reader study</a><a href="#m-exp">Experiments</a><a href="#m-sidebar">Finding pages</a><a href="#m-docs">Project documents</a>
+      <a href="#m-start">Quick start</a><a href="#m-enter">Entering data</a><a href="#m-read">Reading results</a><a href="#m-images">Images</a><a href="#m-ai">AI explanations</a><a href="#m-mw">Middleware</a><a href="#m-embed">Embedding &amp; API</a><a href="#m-train">Data &amp; training</a><a href="#m-settings">Settings</a><a href="#m-faq">FAQ</a><a href="#m-models">Trained models</a><a href="#m-fusion">Integrated view</a><a href="#m-trends">Trends</a><a href="#m-film">Blood film pipeline</a><a href="#m-readers">Reader study</a><a href="#m-exp">Experiments</a><a href="#m-clinqc">ClinQC link</a><a href="#m-sidebar">Finding pages</a><a href="#m-docs">Project documents</a>
     </aside>
     <div class="manual-body">
       <div class="card" id="m-start"><h3>Quick start</h3>
@@ -239,6 +239,8 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
         <p>Record labels from several readers on the same cells. The page gives percent agreement and Cohen's or Fleiss' kappa, a consensus (ties are left for discussion), and compares a reader alone, the AI alone and the reader with AI help (cases helped, cases harmed, and times the reader followed a wrong AI answer). Agreement shows consistency, not correctness.</p></div>
       <div class="card" id="m-exp"><h3>Experiments &amp; monitoring</h3>
         <p>A lab book for model experiments (what was run, with which data fingerprint and results; export as CSV), a <b>dataset fingerprint</b> (SHA-256 of a file list, which changes if any file changes), <b>drift monitoring</b> of model confidence (population stability index, thresholds are proposals) and SVG figures (confusion matrix, reliability diagram) for papers. Everything stays on this device.</p></div>
+      <div class="card" id="m-clinqc"><h3>ClinQC link</h3>
+        <p>The <b>ClinQC link</b> page (Laboratory group) reads QC status from your separate ClinQC Pro app in the background and shows it on results: a <b>QC failure</b> or <b>warning</b> alert for any analyte whose control is out, a warning if the status is old or has never been read, the control chart with a Westgard re-check, and lot, reagent and calibration records. It only reads; ClinQC stays the master record. ClinQC needs a small bridge file (<code>integrations/clinqc-bridge.js</code>; steps in <code>docs/CLINQC_INTEGRATION.md</code>). You can also ask for a confirmation before a record is saved when QC has failed. This is a display of what ClinQC reports, not a decision that a result is safe.</p></div>
       <div class="card" id="m-sidebar"><h3>Finding pages</h3>
         <ul><li>Use the <b>Find a page</b> box at the top of the left bar to filter every page by name.</li><li>Press <kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> for search, or <kbd>g</kbd> then a letter for shortcuts (press <kbd>?</kbd>).</li><li>Pages are in six groups (Analyse, AI &amp; morphology, Laboratory, Research, Library &amp; reports, Help &amp; system). Click a group title to open it; opening one folds the others, and the group of the page you are on opens itself. The app remembers the last open group.</li></ul></div>
       <div class="card" id="m-docs"><h3>Project documents</h3>
@@ -310,6 +312,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 <script src="assets/js/ai-pages.js"></script>
 <script src="assets/js/admin.js"></script>
 <script src="assets/js/lab-ops.js"></script>
+<script src="assets/js/clinqc.js"></script>
 <script src="assets/js/gallery.js"></script>
 <script src="assets/js/reports.js"></script>
 <script src="assets/js/research.js"></script>
