@@ -1,0 +1,54 @@
+/* Accounts, roles, sessions, lockout, encrypted user file, audit chain, and the server in account mode. Run: node tests/accounts-test.js */
+const fs = require("fs"), os = require("os"), path = require("path"), http = require("http"), { spawn } = require("child_process"), crypto = require("crypto");
+const A = require("../middleware/accounts.js");
+let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "bti-acc-"));
+const req = (port, method, url, tok, body) => new Promise(res => { const r = http.request({ host: "127.0.0.1", port, path: url, method, headers: Object.assign({ "content-type": "application/json" }, tok ? { authorization: "Bearer " + tok } : {}) }, x => { let b = ""; x.on("data", c => b += c); x.on("end", () => { let j; try { j = JSON.parse(b); } catch (e) { j = b; } res({ status: x.statusCode, body: j }); }); }); r.on("error", () => res({ status: 0 })); if (body) r.write(JSON.stringify(body)); r.end(); });
+(async () => {
+  let t = 1e6; const d = tmp(), a = A.open(d, { now: () => t });
+  ok(!a.addUser("ann", "short", "admin").ok, "short password refused");
+  ok(!a.addUser("ann", "aaaaaaaaaaaaaaaa", "admin").ok, "repeated-character password refused");
+  ok(!a.addUser("ann", "a long enough passphrase", "boss").ok, "unknown role refused");
+  ok(a.addUser("ann", "a long enough passphrase", "admin").ok, "admin created");
+  ok(!a.addUser("Ann", "another long passphrase", "viewer").ok, "usernames are not case-sensitive duplicates");
+  a.addUser("vic", "viewer long passphrase", "viewer"); a.addUser("ray", "reviewer long passphrase", "reviewer");
+  ok(!/long enough passphrase/.test(fs.readFileSync(path.join(d, "users.json"), "utf8")), "password is not stored in clear text");
+  ok(/scrypt|hash/.test(Object.keys(JSON.parse(fs.readFileSync(path.join(d, "users.json"), "utf8"))[0]).join()), "a salted hash is stored");
+  let r = a.login("ann", "wrong password here", "1.2.3.4"); ok(!r.ok, "wrong password refused");
+  r = a.login("nobody", "whatever password", "1.2.3.4"); ok(!r.ok && r.error === a.login("ann", "bad", "9.9.9.9").error, "unknown user and wrong password give the same message");
+  r = a.login("vic", "viewer long passphrase", "1.2.3.4"); ok(r.ok && r.token.length === 64, "viewer logs in");
+  const sv = a.session(r.token); ok(a.can(sv, "analyse") && !a.can(sv, "ai") && !a.can(sv, "users") && !a.can(sv, "audit"), "viewer may analyse only");
+  const sr = a.session(a.login("ray", "reviewer long passphrase", "x").token); ok(a.can(sr, "review") && !a.can(sr, "users"), "reviewer may review but not manage users");
+  const adm = a.login("ann", "a long enough passphrase", "x"); ok(a.can(a.session(adm.token), "users") && a.can(a.session(adm.token), "audit"), "admin may manage users and read the audit");
+  for (let i = 0; i < 5; i++) a.login("ray", "nope nope nope nope", "6.6.6.6"); ok(a.login("ray", "reviewer long passphrase", "6.6.6.6").locked === true, "five failures lock that user from that address");
+  ok(a.login("ray", "reviewer long passphrase", "7.7.7.7").ok, "lock is per address, so another address is not locked by an attacker's tries");
+  t += 16 * 60 * 1000; ok(a.login("ray", "reviewer long passphrase", "6.6.6.6").ok, "lock expires");
+  const s2 = a.login("vic", "viewer long passphrase", "x"); t += 31 * 60 * 1000; ok(a.session(s2.token) === null, "idle session expires");
+  const s3 = a.login("vic", "viewer long passphrase", "x"); a.setDisabled("vic", true, "ann"); ok(a.session(s3.token) === null && !a.login("vic", "viewer long passphrase", "x").ok, "disabling a user ends their sessions and blocks login");
+  a.logout(adm.token); ok(a.session(adm.token) === null, "logout ends the session");
+  ok(a.verifyAudit().ok && a.verifyAudit().lines > 10, "audit chain verifies");
+  const af = path.join(d, "audit.jsonl"), orig = fs.readFileSync(af, "utf8"), lines = orig.trim().split("\n");
+  const j = JSON.parse(lines[3]); j.detail = "edited"; lines[3] = JSON.stringify(j); fs.writeFileSync(af, lines.join("\n") + "\n"); ok(!a.verifyAudit().ok && a.verifyAudit().line === 4, "editing one audit line is detected at that line");
+  fs.writeFileSync(af, orig.trim().split("\n").filter((_, i) => i !== 2).join("\n") + "\n"); ok(!a.verifyAudit().ok, "removing an audit line is detected");
+  fs.writeFileSync(af, orig);
+  /* encrypted user file */
+  const key = crypto.randomBytes(32).toString("hex"), d2 = tmp(), e = A.open(d2, { key }); e.addUser("eve", "encrypted long passphrase", "analyst");
+  ok(!/eve/.test(fs.readFileSync(path.join(d2, "users.enc")).toString("latin1")), "encrypted user file does not contain the username");
+  ok(A.open(d2, { key }).listUsers()[0].username === "eve", "encrypted user file reads back with the key");
+  let bad = false; try { A.open(d2, { key: crypto.randomBytes(32).toString("hex") }).listUsers(); } catch (x) { bad = true; } ok(bad, "wrong key cannot read the user file");
+  /* server in account mode */
+  const d3 = tmp(), s = A.open(d3); s.addUser("root", "root long passphrase ok", "admin"); s.addUser("view", "view long passphrase ok", "viewer");
+  const port = 18791, p = spawn(process.execPath, [path.join(__dirname, "..", "middleware", "server.js")], { env: { PATH: process.env.PATH, USERS_DIR: d3, PORT: String(port) } }); await new Promise(r => setTimeout(r, 900));
+  let h = await req(port, "POST", "/api/analyse", null, {}); ok(h.status === 401, "server: no login, no analysis");
+  h = await req(port, "POST", "/auth/login", null, { username: "view", password: "bad bad bad bad" }); ok(h.status === 401, "server: bad login refused");
+  const vt = (await req(port, "POST", "/auth/login", null, { username: "view", password: "view long passphrase ok" })).body.token; ok(!!vt, "server: viewer logs in");
+  h = await req(port, "POST", "/api/analyse", vt, { data: { hb: 9 } }); ok(h.status === 200, "server: viewer can analyse");
+  h = await req(port, "POST", "/api/explain", vt, { messages: [{ role: "user", content: "x" }] }); ok(h.status === 403, "server: viewer cannot use the AI route (403)");
+  h = await req(port, "GET", "/admin/audit", vt); ok(h.status === 403, "server: viewer cannot read the audit");
+  const rt = (await req(port, "POST", "/auth/login", null, { username: "root", password: "root long passphrase ok" })).body.token;
+  h = await req(port, "GET", "/admin/audit", rt); ok(h.status === 200 && h.body.verify.ok && h.body.entries.some(x => x.action === "denied"), "server: admin reads a verified audit that shows the denied attempts");
+  h = await req(port, "POST", "/admin/users", rt, { username: "newbie", password: "newbie long passphrase", role: "analyst" }); ok(h.status === 200, "server: admin creates a user");
+  h = await req(port, "POST", "/admin/users", rt, { username: "x", password: "short", role: "admin" }); ok(h.status === 400, "server: weak password refused over the API");
+  p.kill();
+  const p2 = spawn(process.execPath, [path.join(__dirname, "..", "middleware", "server.js")], { env: { PATH: process.env.PATH, USERS_DIR: d3, HOST: "0.0.0.0", PORT: "18792" } }); let out = ""; p2.stdout.on("data", x => (out += x)); p2.stderr.on("data", x => (out += x)); p2.on("exit", c => { ok(c === 1 && /plain HTTP/.test(out), "server: refuses account logins on a non-loopback address without a TLS proxy"); console.log(`\n${pass}/${pass + fail} account checks passed`); process.exit(fail ? 1 : 0); }); setTimeout(() => { p2.kill(); }, 2500);
+})();

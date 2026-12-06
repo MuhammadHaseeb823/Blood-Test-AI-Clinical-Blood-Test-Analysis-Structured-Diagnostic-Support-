@@ -1,0 +1,21 @@
+{
+  "purpose": "White cell classifier v0.2.0 (KU-Optofil), best checkpoint = epoch 3",
+  "datasets": [
+    "ku_optofil_pbc"
+  ],
+  "manifest": "manifest_resplit.csv",
+  "size": 224,
+  "seed": 42,
+  "patience": 4,
+  "epochs": 10,
+  "batch": null,
+  "lr": null,
+  "strong_aug": true,
+  "expected": {
+    "best_epoch": 3,
+    "test_accuracy": 0.9206,
+    "test_macro_f1": 0.69,
+    "manifest_sha256": "94afcaa3d7956a6f918386a759c4e5a07e0bbe47574ef6118598ebd7f30161a0"
+  },
+  "note": "Settings not stored in the model card are left null: fill them from your notebook before claiming an exact reproduction. Epochs 4-10 of the original run are not used (resume bug)."
+}

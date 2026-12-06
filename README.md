@@ -4,6 +4,9 @@
 
 Modular haematology reasoning and teaching platform: a static front end (GitHub Pages) with an optional Node middleware. **For education and research only. Not a medical device, not clinically validated, not a diagnosis. Use synthetic or properly de-identified, openly licensed data in any public deployment.** See [VALIDATION.md](VALIDATION.md) for exactly what has and has not been tested.
 
+## Documentation
+Science and safety documents are in [`docs/`](docs/) (evidence levels, model evaluation, statistical plan, risk file, expert review pack, paper outlines).
+
 ## Quick start
 No build step and no dependencies. Open `index.html`, or publish the folder on GitHub Pages. For a single portable file use `blood-test-insight-single.html`. Press **Ctrl/Cmd+K** for search, and use "Load example" on first run.
 
