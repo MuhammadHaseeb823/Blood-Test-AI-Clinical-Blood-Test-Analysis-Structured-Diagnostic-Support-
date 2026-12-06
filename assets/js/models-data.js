@@ -101,14 +101,15 @@
    ]
   },
   "referral": "Referral threshold 0.89, fixed on validation: keeps 94.1% of test cells at 99.5% accuracy; 113 of 537 errors still pass.",
-  "outside": "None: no cleared outside red-cell test set exists. All 25 patients have myelofibrosis.",
+  "outside": "Outside test FAILED (RedTell, healthy donors, grayscale brightfield, 5,701 cells): no discocyte was called Rounded RBCs and 2.1% of echinocytes were called Burr Cells; the model never predicted Rounded RBCs. It does not transfer to images unlike its training slides. All 25 training patients have myelofibrosis.",
   "limits": [
    "All 25 patients have myelofibrosis; one lab, one scanner, one annotation team. No external red-cell test exists, so performance elsewhere is unknown.",
    "Only 7 shape classes: target cells, spherocytes, sickle cells, schistocyte subtypes, parasites and overlapping cells are NOT covered; any other cell is forced into one of the 7 classes.",
    "Angled cells are the weakest class (F1 0.925); borderline ovalocytes are confused with ovalocytes and rounded cells (a subjective label).",
    "Accuracy is measured on 4 test slides only; the range from resampling slides is rough.",
    "Confidence referral at 0.89 keeps 94.1% of test cells; 113 of 537 errors still pass.",
-   "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field."
+   "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field.",
+   "Outside test on RedTell (unstained grayscale brightfield, healthy donors) failed: 0% of discocytes were called Rounded RBCs and 2.1% of echinocytes Burr Cells. Do not use on images unlike the training slides."
   ],
   "onnx_sha256": "bb331a954a440fb23e3321f191a5663b9a01db05fd169af88a89218062fdb628",
   "onnx_bytes": 16056063

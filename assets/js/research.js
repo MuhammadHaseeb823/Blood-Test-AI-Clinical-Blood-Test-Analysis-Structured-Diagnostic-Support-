@@ -245,12 +245,12 @@
   "YES (Zenodo record page, v3)",
   "YES (record lists approvals: UMC Utrecht 15/426M; IDIBAPS 2013/8436; Canton Zurich KEK-ZH 2015-0297)",
   "model training, redistribution with attribution",
-  "LEAD, not downloaded or inspected. Single-cell labels follow the discocyte-stomatocyte-echinocyte sequence; the anaemia set holds sickle cell disease, thalassaemia and healthy RBCs (label level and patient IDs still to be checked). Small (about 45 MB + 23 MB). Does NOT provide target cells or spherocytes. Check whether a newer version exists.",
+  "USED as an outside test of the red cell model only (5 Dec 2026): dse_data = 182 grayscale brightfield images of healthy donors with per-cell masks (Discocyte 4,590 / Echinocyte 1,066 / Stomatocyte 369 files; 322 cells refer to images missing from the download); anemia_data = 79 images labelled only by group (control 37, sickle 24, thalassaemia 18), no per-cell shape labels, so it cannot train or test shape classes. No donor IDs. Result: model failed to transfer (see model card). Does NOT provide target cells or spherocytes.",
   "Makhro A, Hegemann I, Goede JS, van Wijk R, Mañú-Pereira M, Sadafi A, Marr C, Kaestner L, Bogdanova A. Red Blood Cell RedTell Dataset. Zenodo 10.5281/zenodo.7801430. CC BY 4.0",
   "Claude (search 5 Dec 2026)",
   "2026-12-05",
-  "NO",
-  "NO"
+  "YES",
+  "YES"
  ],
  [
   "erythrocytes_idb",
