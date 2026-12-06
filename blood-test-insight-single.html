@@ -540,7 +540,7 @@ kbd{border:1px solid var(--line,#cbd5e1);border-bottom-width:2px;border-radius:5
   <div class="page-head"><div><h2>Manual</h2><p class="sub">Everything you need to use, configure and extend the app.</p></div></div>
   <div class="manual">
     <aside class="toc card"><b>Contents</b>
-      <a href="#m-start">Quick start</a><a href="#m-enter">Entering data</a><a href="#m-read">Reading results</a><a href="#m-images">Images</a><a href="#m-ai">AI explanations</a><a href="#m-mw">Middleware</a><a href="#m-embed">Embedding &amp; API</a><a href="#m-train">Data &amp; training</a><a href="#m-settings">Settings</a><a href="#m-faq">FAQ</a><a href="#m-models">Trained models</a><a href="#m-fusion">Integrated view</a><a href="#m-trends">Trends</a><a href="#m-film">Blood film pipeline</a><a href="#m-readers">Reader study</a><a href="#m-exp">Experiments</a><a href="#m-sidebar">Finding pages</a><a href="#m-docs">Project documents</a>
+      <a href="#m-start">Quick start</a><a href="#m-enter">Entering data</a><a href="#m-read">Reading results</a><a href="#m-images">Images</a><a href="#m-ai">AI explanations</a><a href="#m-mw">Middleware</a><a href="#m-embed">Embedding &amp; API</a><a href="#m-train">Data &amp; training</a><a href="#m-settings">Settings</a><a href="#m-faq">FAQ</a><a href="#m-models">Trained models</a><a href="#m-fusion">Integrated view</a><a href="#m-trends">Trends</a><a href="#m-film">Blood film pipeline</a><a href="#m-readers">Reader study</a><a href="#m-exp">Experiments</a><a href="#m-clinqc">ClinQC link</a><a href="#m-sidebar">Finding pages</a><a href="#m-docs">Project documents</a>
     </aside>
     <div class="manual-body">
       <div class="card" id="m-start"><h3>Quick start</h3>
@@ -603,6 +603,8 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
         <p>Record labels from several readers on the same cells. The page gives percent agreement and Cohen's or Fleiss' kappa, a consensus (ties are left for discussion), and compares a reader alone, the AI alone and the reader with AI help (cases helped, cases harmed, and times the reader followed a wrong AI answer). Agreement shows consistency, not correctness.</p></div>
       <div class="card" id="m-exp"><h3>Experiments &amp; monitoring</h3>
         <p>A lab book for model experiments (what was run, with which data fingerprint and results; export as CSV), a <b>dataset fingerprint</b> (SHA-256 of a file list, which changes if any file changes), <b>drift monitoring</b> of model confidence (population stability index, thresholds are proposals) and SVG figures (confusion matrix, reliability diagram) for papers. Everything stays on this device.</p></div>
+      <div class="card" id="m-clinqc"><h3>ClinQC link</h3>
+        <p>The <b>ClinQC link</b> page (Laboratory group) reads QC status from your separate ClinQC Pro app in the background and shows it on results: a <b>QC failure</b> or <b>warning</b> alert for any analyte whose control is out, a warning if the status is old or has never been read, the control chart with a Westgard re-check, and lot, reagent and calibration records. It only reads; ClinQC stays the master record. ClinQC needs a small bridge file (<code>integrations/clinqc-bridge.js</code>; steps in <code>docs/CLINQC_INTEGRATION.md</code>). You can also ask for a confirmation before a record is saved when QC has failed. This is a display of what ClinQC reports, not a decision that a result is safe.</p></div>
       <div class="card" id="m-sidebar"><h3>Finding pages</h3>
         <ul><li>Use the <b>Find a page</b> box at the top of the left bar to filter every page by name.</li><li>Press <kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> for search, or <kbd>g</kbd> then a letter for shortcuts (press <kbd>?</kbd>).</li><li>Pages are in six groups (Analyse, AI &amp; morphology, Laboratory, Research, Library &amp; reports, Help &amp; system). Click a group title to open it; opening one folds the others, and the group of the page you are on opens itself. The app remembers the last open group.</li></ul></div>
       <div class="card" id="m-docs"><h3>Project documents</h3>
@@ -3499,8 +3501,8 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     if (!document.getElementById(id)) { const sec = document.createElement("section"); sec.id = id; sec.className = "page"; document.querySelector("main.container").appendChild(sec); }
   };
   const IC = { models: "M12 2l8 4.5v9L12 20l-8-4.5v-9zM4 6.5L12 11l8-4.5M12 11v9", home: "M3 11l9-8 9 8M5 10v10h14V10", dashboard: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z", input: "M12 5v14M5 12h14", import: "M12 3v12M7 10l5 5 5-5M4 20h16", results: "M4 20V10M10 20V4M16 20v-7M22 20H2", aiinterp: "M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z", morph: "M12 3a5 5 0 100 10 5 5 0 000-10zM8 21c0-3 2-5 4-5s4 2 4 5", aimorph: "M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M8 12h8M12 8v8", compare: "M4 17l5-6 4 4 7-9", records: "M5 4h14v16H5zM9 9h6M9 13h6", converter: "M7 7h13l-4-4M17 17H4l4 4", explain: "M4 5h16v11H9l-5 4z", train: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3", reports: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6", reflib: "M5 4h5v16H5zM12 6h3v14h-3zM17.5 5.5l3 .8-3.6 13.7-3-.8", formulas: "M4 6h16M8 6l-2 12M16 6l2 12M5 12h14", admin: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z", reference: "M4 5h16M4 12h16M4 19h10", manual: "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 4M12 17h.01", settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0", about: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01" };
-  const NAV = [["Overview", ["home", "dashboard"]], ["Analyse", ["input", "import", "results", "compare", "trends", "records"]], ["AI & morphology", ["aiinterp", "morph", "aimorph", "models", "film", "fusion"]], ["Laboratory", ["qc", "analyzers", "verify", "converter", "dictionary", "labprofiles"]], ["Research", ["research", "readers", "experiments", "evidence", "sandbox", "train"]], ["Library & reports", ["explain", "reflib", "gallery", "formulas", "reports"]], ["Help & system", ["reference", "manual", "settings", "admin", "selftest", "about"]]];
-  const NAVLABEL = { fusion: "Integrated view", trends: "Trends over time", film: "Blood film pipeline", readers: "Reader study", experiments: "Experiments & monitoring", models: "Trained models", home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
+  const NAV = [["Overview", ["home", "dashboard"]], ["Analyse", ["input", "import", "results", "compare", "trends", "records"]], ["AI & morphology", ["aiinterp", "morph", "aimorph", "models", "film", "fusion"]], ["Laboratory", ["qc", "clinqc", "analyzers", "verify", "converter", "dictionary", "labprofiles"]], ["Research", ["research", "readers", "experiments", "evidence", "sandbox", "train"]], ["Library & reports", ["explain", "reflib", "gallery", "formulas", "reports"]], ["Help & system", ["reference", "manual", "settings", "admin", "selftest", "about"]]];
+  const NAVLABEL = { clinqc: "ClinQC link", fusion: "Integrated view", trends: "Trends over time", film: "Blood film pipeline", readers: "Reader study", experiments: "Experiments & monitoring", models: "Trained models", home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
   /* sidebar: groups fold away so the list stays short; the group holding the open page opens itself; a filter box finds any page */
   const navOpen = () => { try { return BTI.store.get("navOpen", "Analyse"); } catch (e) { return "Analyse"; } };
   const setOpen = g => { $$("#nav .nav-grp").forEach(x => { const shut = x.dataset.g !== g; x.classList.toggle("shut", shut); const h = x.querySelector(".nav-sep"); if (h) h.setAttribute("aria-expanded", String(!shut)); }); try { BTI.store.set("navOpen", g || ""); } catch (e) { /* not saved */ } };
@@ -3672,7 +3674,12 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     if (d.profile_override && !String(d.profile_override.reason || "").trim()) { toast("A reference-profile override needs a reason (it is saved in the audit log).", true); $("#overrideReason").focus(); return; }
     if (d.profile_override) { const key = JSON.stringify(d.profile_override); if (S.lastOverride !== key) { BTI.audit("refprofile.override", `${d.patient_id || "no id"} → ${d.profile_override.profile}: ${d.profile_override.reason}`); S.lastOverride = key; } }
     S.last = { data: d, ts: Date.now() }; S.chat = []; S.dirty = false; S.last.ai = null; computeLast();
-    if (BTI.settings.autoRecord !== false && BTI.can("enter")) { S.last.record = BTI.db.saveAnalysis(S.last, { morph: BTI.getMorphRecord ? BTI.getMorphRecord() : null }); }
+    let saveOk = true;
+    if (BTI.clinqc && BTI.clinqc.config().enabled && BTI.clinqc.config().confirmSave) {
+      const bad = BTI.clinqc.alerts(S.last.full.insight, BTI.clinqc.getCache()).filter(x => x.sev === "crit");
+      if (bad.length) { saveOk = confirm("ClinQC reports a QC failure:\n\n" + bad.map(x => x.t).join("\n") + "\n\nSave this analysis to the patient records anyway?"); BTI.audit(saveOk ? "clinqc.saved_despite_failure" : "clinqc.save_declined", bad.map(x => x.t).join("; ")); }
+    }
+    if (saveOk && BTI.settings.autoRecord !== false && BTI.can("enter")) { S.last.record = BTI.db.saveAnalysis(S.last, { morph: BTI.getMorphRecord ? BTI.getMorphRecord() : null }); }
     BTI.emit("analysis:done", S.last);
     $("#navDot").hidden = false; if (!opts.stay) show("results");
   }
@@ -3711,7 +3718,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     if (!d.gender) al.push(`<div class="alert warn"><b>Sex not selected</b>Several of your supplied rules are sex-specific (iron deficiency, anaemia of chronic disease, dehydration, raised Hb) and cannot trigger. Select sex on the input page for the full rule set.</div>`);
     const dflag = S.last.delta.filter(x => x.flagged);
     if (dflag.length) al.push(`<div class="alert warn"><b>Delta check — large change from the previous result</b>${dflag.map(x => `${esc(BTI.BY_ID[x.id].f)} ${fmt(x.prev)} → ${fmt(x.cur)} (${x.pct > 0 ? "+" : ""}${x.pct.toFixed(0)}%, limit ±${x.limit}%)`).join(" · ")}. Consider sample identity, transfusion/treatment, or a true change.</div>`);
-    (BTI.qcAlerts ? BTI.qcAlerts(a) : []).forEach(x => al.push(`<div class="alert ${x.sev}"><b>${esc(x.t)}</b>${esc(x.why)}</div>`));
+    ((BTI.qcAlerts ? BTI.qcAlerts(a) : []).concat(BTI.clinqc ? BTI.clinqc.alerts(a, BTI.clinqc.getCache()) : [])).forEach(x => al.push(`<div class="alert ${x.sev}"><b>${esc(x.t)}</b>${esc(x.why)}</div>`));
     H.push(al.join(""));
 
     /* reference profile + source banner */
@@ -5479,7 +5486,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
         ${q.materials.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Analyte</th><th>Material</th><th>Lot</th><th>Mean ± SD</th><th>Status</th><th></th></tr></thead><tbody>${q.materials.map(x => { const s = matStatus(q, x); return `<tr class="${x.id === QS.sel ? "sel" : ""}" data-m="${x.id}" style="cursor:pointer"><td>${esc((BTI.BY_ID[x.analyte] || {}).f || x.analyte)}</td><td>${esc(x.name)}<div class="mini">${esc(x.level || "")}${x.instrument ? " · " + esc(x.instrument) : ""}</div></td><td>${esc(x.lot || "")}</td><td>${fmt(x.mean)} ± ${fmt(x.sd)} ${esc((BTI.BY_ID[x.analyte] || {}).u || "")}</td><td><span class="tag ${s.k === "ok" ? "s-ok" : s.k === "warn" ? "s-mild" : s.k === "crit" ? "s-crit" : "s-na"}">${esc(s.t)}</span></td><td><button class="btn sm ghost" data-rm="${x.id}" ${canCfg() ? "" : "disabled"}>Remove</button></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="mini">No control materials yet. Add one using the target mean and SD from your control insert or your own establishment.</p>`}
         <h4>Add control material</h4><div class="grid g3"><div class="field"><label>Analyte<select id="qcA">${anal}</select></label></div><div class="field"><label>Material name<input id="qcN" placeholder="e.g. CBC control"></label></div><div class="field"><label>Level<input id="qcL" placeholder="Low / Normal / High"></label></div><div class="field"><label>Lot<input id="qcLot"></label></div><div class="field"><label>Target mean<input id="qcM" type="number" step="any"></label></div><div class="field"><label>Target SD<input id="qcS" type="number" step="any" min="0"></label></div><div class="field"><label>Instrument<input id="qcI"></label></div><div class="field" style="align-self:end"><button class="btn primary" id="qcAdd" ${canCfg() ? "" : "disabled"}>Add</button></div></div></div>
         <div class="card"><h3 class="card-title">Westgard rules</h3>${RULES.map(([k, d]) => `<label class="sw" style="display:flex;margin:6px 0"><input type="checkbox" data-r="${k}" ${ruleCfg()[k] ? "checked" : ""} ${canCfg() ? "" : "disabled"}><span class="sw-t"></span><span class="sw-l"><code>${k}</code> <span style="font-weight:400" class="mini">${d}</span></span></label>`).join("")}
-          <div class="alert info" style="margin-top:10px"><b>ClinQC Pro</b>Your separate ClinQC app keeps its own QC records and calculations. This page exchanges data by file only: export points as the long format <code>Date, Analyte, Level, Value</code> that ClinQC imports, or import points from such a CSV. A live API link would need a backend. <a href="https://muhammadhaseeb823.github.io/Clinqc-Pro/" target="_blank" rel="noopener">Open ClinQC Pro ↗</a></div>
+          <div class="alert info" style="margin-top:10px"><b>ClinQC Pro</b>Your separate ClinQC app keeps its own QC records and calculations. This page exchanges data by file. For a live read-only link (QC status on results, charts, lots), use the <b>ClinQC link</b> page. <a href="https://muhammadhaseeb823.github.io/Clinqc-Pro/" target="_blank" rel="noopener">Open ClinQC Pro ↗</a></div>
           <label class="sw" style="margin-top:6px"><input type="checkbox" id="qcOn" ${BTI.integrations.on("qc") ? "checked" : ""} ${canCfg() ? "" : "disabled"}><span class="sw-t"></span><span class="sw-l">Show QC status on results</span></label></div></div>
       ${m ? `<div class="card"><div class="card-head"><h3 class="card-title">${esc((BTI.BY_ID[m.analyte] || {}).f || "")} — ${esc(m.name)} ${esc(m.level || "")}</h3><span class="tag ${st.k === "ok" ? "s-ok" : st.k === "warn" ? "s-mild" : st.k === "crit" ? "s-crit" : "s-na"}">${esc(st.t)}</span></div>
         ${pts.length && m.sd > 0 ? lj(m, pts, ev) : `<p class="mini">Add QC points to draw the chart.</p>`}
@@ -5557,6 +5564,151 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     hybrid: { name: "Full hybrid", d: "All engines available; they stay separate and are compared, not merged.", on: { ai: true, aiMorph: true, ml: true, externalApi: true, autoImport: true, formulas: true, history: true, manualMorphFeed: true, refLibrary: true, autoRef: true, qc: true, analyzers: true } }
   };
   BTI.applyProfile = function (id) { const p = BTI.PROFILES_OP[id]; if (!p) return; Object.assign(BTI.settings.integrations, p.on); BTI.settings.opProfile = id; BTI.saveSettings(); BTI.refs.invalidate(); BTI.audit("profile.apply", p.name); BTI.emit("integrations:changed", "*"); };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* ClinQC link: reads the QC status your separate ClinQC Pro app publishes through a small browser message bridge and shows it
+   next to results. ClinQC stays the master QC record; this module never writes to it and never decides that a result is safe.
+   Messages are treated as untrusted data: origin and window are checked, sizes are capped, values are validated.
+   Protocol v1 is described in docs/CLINQC_INTEGRATION.md. Research and teaching use only. */
+(function (root) {
+  "use strict";
+  const BTI = (root.BTI = root.BTI || {});
+  const LIM = { analytes: 200, points: 2000, text: 120 };
+  const STATUS = { in_control: "ok", warning: "warn", rejected: "crit", no_data: "na" };
+  const DEFAULT = { enabled: false, url: "https://muhammadhaseeb823.github.io/Clinqc-Pro/", staleHours: 24, confirmSave: false, map: {} };
+  const cfg = () => Object.assign({}, DEFAULT, (BTI.settings && BTI.settings.clinqc) || {});
+  const str = (x, n) => (typeof x === "string" ? x : x == null ? "" : String(x)).slice(0, n || LIM.text);
+  const num = x => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const isoMs = x => { const t = Date.parse(x); return Number.isFinite(t) ? t : null; };
+
+  /* ---------- pure functions (unit-tested in Node) ---------- */
+  /* map a ClinQC analyte name or code to a BTI parameter id; the user's own map wins, otherwise exact name/id/short-name match, never a guess */
+  function mapParam(name, userMap) {
+    const k = str(name).trim().toLowerCase(); if (!k) return null;
+    const um = userMap || cfg().map || {};
+    for (const key of Object.keys(um)) if (key.toLowerCase() === k) return BTI.BY_ID && BTI.BY_ID[um[key]] ? um[key] : null;
+    const P = BTI.PARAMS || [];
+    const hit = P.find(p => [p.id, p.key, p.f, p.n].some(v => v && String(v).toLowerCase() === k));
+    return hit ? hit.id : null;
+  }
+  /* validate a message from the bridge; returns {ok, error, data} */
+  function sanitise(msg) {
+    if (!msg || typeof msg !== "object") return { ok: false, error: "empty message" };
+    if (msg.source !== "clinqc-bridge" || msg.type !== "clinqc:status") return { ok: false, error: "not a ClinQC status message" };
+    if (msg.version !== 1) return { ok: false, error: "unsupported protocol version " + str(msg.version, 10) };
+    if (!Array.isArray(msg.analytes)) return { ok: false, error: "analytes missing" };
+    const gen = isoMs(msg.generated); if (gen == null) return { ok: false, error: "generated time missing or invalid" };
+    const out = [], dropped = [];
+    msg.analytes.slice(0, LIM.analytes).forEach((a, i) => {
+      if (!a || typeof a !== "object" || !(str(a.name || a.code))) return dropped.push("#" + i + " has no name");
+      const st = STATUS[a.status] ? a.status : null; if (!st) return dropped.push(str(a.name || a.code, 40) + ": unknown status");
+      const pts = Array.isArray(a.points) ? a.points.slice(-LIM.points).map(p => ({ ts: isoMs(p && p.ts), value: num(p && p.value) })).filter(p => p.ts != null && p.value != null) : [];
+      const cal = a.calibration && typeof a.calibration === "object" ? { date: str(a.calibration.date, 30), status: str(a.calibration.status, 30) } : null;
+      out.push({ name: str(a.name || a.code), code: str(a.code, 40), instrument: str(a.instrument, 60), level: str(a.level, 40), lot: str(a.lot, 60), reagentLot: str(a.reagentLot, 60),
+        calibration: cal, status: st, rules: Array.isArray(a.rules) ? a.rules.slice(0, 10).map(r => str(r, 12)) : [], lastRun: isoMs(a.lastRun), mean: num(a.mean), sd: num(a.sd), points: pts });
+    });
+    return { ok: true, data: { generated: gen, analytes: out, dropped, truncated: msg.analytes.length > LIM.analytes } };
+  }
+  /* recompute Westgard rules here from ClinQC's points (needs mean and SD > 0) so a disagreement can be seen */
+  function recheck(a) {
+    if (!(a.sd > 0) || a.mean == null || !a.points.length || !BTI.qcEvaluate) return null;
+    const ev = BTI.qcEvaluate(a.points.slice().sort((x, y) => x.ts - y.ts).map(p => (p.value - a.mean) / a.sd)), last = ev[ev.length - 1] || [];
+    const rej = last.filter(r => r !== "1-2s");
+    return { k: rej.length ? "crit" : last.length ? "warn" : "ok", rules: last };
+  }
+  const ageHours = (cache, now) => cache ? ((now == null ? Date.now() : now) - cache.fetchedAt) / 3.6e6 : null;
+  /* alerts for the analytes present in a result set (insight.v is keyed by BTI parameter id) */
+  function alerts(insight, cache, now, conf) {
+    const c = conf || cfg(); if (!c.enabled) return [];
+    const out = [], A = (sev, t, why) => out.push({ sev, t, why });
+    if (!cache || !cache.data) { A("warn", "QC status unknown (ClinQC not reached)", "Open the ClinQC link page and refresh. Until QC status is known, treat these results as unchecked."); return out; }
+    const age = ageHours(cache, now), stale = age != null && age > c.staleHours;
+    let any = false;
+    cache.data.analytes.forEach(a => {
+      const id = mapParam(a.name, c.map) || mapParam(a.code, c.map); if (!id || !insight.v || insight.v[id] == null) return; any = true;
+      const nm = (BTI.BY_ID[id] || {}).f || a.name, where = [a.instrument, a.level && "level " + a.level, a.lot && "lot " + a.lot].filter(Boolean).join(", ");
+      if (a.status === "rejected") A("crit", `QC failure (ClinQC): ${nm}`, `${where || "control"}: ${a.rules.join(", ") || "rejected"}. Do not rely on this result until QC is back in control.`);
+      else if (a.status === "warning") A("warn", `QC warning (ClinQC): ${nm}`, `${where || "control"}: ${a.rules.join(", ") || "warning"}. Review before relying on this result.`);
+      else if (a.status === "no_data") A("warn", `No current QC data (ClinQC): ${nm}`, "ClinQC has no recent control result for this analyte.");
+      const r = recheck(a);
+      if (r && r.k === "crit" && a.status === "in_control") A("warn", `ClinQC says in control, but the points breach ${r.rules.filter(x => x !== "1-2s").join(", ")}: ${nm}`, "This app recomputed the Westgard rules from the points ClinQC sent and got a different answer. Check both.");
+    });
+    if (any && stale) A("warn", "QC status is " + Math.round(age) + " h old", "The last ClinQC status was read " + Math.round(age) + " hours ago (limit " + c.staleHours + " h). Refresh it.");
+    return out;
+  }
+
+  /* ---------- browser runtime: hidden iframe + postMessage ---------- */
+  const CACHE_KEY = "clinqcCache";
+  const getCache = () => BTI.store.get(CACHE_KEY, null);
+  function fetchStatus(timeoutMs) {
+    const c = cfg();
+    return new Promise((ok, no) => {
+      let u; try { u = new URL(c.url); } catch (e) { return no(new Error("The ClinQC address is not valid.")); }
+      try { BTI.net.guard(c.url, "the ClinQC link"); } catch (e) { return no(e); }
+      if (!/^https?:$/.test(u.protocol)) return no(new Error("Only http(s) addresses are allowed."));
+      const fr = document.createElement("iframe"), id = "q" + Math.random().toString(36).slice(2), origin = u.origin; let done = false;
+      fr.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden"; fr.setAttribute("aria-hidden", "true"); fr.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      const fin = (f, v) => { if (done) return; done = true; clearTimeout(tm); window.removeEventListener("message", on); fr.remove(); f(v); };
+      const on = ev => { if (ev.origin !== origin || ev.source !== fr.contentWindow || !ev.data || ev.data.id !== id) return; const s = sanitise(ev.data); s.ok ? fin(ok, s.data) : fin(no, new Error("ClinQC sent something this app cannot use: " + s.error)); };
+      const tm = setTimeout(() => fin(no, new Error("ClinQC did not answer in time. The bridge file may be missing from ClinQC, or the address is wrong.")), timeoutMs || 6000);
+      window.addEventListener("message", on);
+      fr.onload = () => { try { fr.contentWindow.postMessage({ source: "bti", type: "clinqc:status", id, version: 1 }, origin); } catch (e) { fin(no, e); } };
+      fr.src = c.url + (c.url.includes("?") ? "&" : "?") + "bridge=1"; document.body.appendChild(fr);
+    });
+  }
+  async function refresh() {
+    const data = await fetchStatus(); const cache = { fetchedAt: Date.now(), data }; BTI.store.set(CACHE_KEY, cache);
+    try { BTI.audit("clinqc.refresh", data.analytes.length + " analytes"); } catch (e) { /* best effort */ }
+    BTI.emit && BTI.emit("clinqc:updated", cache); return cache;
+  }
+
+  BTI.clinqc = { mapParam, sanitise, recheck, alerts, ageHours, getCache, refresh, config: cfg, DEFAULT, LIMITS: LIM };
+
+  /* ---------- page ---------- */
+  if (typeof document !== "undefined" && BTI.registerPage) {
+    const { esc, fmt } = BTI, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+    const chart = a => {
+      if (!(a.sd > 0) || a.mean == null || a.points.length < 2) return `<p class="mini">Not enough points or no mean/SD to draw a chart.</p>`;
+      const ev = BTI.qcEvaluate(a.points.map(p => (p.value - a.mean) / a.sd)), m = { mean: a.mean, sd: a.sd };
+      const W = 640, H = 200, ml = 44, mr = 12, mt = 10, mb = 22, Y = z => mt + (3.6 - z) / 7.2 * (H - mt - mb), X = i => ml + i / (a.points.length - 1) * (W - ml - mr);
+      const lines = [-3, -2, 0, 2, 3].map(z => `<line x1="${ml}" x2="${W - mr}" y1="${Y(z)}" y2="${Y(z)}" stroke="${Math.abs(z) === 3 ? "var(--crit)" : Math.abs(z) === 2 ? "var(--warn)" : "var(--ok)"}" stroke-dasharray="${z ? "4 4" : ""}" opacity=".8"/><text x="${ml - 6}" y="${Y(z) + 3}" text-anchor="end" class="ax">${z ? (z > 0 ? "+" : "") + z + "SD" : "mean"}</text>`).join("");
+      const zs = a.points.map(p => Math.max(-3.5, Math.min(3.5, (p.value - m.mean) / m.sd)));
+      const dots = a.points.map((p, i) => { const bad = ev[i].filter(r => r !== "1-2s").length; return `<circle cx="${X(i)}" cy="${Y(zs[i])}" r="${bad ? 5 : 3.5}" fill="${bad ? "var(--crit)" : ev[i].length ? "var(--warn)" : "var(--brand)"}"><title>${new Date(p.ts).toLocaleString("en-GB")} · ${fmt(p.value)} (${((p.value - m.mean) / m.sd).toFixed(2)} SD)${ev[i].length ? " · " + ev[i].join(", ") : ""}</title></circle>`; }).join("");
+      return `<svg class="area" viewBox="0 0 ${W} ${H}" role="img" aria-label="Levey-Jennings chart from ClinQC points">${lines}<polyline points="${zs.map((z, i) => X(i) + "," + Y(z)).join(" ")}" fill="none" stroke="var(--brand)" stroke-width="1.5" opacity=".6"/>${dots}</svg>`;
+    };
+    const tagFor = s => s === "rejected" ? "s-crit" : s === "warning" ? "s-mild" : s === "in_control" ? "s-ok" : "s-na";
+    const SEL = { i: 0 };
+    function page(el) {
+      const c = cfg(), cache = getCache(), age = ageHours(cache), A = cache && cache.data ? cache.data.analytes : [], a = A[SEL.i] || A[0];
+      el.innerHTML = `<div class="page-head"><div><h2>ClinQC link</h2><p class="sub">Reads QC status from your separate ClinQC Pro app and shows it next to results. ClinQC stays the master record. This page only reads.</p></div></div>
+        <div class="alert info"><b>Not a QC system.</b> This app shows what ClinQC reports and recomputes the Westgard rules as a cross-check. It does not decide that a result is safe to report.</div>
+        <div class="card"><div class="card-head"><h3 class="card-title">Connection</h3><span class="tag ${!c.enabled ? "s-na" : cache ? (age > c.staleHours ? "s-mild" : "s-ok") : "s-na"}">${!c.enabled ? "Switched off" : cache ? "Read " + (age < 1 ? Math.round(age * 60) + " min" : Math.round(age) + " h") + " ago" : "Not read yet"}</span></div>
+          <label class="sw" style="display:flex;margin:6px 0"><input type="checkbox" id="cqOn" ${c.enabled ? "checked" : ""} ${BTI.can("config") ? "" : "disabled"}><span class="sw-t"></span><span class="sw-l">Use ClinQC status on results</span></label>
+          <div class="grid g2"><div class="field"><label>ClinQC address<input id="cqUrl" value="${esc(c.url)}" ${BTI.can("config") ? "" : "disabled"}></label></div><div class="field"><label>Warn if status is older than (hours)<input id="cqStale" type="number" min="1" max="720" value="${c.staleHours}" ${BTI.can("config") ? "" : "disabled"}></label></div></div>
+          <label class="sw" style="display:flex;margin:6px 0"><input type="checkbox" id="cqConf" ${c.confirmSave ? "checked" : ""} ${BTI.can("config") ? "" : "disabled"}><span class="sw-t"></span><span class="sw-l">Ask for confirmation before saving a record when QC has failed</span></label>
+          <div class="row" style="gap:8px;margin-top:8px"><button class="btn primary" id="cqSave" ${BTI.can("config") ? "" : "disabled"}>Save settings</button><button class="btn" id="cqGo">Read ClinQC now</button><span class="mini" id="cqMsg"></span></div>
+          <p class="mini">ClinQC needs the small bridge file described in <code>docs/CLINQC_INTEGRATION.md</code>. Only the address above is trusted; messages from anywhere else are ignored.</p></div>
+        ${A.length ? `<div class="card"><h3 class="card-title">QC status from ClinQC (${A.length})</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Analyte</th><th>Level</th><th>Lot</th><th>Reagent lot</th><th>Calibration</th><th>Status</th><th>Mapped to</th></tr></thead><tbody>${A.map((x, i) => { const id = mapParam(x.name, c.map) || mapParam(x.code, c.map); return `<tr data-i="${i}" class="${x === a ? "sel" : ""}" style="cursor:pointer"><td>${esc(x.name)}<div class="mini">${esc(x.instrument)}</div></td><td>${esc(x.level)}</td><td>${esc(x.lot)}</td><td>${esc(x.reagentLot)}</td><td class="mini">${x.calibration ? esc(x.calibration.status + (x.calibration.date ? " · " + x.calibration.date : "")) : "—"}</td><td><span class="tag ${tagFor(x.status)}">${esc(x.status.replace("_", " "))}${x.rules.length ? " · " + esc(x.rules.join(", ")) : ""}</span></td><td class="mini">${id ? esc((BTI.BY_ID[id] || {}).f) : "<b>not mapped</b>"}</td></tr>`; }).join("")}</tbody></table></div>
+          ${cache.data.dropped.length ? `<p class="mini">Ignored ${cache.data.dropped.length} entries that were incomplete: ${esc(cache.data.dropped.slice(0, 5).join("; "))}</p>` : ""}
+          <p class="mini">Analytes that are not mapped to a result field in this app cannot raise a warning on results. Add a mapping below.</p></div>
+        ${a ? `<div class="card"><div class="card-head"><h3 class="card-title">${esc(a.name)} ${esc(a.level)}</h3>${(() => { const r = recheck(a); return r ? `<span class="tag ${r.k === "crit" ? "s-crit" : r.k === "warn" ? "s-mild" : "s-ok"}">Re-checked here: ${r.k === "ok" ? "in control" : r.k === "warn" ? "warning" : "breach"} ${esc(r.rules.join(", "))}</span>` : ""; })()}</div>${chart(a)}<p class="mini">${a.points.length} points received${a.mean != null ? " · mean " + fmt(a.mean) + (a.sd != null ? " ± " + fmt(a.sd) : "") : ""}${a.lastRun ? " · last run " + new Date(a.lastRun).toLocaleString("en-GB") : ""}. The rules in the chart use this app's Westgard settings, so they can differ from ClinQC's.</p></div>` : ""}` : `<div class="card"><p>No ClinQC data has been read yet. Switch the link on, then press <b>Read ClinQC now</b>.</p></div>`}
+        <div class="card"><h3 class="card-title">Name mapping (optional)</h3><p class="mini">If ClinQC calls an analyte something this app does not recognise, enter it here as <code>ClinQC name = field</code> (one per line). Fields: ${(BTI.PARAMS || []).map(p => p.id).join(", ")}.</p>
+          <textarea id="cqMap" rows="4" style="width:100%" ${BTI.can("config") ? "" : "disabled"}>${esc(Object.keys(c.map || {}).map(k => k + " = " + c.map[k]).join("\n"))}</textarea></div>`;
+      $$("[data-i]", el).forEach(r => r.onclick = () => { SEL.i = +r.dataset.i; page(el); });
+      const msg = t => { const m = $("#cqMsg", el); if (m) m.textContent = t; };
+      $("#cqSave", el).onclick = () => {
+        const url = $("#cqUrl", el).value.trim(); try { new URL(url); } catch (e) { return msg("That address is not valid."); }
+        const map = {}; $("#cqMap", el).value.split("\n").forEach(l => { const [k, v] = l.split("="); if (k && v && BTI.BY_ID[v.trim()]) map[k.trim()] = v.trim(); });
+        BTI.settings.clinqc = { enabled: $("#cqOn", el).checked, url, staleHours: Math.max(1, Math.min(720, +$("#cqStale", el).value || 24)), confirmSave: $("#cqConf", el).checked, map };
+        BTI.saveSettings(); BTI.audit("clinqc.settings", BTI.settings.clinqc.enabled ? "on" : "off"); msg("Saved."); page(el);
+      };
+      $("#cqGo", el).onclick = async () => { msg("Reading…"); try { await refresh(); page(el); } catch (e) { msg(e.message || String(e)); } };
+    }
+    BTI.registerPage("clinqc", "ClinQC link", page);
+  }
+  if (typeof module !== "undefined" && module.exports) module.exports = BTI;
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>

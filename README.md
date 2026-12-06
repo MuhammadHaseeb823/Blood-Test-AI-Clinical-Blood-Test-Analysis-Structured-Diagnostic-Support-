@@ -17,7 +17,7 @@ Use [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button).
 - Roles are interface-level only; there is no login or server-side access control.
 - Built-in validation cases are synthetic; reference ranges are illustrative until your laboratory verifies them.
 - Three research-only image models are included (white cell v0.2.0 and v0.3.0, red cell shape v0.1.0; see the **Trained models** page and `ml-training/model_cards/`). They were tested on held-out data from their own datasets only. Only white cell v0.2.0 has an outside-lab check that held up; v0.3.0 has none. The red cell model was tested on RedTell (unstained grayscale brightfield, healthy donors) and **failed to transfer** (see its model card). The red cell data come from 25 myelofibrosis patients at one lab. No model is clinically validated.
-- Live AI-provider behaviour, analyser gateways and the ClinQC API are not tested here (the ClinQC link is CSV file exchange only).
+- Live AI-provider behaviour, analyser gateways and the ClinQC API are not tested here (the ClinQC link has been tested only against a mock ClinQC, not the real app).
 - Interface translation covers navigation and titles only.
 
 ## Run
@@ -39,7 +39,7 @@ No build step. Open `index.html` or publish the folder on GitHub Pages. There is
 | Reference library | internal library on/off, your own sets (manual or CSV import), active set, source shown everywhere |
 | Formula manager | add/edit/disable, validity + required inputs, version history, restore, test box (no AI involved) |
 | Administration | integrations (each genuinely gates its feature), interpretation rules/thresholds, critical + delta limits, age bands, unit factors, grading scale, audit log, config backup/restore, role (UI-level) |
-| Quality control | Levey-Jennings charts, Westgard rules (1-2s warning, 1-3s, 2-2s, R-4s, 4-1s, 10x), lots, corrective actions, QC status shown on results, CSV exchange with ClinQC Pro (file-based) |
+| Quality control | Levey-Jennings charts, Westgard rules (1-2s warning, 1-3s, 2-2s, R-4s, 4-1s, 10x), lots, corrective actions, QC status shown on results, CSV exchange with ClinQC Pro and a read-only live status link (ClinQC link page; needs a bridge file in ClinQC) (file-based) |
 | Analyzers | instrument registry, per-analyzer test-code/unit mapping, HL7 v2 message tester; `.hl7` files also read by Batch import |
 | Test dictionary | standard names, codes, units, formula use, your own import aliases |
 | Reports | 7 report types → PDF (print), DOCX, XLSX, CSV, JSON; sections labelled automatic / AI / manual; review & approval block |
