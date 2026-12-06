@@ -5,7 +5,7 @@ import json, hashlib, os, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORDER = [("rbc_shape_classifier", "Red cell shape classifier", "Red blood cells"), ("ku_wbc_classifier_v0.3.0", "White cell classifier", "White blood cells"), ("ku_wbc_classifier_v0.2.0", "White cell classifier", "White blood cells")]
 EXTRA = {
- "rbc_shape_classifier": dict(referral="Referral threshold 0.89, fixed on validation: keeps 94.1% of test cells at 99.5% accuracy; 113 of 537 errors still pass.", outside="None: no cleared outside red-cell test set exists. All 25 patients have myelofibrosis."),
+ "rbc_shape_classifier": dict(referral="Referral threshold 0.89, fixed on validation: keeps 94.1% of test cells at 99.5% accuracy; 113 of 537 errors still pass.", outside="Outside test FAILED (RedTell, healthy donors, grayscale brightfield, 5,701 cells): no discocyte was called Rounded RBCs and 2.1% of echinocytes were called Burr Cells; the model never predicted Rounded RBCs. It does not transfer to images unlike its training slides. All 25 training patients have myelofibrosis."),
  "ku_wbc_classifier_v0.3.0": dict(referral="Referral threshold 0.759, fixed on validation: keeps 91.3% of test cells at 97.6% accuracy; 129 of 336 errors still pass.", outside="Not done for this version (the Acevedo download failed). v0.2.0 is the externally checked version."),
  "ku_wbc_classifier_v0.2.0": dict(referral="Referral threshold 0.703, fixed on validation. On the outside Acevedo set it keeps 69% of images at 94.7% accuracy; 539 of 2,560 wrong answers still pass.", outside="Acevedo PBC (another scanner, normal cells only): mature cell types about 89.5%; erythroblasts found only 36% of the time; immature granulocyte calls right about 80%."),
 }

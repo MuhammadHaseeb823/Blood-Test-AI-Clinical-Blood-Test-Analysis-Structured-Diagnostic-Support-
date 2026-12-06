@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (ML work, 2026-12)
+- **Red cell model outside test (RedTell, 2026-12-06): FAILED.** 5,701 cells from healthy donors, unstained grayscale brightfield. Plan fixed beforehand (Discocyte to Rounded RBCs, Echinocyte to Burr Cells), one run, no tuning. The model never predicted Rounded RBCs; discocyte recall 0.0%, echinocyte recall 2.1%; only 34% of cells passed the referral threshold. This shows it does not transfer to images unlike its myelofibrosis training slides; it is not a test on other stained-slide labs. Crop style was not matched to the training crops, and there are no donor IDs. Recorded in the model card, register and Trained models page. RedTell's anaemia part has only image-level group labels (no per-cell shape), so it cannot train sickle or target cell classes.
 - **Collapsible sidebar:** pages are grouped and each group folds; Engines & library and Help start folded (choice remembered); a "Find a page" box filters all 32 pages; Trained models now sits under Work.
 - **Documentation sync:** README, VALIDATION and .zenodo.json no longer say that no trained model exists; test count updated to 99.
 - **Dataset register:** now lists the six open-licensed datasets that were checked (Acevedo PBC, Elsafty RBC, AneRBC v1, Bodzas WBC, Park multi-focus WBC, KU-Optofil PBC) and the seven that were NOT cleared; in-app register matches `ml-training/dataset_register.csv` and has `downloaded` / `contents_checked` columns. KU-Optofil marked downloaded and checked.
