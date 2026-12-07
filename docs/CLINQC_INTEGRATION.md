@@ -39,4 +39,14 @@ It is not a replacement for ClinQC or for your laboratory's QC procedures. It wa
 
 ## Haematology (added 7 Dec 2026)
 
-ClinQC Pro now carries 16 full blood count presets (WBC, RBC, HGB, HCT, MCV, MCH, MCHC, RDW, PLT, MPV, NEUT%, LYMPH%, MONO%, EOS%, BASO%, RETIC%). BTI maps them by abbreviation (HGB to Hb, the percent differentials to their percent fields, the rest by identical id), so haematology QC now reaches the results page, not only the eight chemistry analytes listed above. Notes: the preset control means and SDs are illustrative; replace them with the assigned values of your control lot. TEa limits were written from recalled CLIA limits: verify them. Only QC status travels through the link, so units that differ between the two apps (for example HCT in % in ClinQC, L/L in BTI) do not matter.
+ClinQC Pro now carries 16 full blood count presets (WBC, RBC, HGB, HCT, MCV, MCH, MCHC, RDW-SD, PLT, MPV, NEUT%, LYMPH%, MONO%, EOS%, BASO%, RETIC%). BTI maps them by abbreviation, so haematology QC reaches the results page as well as the eight chemistry analytes above.
+
+What is sourced and what is not:
+
+- **Allowable error (TEa):** only where CLIA sets one, taken from the 2024 CLIA acceptance limits (42 CFR 493.931, Federal Register 2022-14513, 11 Jul 2022, effective 11 Jul 2024): WBC 10%, RBC 4%, HGB 4%, HCT 4%, PLT 25%. The Westgard page summarising them was read on 7 Dec 2026. No CLIA limit exists for MCV, MCH, MCHC, RDW, MPV or reticulocytes, and the differential is judged in SD against peer groups, so those presets carry no TEa.
+- **Reference intervals:** OHSU Heme Reference Ranges, adult, updated 6/5/2018 (https://www.ohsu.edu/sites/default/files/2019-07/cbcrefrange.pdf), one laboratory's ranges, widened to cover both sexes. Use your own laboratory's intervals. RDW is the SD version because that is the one the source lists.
+- **Control levels (mean, SD) are placeholders and come from no publication.** Control targets are assigned per lot by the control manufacturer; enter the values from your lot's insert and your own SD before using a preset.
+
+## Two-way link
+
+BTI opens ClinQC from the ClinQC link page ("Open ClinQC Pro"); ClinQC opens BTI from its sidebar ("Blood Test Insight"). Both are plain links that open in a new tab. Data flows one way only: ClinQC answers read-only status questions from BTI; nothing is sent from BTI to ClinQC.
