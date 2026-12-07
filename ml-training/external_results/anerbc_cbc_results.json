@@ -1,0 +1,157 @@
+{
+  "n_files_all": 2000,
+  "n_files_used": 898,
+  "identical_reports_dropped": 102,
+  "parse_failed": 0,
+  "incomplete": 49,
+  "groups": {
+    "anemic": 421,
+    "healthy": 428
+  },
+  "flag_agreement": {
+    "wbc": {
+      "n": 846,
+      "agree": 846,
+      "share": 1
+    },
+    "rbc": {
+      "n": 835,
+      "agree": 835,
+      "share": 1
+    },
+    "hb": {
+      "n": 849,
+      "agree": 849,
+      "share": 1
+    },
+    "hct": {
+      "n": 840,
+      "agree": 840,
+      "share": 1
+    },
+    "mcv": {
+      "n": 849,
+      "agree": 849,
+      "share": 1
+    },
+    "mch": {
+      "n": 849,
+      "agree": 849,
+      "share": 1
+    },
+    "mchc": {
+      "n": 849,
+      "agree": 849,
+      "share": 1
+    },
+    "plt": {
+      "n": 844,
+      "agree": 844,
+      "share": 1
+    },
+    "mpv": {
+      "n": 584,
+      "agree": 584,
+      "share": 1
+    }
+  },
+  "decisions": {
+    "report_ranges/strict": {
+      "tp": 287,
+      "fn": 134,
+      "tn": 217,
+      "fp": 211,
+      "sensitivity": 0.682,
+      "sens_ci95": [
+        0.636,
+        0.724
+      ],
+      "specificity": 0.507,
+      "spec_ci95": [
+        0.46,
+        0.554
+      ]
+    },
+    "report_ranges/red": {
+      "tp": 372,
+      "fn": 49,
+      "tn": 161,
+      "fp": 267,
+      "sensitivity": 0.884,
+      "sens_ci95": [
+        0.849,
+        0.911
+      ],
+      "specificity": 0.376,
+      "spec_ci95": [
+        0.332,
+        0.423
+      ]
+    },
+    "report_ranges/broad": {
+      "tp": 375,
+      "fn": 46,
+      "tn": 152,
+      "fp": 276,
+      "sensitivity": 0.891,
+      "sens_ci95": [
+        0.857,
+        0.917
+      ],
+      "specificity": 0.355,
+      "spec_ci95": [
+        0.311,
+        0.402
+      ]
+    },
+    "default_ranges/strict": {
+      "tp": 294,
+      "fn": 127,
+      "tn": 209,
+      "fp": 219,
+      "sensitivity": 0.698,
+      "sens_ci95": [
+        0.653,
+        0.74
+      ],
+      "specificity": 0.488,
+      "spec_ci95": [
+        0.441,
+        0.536
+      ]
+    },
+    "default_ranges/red": {
+      "tp": 381,
+      "fn": 40,
+      "tn": 137,
+      "fp": 291,
+      "sensitivity": 0.905,
+      "sens_ci95": [
+        0.873,
+        0.929
+      ],
+      "specificity": 0.32,
+      "spec_ci95": [
+        0.278,
+        0.366
+      ]
+    },
+    "default_ranges/broad": {
+      "tp": 389,
+      "fn": 32,
+      "tn": 121,
+      "fp": 307,
+      "sensitivity": 0.924,
+      "sens_ci95": [
+        0.895,
+        0.946
+      ],
+      "specificity": 0.283,
+      "spec_ci95": [
+        0.242,
+        0.327
+      ]
+    }
+  },
+  "note": "report-level, no patient IDs: intervals too narrow. Dataset group is not a laboratory diagnosis. Research only."
+}

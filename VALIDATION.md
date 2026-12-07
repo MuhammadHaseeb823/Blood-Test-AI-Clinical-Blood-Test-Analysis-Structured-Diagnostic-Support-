@@ -18,5 +18,17 @@ Not intended for: patient care, triage or any decision about a person's health.
 
 To validate for your own use, follow the Rule-review card (Administration, Rules) and the 200-case comparison described in the project guide.
 
+## Outside test of the CBC flagging logic (AneRBC reports, 7 Dec 2026)
+
+Plan fixed before the run (`tests/external_anerbc_cbc.js`, header). Data: the CBC reports of AneRBC (CC BY 4.0). Results file: `ml-training/external_results/anerbc_cbc_results.json`.
+
+**Data findings (made after the first run, before any conclusion):** the 1,000 AneRBC-II reports are exact copies of the AneRBC-I reports, and 102 reports repeat another report's text, so 898 distinct reports are used (421 "anemic" group, 428 "healthy" group, 49 unreadable or without ranges). The first parser read only 62% of the files and was corrected for the formats found; definitions and labels were not changed.
+
+**Software check: passed.** Across 849 to 849 reports and 9 analytes, the app's low/normal/high flag equalled the report's own flag (value outside the range printed on the report) in every case (about 7,600 flags, 100%).
+
+**Agreement with the dataset group: not interpretable as diagnostic accuracy.** Giving the app each report's own range, "haemoglobin flagged low" matched the anemic group with sensitivity 68% (95% CI 64 to 72) and specificity 51% (46 to 55); adding low MCV or MCH gave 88% and 38%. The reason is the label, not the software: in the dataset's "healthy" group the median Hb is 11.6 g/dL and 53% of reports have Hb below 12 g/dL (anemic group: median 10.05). So the group names do not describe the blood counts, and many "false positives" are correct low-Hb flags. Intervals are report-level (no patient IDs) and too narrow. The reports look paediatric and age/sex are not given, so default adult ranges (second set of rows in the JSON) are not appropriate for them.
+
+**What this does and does not show:** the flagging code reads and compares real-world report values correctly. It says nothing about diagnostic accuracy, because the dataset has no laboratory diagnosis column. Research only. Not validated for clinical use.
+
 ## Further documents
 See `docs/`: `EVIDENCE_LEVELS.md`, `MODEL_EVALUATION.md`, `STATISTICAL_ANALYSIS_PLAN.md`, `FORMULA_AND_REFERENCE_AUDIT.md`, `CLINICAL_RULE_EVIDENCE_REGISTER.csv` (all rows unreviewed), `EXPERT_REVIEW_PACK.md`, `RISK_AND_SAFETY_FILE.md`, `MONITORING_PLAN.md`, `REPRODUCIBILITY.md`, `ARCHITECTURE.md`, `PAPERS.md`, `COLLABORATION.md`.
