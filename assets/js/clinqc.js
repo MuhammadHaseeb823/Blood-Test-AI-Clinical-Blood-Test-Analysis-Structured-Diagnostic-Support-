@@ -1,5 +1,7 @@
-/* ClinQC link: reads the QC status your separate ClinQC Pro app publishes through a small browser message bridge and shows it
-   next to results. ClinQC stays the master QC record; this module never writes to it and never decides that a result is safe.
+/* ClinQC link: two-way. Reads the QC status your separate ClinQC Pro app publishes through a small browser message bridge and shows it
+   next to results; and, only when the person confirms in a dialog, can add ONE QC result to ClinQC or edit an existing analyte's reference
+   interval, TEa, control lot and level mean/SD there (protocol messages clinqc:addRun and clinqc:setAnalyte). It never deletes or creates
+   anything in ClinQC and never decides that a result is safe; ClinQC stays the master QC record.
    Messages are treated as untrusted data: origin and window are checked, sizes are capped, values are validated.
    Protocol v1 is described in docs/CLINQC_INTEGRATION.md. Research and teaching use only. */
 (function (root) {
@@ -39,7 +41,7 @@
       const pts = Array.isArray(a.points) ? a.points.slice(-LIM.points).map(p => ({ ts: isoMs(p && p.ts), value: num(p && p.value) })).filter(p => p.ts != null && p.value != null) : [];
       const cal = a.calibration && typeof a.calibration === "object" ? { date: str(a.calibration.date, 30), status: str(a.calibration.status, 30) } : null;
       out.push({ name: str(a.name || a.code), code: str(a.code, 40), instrument: str(a.instrument, 60), level: str(a.level, 40), lot: str(a.lot, 60), reagentLot: str(a.reagentLot, 60),
-        calibration: cal, status: st, rules: Array.isArray(a.rules) ? a.rules.slice(0, 10).map(r => str(r, 12)) : [], lastRun: isoMs(a.lastRun), mean: num(a.mean), sd: num(a.sd), points: pts });
+        calibration: cal, unit: str(a.unit, 30), refLo: num(a.refLo), refHi: num(a.refHi), tea: num(a.tea), status: st, rules: Array.isArray(a.rules) ? a.rules.slice(0, 10).map(r => str(r, 12)) : [], lastRun: isoMs(a.lastRun), mean: num(a.mean), sd: num(a.sd), points: pts });
     });
     return { ok: true, data: { generated: gen, analytes: out, dropped, truncated: msg.analytes.length > LIM.analytes } };
   }
@@ -71,10 +73,47 @@
     return out;
   }
 
+  /* compare units written differently ("×10⁹/L" and "x10^9/L") */
+  const unitKey = u => str(u, 40).toLowerCase().replace(/\s+/g, "").replace(/[×x*]/g, "x").replace(/[µμ]/g, "u").replace(/\^/g, "").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => "0123456789"["⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)]);
+  /* can the reference interval be copied between ClinQC's analyte and this app's field? Only when the unit is the same and the interval does not depend on sex. */
+  function refPlan(a, id, over) {
+    const p = BTI.BY_ID && BTI.BY_ID[id]; if (!p) return { ok: false, why: "not mapped to a result field" };
+    const M = BTI.getRange(p, "M", 40, over), F = BTI.getRange(p, "F", 40, over); if (!M || !F) return { ok: false, why: "no interval here" };
+    const same = M[0] === F[0] && M[1] === F[1], unitOk = !!a.unit && unitKey(a.unit) === unitKey(p.u);
+    const q = a.refLo != null && a.refHi != null ? [a.refLo, a.refHi] : null;
+    return { ok: unitOk && same, unitOk, sexSpecific: !same, here: same ? M : null, hereM: M, hereF: F, clinqc: q, unitHere: p.u, unitClinqc: a.unit,
+      why: !unitOk ? "units differ (" + (a.unit || "none") + " vs " + p.u + ")" : !same ? "this app's interval depends on sex" : "", equal: !!(q && same && q[0] === M[0] && q[1] === M[1]) };
+  }
+  function sanitiseResult(msg, id) {
+    if (!msg || typeof msg !== "object") return { ok: false, error: "empty reply" };
+    if (msg.source !== "clinqc-bridge" || msg.type !== "clinqc:result" || msg.version !== 1 || msg.id !== id) return { ok: false, error: "not the reply to this request" };
+    return { ok: msg.ok === true, error: msg.ok === true ? null : str(msg.error || "ClinQC refused the request", 200), detail: msg.ok === true && msg.detail && typeof msg.detail === "object" ? msg.detail : null };
+  }
+  /* what may be sent: numbers only, bounded; the person confirms before this is used */
+  function buildWrite(kind, a, f) {
+    const n = x => (x === "" || x == null ? null : Number(x)), ok = x => x == null || Number.isFinite(x);
+    const base = { code: str(a.code, 40), name: str(a.name, 120) };
+    if (kind === "addRun") {
+      const v = n(f.value); if (v == null || !Number.isFinite(v) || Math.abs(v) > 1e6) return { error: "Enter a number for the result." };
+      const d = f.date ? new Date(f.date) : new Date(); if (isNaN(d)) return { error: "The date is not valid." };
+      return { msg: Object.assign(base, { type: "clinqc:addRun", level: str(a.level, 40), value: v, date: d.toISOString() }) };
+    }
+    const lo = n(f.refLo), hi = n(f.refHi), tea = n(f.tea), mean = n(f.mean), sd = n(f.sd);
+    if (![lo, hi, tea, mean, sd].every(ok)) return { error: "A field is not a number." };
+    if (lo != null && hi != null && lo >= hi) return { error: "The lower reference limit must be below the upper limit." };
+    if (tea != null && (tea < 0 || tea > 100)) return { error: "TEa must be between 0 and 100 percent." };
+    if ((mean != null && !(mean > 0)) || (sd != null && !(sd > 0))) return { error: "Mean and SD must be above zero." };
+    const m = Object.assign(base, { type: "clinqc:setAnalyte" }); if (lo != null) m.refLo = lo; if (hi != null) m.refHi = hi; if (tea != null) m.tea = tea;
+    if (typeof f.lot === "string" && f.lot.trim()) m.lot = f.lot.trim().slice(0, 60);
+    if (mean != null || sd != null) { m.levels = {}; m.levels[str(a.level, 40)] = {}; if (mean != null) m.levels[str(a.level, 40)].mean = mean; if (sd != null) m.levels[str(a.level, 40)].sd = sd; }
+    return Object.keys(m).length <= 3 ? { error: "Nothing to change." } : { msg: m };
+  }
+
   /* ---------- browser runtime: hidden iframe + postMessage ---------- */
   const CACHE_KEY = "clinqcCache";
   const getCache = () => BTI.store.get(CACHE_KEY, null);
-  function fetchStatus(timeoutMs) {
+  /* one request to the hidden ClinQC frame; check(reply, id) must return {ok,...} */
+  function ask(payload, check, timeoutMs) {
     const c = cfg();
     return new Promise((ok, no) => {
       let u; try { u = new URL(c.url); } catch (e) { return no(new Error("The ClinQC address is not valid.")); }
@@ -83,12 +122,20 @@
       const fr = document.createElement("iframe"), id = "q" + Math.random().toString(36).slice(2), origin = u.origin; let done = false;
       fr.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden"; fr.setAttribute("aria-hidden", "true"); fr.setAttribute("sandbox", "allow-scripts allow-same-origin");
       const fin = (f, v) => { if (done) return; done = true; clearTimeout(tm); window.removeEventListener("message", on); fr.remove(); f(v); };
-      const on = ev => { if (ev.origin !== origin || ev.source !== fr.contentWindow || !ev.data || ev.data.id !== id) return; const s = sanitise(ev.data); s.ok ? fin(ok, s.data) : fin(no, new Error("ClinQC sent something this app cannot use: " + s.error)); };
+      const on = ev => { if (ev.origin !== origin || ev.source !== fr.contentWindow || !ev.data || ev.data.id !== id) return; const s = check(ev.data, id); s.ok ? fin(ok, s.data || s) : fin(no, new Error(s.error || "ClinQC sent something this app cannot use")); };
       const tm = setTimeout(() => fin(no, new Error("ClinQC did not answer in time. The bridge file may be missing from ClinQC, or the address is wrong.")), timeoutMs || 6000);
       window.addEventListener("message", on);
-      fr.onload = () => { try { fr.contentWindow.postMessage({ source: "bti", type: "clinqc:status", id, version: 1 }, origin); } catch (e) { fin(no, e); } };
+      fr.onload = () => { try { fr.contentWindow.postMessage(Object.assign({ source: "bti", id, version: 1 }, payload), origin); } catch (e) { fin(no, e); } };
       fr.src = c.url + (c.url.includes("?") ? "&" : "?") + "bridge=1"; document.body.appendChild(fr);
     });
+  }
+  const fetchStatus = timeoutMs => ask({ type: "clinqc:status" }, (m, id) => { const s = sanitise(m); return s.ok ? s : { ok: false, error: "ClinQC sent something this app cannot use: " + s.error }; }, timeoutMs);
+  /* write to ClinQC (already confirmed by the person); resolves with the bridge's detail or rejects with ClinQC's own reason */
+  async function write(msg) {
+    if (!BTI.can("config")) throw new Error("Your role may not change the ClinQC link.");
+    const r = await ask(msg, (m, id) => { const s = sanitiseResult(m, id); return s.ok ? { ok: true, data: s } : { ok: false, error: s.error }; }, 20000);
+    try { BTI.audit("clinqc." + msg.type.split(":")[1], (msg.code || msg.name) + (msg.level ? " " + msg.level : "")); } catch (e) { /* best effort */ }
+    return r;
   }
   async function refresh() {
     const data = await fetchStatus(); const cache = { fetchedAt: Date.now(), data }; BTI.store.set(CACHE_KEY, cache);
@@ -96,7 +143,7 @@
     BTI.emit && BTI.emit("clinqc:updated", cache); return cache;
   }
 
-  BTI.clinqc = { DEFAULT_MAP, mapParam, sanitise, recheck, alerts, ageHours, getCache, refresh, config: cfg, DEFAULT, LIMITS: LIM };
+  BTI.clinqc = { DEFAULT_MAP, mapParam, sanitise, sanitiseResult, buildWrite, refPlan, unitKey, write, recheck, alerts, ageHours, getCache, refresh, config: cfg, DEFAULT, LIMITS: LIM };
 
   /* ---------- page ---------- */
   if (typeof document !== "undefined" && BTI.registerPage) {
@@ -114,7 +161,7 @@
     const SEL = { i: 0 };
     function page(el) {
       const c = cfg(), cache = getCache(), age = ageHours(cache), A = cache && cache.data ? cache.data.analytes : [], a = A[SEL.i] || A[0];
-      el.innerHTML = `<div class="page-head"><div><h2>ClinQC link</h2><p class="sub">Reads QC status from your separate ClinQC Pro app and shows it next to results. ClinQC stays the master record. This page only reads.</p></div></div>
+      el.innerHTML = `<div class="page-head"><div><h2>ClinQC link</h2><p class="sub">Two-way link with your separate ClinQC Pro app. It reads QC status and shows it next to results, and, after you confirm, it can add a QC result to ClinQC or edit an analyte there (reference interval, TEa, control lot, level mean and SD). ClinQC stays the master record.</p></div></div>
         <div class="alert info"><b>Not a QC system.</b> This app shows what ClinQC reports and recomputes the Westgard rules as a cross-check. It does not decide that a result is safe to report.</div>
         <div class="card"><div class="card-head"><h3 class="card-title">Connection</h3><span class="tag ${!c.enabled ? "s-na" : cache ? (age > c.staleHours ? "s-mild" : "s-ok") : "s-na"}">${!c.enabled ? "Switched off" : cache ? "Read " + (age < 1 ? Math.round(age * 60) + " min" : Math.round(age) + " h") + " ago" : "Not read yet"}</span></div>
           <label class="sw" style="display:flex;margin:6px 0"><input type="checkbox" id="cqOn" ${c.enabled ? "checked" : ""} ${BTI.can("config") ? "" : "disabled"}><span class="sw-t"></span><span class="sw-l">Use ClinQC status on results</span></label>
@@ -126,10 +173,42 @@
           ${cache.data.dropped.length ? `<p class="mini">Ignored ${cache.data.dropped.length} entries that were incomplete: ${esc(cache.data.dropped.slice(0, 5).join("; "))}</p>` : ""}
           <p class="mini">Analytes that are not mapped to a result field in this app cannot raise a warning on results. Add a mapping below.</p></div>
         ${a ? `<div class="card"><div class="card-head"><h3 class="card-title">${esc(a.name)} ${esc(a.level)}</h3>${(() => { const r = recheck(a); return r ? `<span class="tag ${r.k === "crit" ? "s-crit" : r.k === "warn" ? "s-mild" : "s-ok"}">Re-checked here: ${r.k === "ok" ? "in control" : r.k === "warn" ? "warning" : "breach"} ${esc(r.rules.join(", "))}</span>` : ""; })()}</div>${chart(a)}<p class="mini">${a.points.length} points received${a.mean != null ? " · mean " + fmt(a.mean) + (a.sd != null ? " ± " + fmt(a.sd) : "") : ""}${a.lastRun ? " · last run " + new Date(a.lastRun).toLocaleString("en-GB") : ""}. The rules in the chart use this app's Westgard settings, so they can differ from ClinQC's.</p></div>` : ""}` : `<div class="card"><p>No ClinQC data has been read yet. Switch the link on, then press <b>Read ClinQC now</b>.</p></div>`}
+        ${a ? (() => {
+          const w = BTI.can("config") ? "" : "disabled", fv = v => v == null ? "" : v, pid = mapParam(a.name, c.map) || mapParam(a.code, c.map), pl = pid ? refPlan(a, pid, BTI.settings && BTI.settings.ranges) : null;
+          return `<div class="card"><h3 class="card-title">Send to ClinQC: ${esc(a.name)} ${esc(a.level)}</h3>
+          <p class="mini">Each button asks you to confirm, then ClinQC applies the change with its own checks (Westgard, EWMA, ML flags) and tags it "Blood Test Insight". Nothing is deleted and no analyte is created. If ClinQC is not signed in on this browser, it will say so.</p>
+          <h4 style="margin:10px 0 4px">Add one QC result</h4>
+          <div class="grid g3"><div class="field"><label>Result (${esc(a.unit || "")})<input id="cqVal" type="number" step="any" ${w}></label></div><div class="field"><label>Date and time (blank = now)<input id="cqWhen" type="datetime-local" ${w}></label></div><div class="field"><label>&nbsp;<button class="btn primary" id="cqAddRun" ${w}>Send result to ClinQC</button></label></div></div>
+          <h4 style="margin:12px 0 4px">Edit this analyte in ClinQC (leave a box empty to keep ClinQC's value)</h4>
+          <div class="grid g3"><div class="field"><label>Reference low<input id="cqLo" type="number" step="any" placeholder="${esc(fv(a.refLo))}" ${w}></label></div><div class="field"><label>Reference high<input id="cqHi" type="number" step="any" placeholder="${esc(fv(a.refHi))}" ${w}></label></div><div class="field"><label>TEa (%)<input id="cqTea" type="number" step="any" placeholder="${esc(fv(a.tea))}" ${w}></label></div>
+          <div class="field"><label>${esc(a.level)} target mean<input id="cqMean" type="number" step="any" placeholder="${esc(fv(a.mean))}" ${w}></label></div><div class="field"><label>${esc(a.level)} SD<input id="cqSd" type="number" step="any" placeholder="${esc(fv(a.sd))}" ${w}></label></div><div class="field"><label>Control lot<input id="cqLot" maxlength="60" placeholder="${esc(a.lot)}" ${w}></label></div></div>
+          <button class="btn" id="cqEdit" ${w}>Save changes to ClinQC</button> <span class="mini">Use the values on your control lot's insert sheet and your own laboratory's reference interval.</span>
+          <h4 style="margin:12px 0 4px">Reference interval: ClinQC and this app</h4>
+          ${!pl ? `<p class="mini">This analyte is not mapped to a result field here, so intervals cannot be compared. Add a mapping below.</p>` : `<p class="mini">ClinQC: <b>${a.refLo != null ? fmt(a.refLo) + "–" + fmt(a.refHi) : "none"}</b> ${esc(a.unit || "")} · This app: <b>${pl.here ? fmt(pl.here[0]) + "–" + fmt(pl.here[1]) : "M " + fmt(pl.hereM[0]) + "–" + fmt(pl.hereM[1]) + ", F " + fmt(pl.hereF[0]) + "–" + fmt(pl.hereF[1])}</b> ${esc(pl.unitHere)} ${pl.equal ? '<span class="tag s-ok">same</span>' : ""}</p>
+            ${pl.ok ? `<div class="row" style="gap:8px"><button class="btn" id="cqToHere" ${w} ${pl.clinqc ? "" : "disabled"}>Use ClinQC's interval in this app</button><button class="btn" id="cqToClinqc" ${w}>Send this app's interval to ClinQC</button></div>` : `<p class="mini"><span class="tag s-mild">Not copied</span> ${esc(pl.why)}. Edit it by hand in either app so the unit and sex handling stay correct.</p>`}`}
+          <p class="mini" id="cqMsg2" role="status"></p></div>`; })() : ""}
         <div class="card"><h3 class="card-title">Name mapping (optional)</h3><p class="mini">If ClinQC calls an analyte something this app does not recognise, enter it here as <code>ClinQC name = field</code> (one per line). Fields: ${(BTI.PARAMS || []).map(p => p.id).join(", ")}.</p>
           <textarea id="cqMap" rows="4" style="width:100%" ${BTI.can("config") ? "" : "disabled"}>${esc(Object.keys(c.map || {}).map(k => k + " = " + c.map[k]).join("\n"))}</textarea></div>`;
       $$("[data-i]", el).forEach(r => r.onclick = () => { SEL.i = +r.dataset.i; page(el); });
       const msg = t => { const m = $("#cqMsg", el); if (m) m.textContent = t; };
+      const m2 = t => { const m = $("#cqMsg2", el); if (m) m.textContent = t; };
+      const field = id => { const x = $(id, el); return x ? x.value : ""; };
+      const send = async (kind, f, summary) => {
+        const bw = buildWrite(kind, a, f); if (bw.error) return m2(bw.error);
+        if (!confirm("Send this to ClinQC Pro?\n\n" + summary + "\n\nClinQC will change its saved QC records. This app will not undo it.")) return m2("Cancelled. Nothing was sent.");
+        m2("Sending…");
+        try { const r = await write(bw.msg); const d = r.detail || {}; m2("Done. " + (kind === "addRun" ? "ClinQC scored it at z = " + d.z + (d.rules && d.rules.length ? " and flagged " + d.rules.join(", ") : " with no Westgard rule broken") + "." : "Changed in ClinQC: " + (d.changed || []).join(", ") + ".")); try { await refresh(); page(el); const m = $("#cqMsg2", el); if (m) m.textContent = "Done, and ClinQC status re-read."; } catch (e) { /* status re-read is best effort */ } }
+        catch (e) { m2("Not done: " + (e.message || e)); }
+      };
+      if ($("#cqAddRun", el)) $("#cqAddRun", el).onclick = () => send("addRun", { value: field("#cqVal"), date: field("#cqWhen") }, "Add result " + field("#cqVal") + " " + (a.unit || "") + " to " + a.name + " " + a.level + (field("#cqWhen") ? " at " + field("#cqWhen") : " now"));
+      if ($("#cqEdit", el)) $("#cqEdit", el).onclick = () => { const f = { refLo: field("#cqLo"), refHi: field("#cqHi"), tea: field("#cqTea"), mean: field("#cqMean"), sd: field("#cqSd"), lot: field("#cqLot") }; send("setAnalyte", f, "Edit " + a.name + " " + a.level + ": " + Object.keys(f).filter(k => f[k] !== "").map(k => k + " = " + f[k]).join(", ")); };
+      const pid2 = a ? (mapParam(a.name, c.map) || mapParam(a.code, c.map)) : null;
+      if ($("#cqToClinqc", el)) $("#cqToClinqc", el).onclick = () => { const pl = refPlan(a, pid2, BTI.settings.ranges); if (!pl.ok) return m2(pl.why); send("setAnalyte", { refLo: pl.here[0], refHi: pl.here[1] }, "Set the reference interval of " + a.name + " to " + pl.here[0] + "–" + pl.here[1] + " " + (a.unit || "")); };
+      if ($("#cqToHere", el)) $("#cqToHere", el).onclick = () => {
+        const pl = refPlan(a, pid2, BTI.settings.ranges); if (!pl.ok || !pl.clinqc) return m2(pl.why || "ClinQC has no interval."); if (!BTI.can("config")) return m2("Your role may not change settings.");
+        if (!confirm("Use ClinQC's reference interval " + pl.clinqc[0] + "–" + pl.clinqc[1] + " " + a.unit + " for " + (BTI.BY_ID[pid2].f) + " in this app (adults, both sexes)? You can edit it again in Settings.")) return m2("Cancelled.");
+        const o = (BTI.settings.ranges[pid2] = BTI.settings.ranges[pid2] || {}); o.r = pl.clinqc.slice(); o.M = pl.clinqc.slice(); o.F = pl.clinqc.slice(); BTI.saveSettings(); try { BTI.audit("clinqc.ref_to_app", pid2); } catch (e) {} m2("Done. Results now use ClinQC's interval for this test."); page(el);
+      };
       $("#cqSave", el).onclick = () => {
         const url = $("#cqUrl", el).value.trim(); try { new URL(url); } catch (e) { return msg("That address is not valid."); }
         const map = {}; $("#cqMap", el).value.split("\n").forEach(l => { const [k, v] = l.split("="); if (k && v && BTI.BY_ID[v.trim()]) map[k.trim()] = v.trim(); });
