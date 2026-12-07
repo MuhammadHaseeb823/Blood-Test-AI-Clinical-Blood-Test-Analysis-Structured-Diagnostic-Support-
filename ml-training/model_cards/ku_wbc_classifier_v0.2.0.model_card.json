@@ -213,6 +213,16 @@
    "wrong_answers_total": 2560
   },
   "caveat": "Single external dataset from one laboratory; not a clinical validation.",
-  "dataset_note": "Acevedo's paper states the dataset is 'intended to be used for research and educational purposes only' (Mendeley licence CC BY 4.0). Images are anonymised, from normal individuals; no ethics-approval statement is given. Used only as an outside test, not for training."
+  "dataset_note": "Acevedo's paper states the dataset is 'intended to be used for research and educational purposes only' (Mendeley licence CC BY 4.0). Images are anonymised, from normal individuals; no ethics-approval statement is given. Used only as an outside test, not for training.",
+  "error_analysis": {
+   "raw_13_class_accuracy": 0.7733,
+   "cells_called_blast": 698,
+   "cells_called_blast_share": 0.0473,
+   "cells_called_giant_platelet": 714,
+   "findings": [
+    "The pre-registered grouped score ignores the model's probability for classes that belong to no group (blast, giant platelet, platelet cluster), which flatters both models. Counting every one of the 13 classes, accuracy is lower.",
+    "See v0.3.0 card for the side-by-side error analysis; v0.2.0 is the better of the two on this outside set but still names only about 26% of erythroblasts correctly."
+   ]
+  }
  }
 }

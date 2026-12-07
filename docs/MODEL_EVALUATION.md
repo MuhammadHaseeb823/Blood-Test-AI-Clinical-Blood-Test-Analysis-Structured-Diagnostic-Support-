@@ -55,6 +55,12 @@ Outside test (Acevedo PBC, another scanner; classes compared in groups):
 
 Overall accuracy on groups 82.6% over 14,744 images. At threshold 0.703: keeps 69.0% at 94.7%; 539 of 2560 wrong answers still pass. Single external dataset from one laboratory; not a clinical validation.
 
+Error analysis (Acevedo, from the confusion counts):
+
+- The pre-registered grouped score ignores the model's probability for classes that belong to no group (blast, giant platelet, platelet cluster), which flatters both models. Counting every one of the 13 classes, accuracy is lower.
+- See v0.3.0 card for the side-by-side error analysis; v0.2.0 is the better of the two on this outside set but still names only about 26% of erythroblasts correctly.
+- Raw 13-class accuracy 0.7733; normal cells called blast 698.
+
 Known limits recorded in the card:
 
 - Trained on images from the listed datasets only: other microscopes, stains and laboratories are untested.
@@ -111,6 +117,15 @@ Outside test (Acevedo PBC, another scanner; classes compared in groups):
 Overall accuracy on groups 78.1% over 14,744 images. At threshold 0.759: keeps 61.2% at 85.2%; 1332 of 3232 wrong answers still pass. Single external dataset from one laboratory, normal cells only; ig mapping is imperfect (promyelocytes); not a clinical validation.
 
 Result: **v0.3.0 did WORSE than v0.2.0 on this outside set (accuracy 78.1% vs 82.6%). Better on lymphocyte, neutrophil, basophil; much worse on ig (49.6% vs 82.9%). Its referral threshold, set on internal validation, did not carry over: at 0.759 it keeps 61% of cells at 85.2% accuracy and 1332 of 3232 wrong answers still pass (v0.2.0: 605 of 2561 pass at 92.0% on kept).**
+
+Error analysis (Acevedo, from the confusion counts):
+
+- The pre-registered grouped score ignores the model's probability for classes that belong to no group (blast, giant platelet, platelet cluster), which flatters both models. Counting every one of the 13 classes, accuracy is lower.
+- Erythroblasts (1,551): 26.5% named correctly, 34.4% called giant platelet, 30.6% called lymphocyte. v0.2.0: 26.1% correct, 39.0% giant platelet, 14.5% lymphocyte. Both models fail on the same cells.
+- Immature granulocytes (2,895; Acevedo's group also holds promyelocytes, which neither model was trained on): v0.3.0 called 19.8% basophil and 14.9% blast; v0.2.0 6.5% and 11.8%. v0.2.0 names myelocytes far better (1,381 vs 326).
+- Normal cells called blast, all false alarms on this normal-cell set: 899 (6.1%) for v0.3.0, 698 (4.7%) for v0.2.0. Monocytes called blast: 192 vs 64.
+- Likely causes (not tested): different scanner, magnification and framing from the training data; Acevedo's erythroblast and immature-granulocyte classes are defined differently from the training labels. Training on more than one source, with stain and scale augmentation, would be the next experiment, with a third dataset kept for testing.
+- Raw 13-class accuracy 0.7296; normal cells called blast 899.
 
 Comparison with v0.2.0: Chosen by validation (val loss, val accuracy), not by test. Test, paired by patient: accuracy +1.5 to +2.8 points; macro-F1 difference -0.025 to +0.031 (no evidence of a difference). v0.3.0 is worse on rare classes (myelocyte recall 0.05 vs 0.27; platelet_cluster 0.52 vs 0.70; reactive_lymphocyte 0.54 vs 0.72) and better on lymphocyte and common classes.
 

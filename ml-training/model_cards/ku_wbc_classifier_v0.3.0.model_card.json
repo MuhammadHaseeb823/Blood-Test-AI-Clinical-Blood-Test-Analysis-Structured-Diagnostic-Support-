@@ -317,6 +317,19 @@
    "mcnemar_exact_p": "<0.000001 (image-level, no patient IDs: too optimistic)"
   },
   "caveat": "Single external dataset from one laboratory, normal cells only; ig mapping is imperfect (promyelocytes); not a clinical validation.",
-  "outcome": "v0.3.0 did WORSE than v0.2.0 on this outside set (accuracy 78.1% vs 82.6%). Better on lymphocyte, neutrophil, basophil; much worse on ig (49.6% vs 82.9%). Its referral threshold, set on internal validation, did not carry over: at 0.759 it keeps 61% of cells at 85.2% accuracy and 1332 of 3232 wrong answers still pass (v0.2.0: 605 of 2561 pass at 92.0% on kept)."
+  "outcome": "v0.3.0 did WORSE than v0.2.0 on this outside set (accuracy 78.1% vs 82.6%). Better on lymphocyte, neutrophil, basophil; much worse on ig (49.6% vs 82.9%). Its referral threshold, set on internal validation, did not carry over: at 0.759 it keeps 61% of cells at 85.2% accuracy and 1332 of 3232 wrong answers still pass (v0.2.0: 605 of 2561 pass at 92.0% on kept).",
+  "error_analysis": {
+   "raw_13_class_accuracy": 0.7296,
+   "cells_called_blast": 899,
+   "cells_called_blast_share": 0.061,
+   "cells_called_giant_platelet": 700,
+   "findings": [
+    "The pre-registered grouped score ignores the model's probability for classes that belong to no group (blast, giant platelet, platelet cluster), which flatters both models. Counting every one of the 13 classes, accuracy is lower.",
+    "Erythroblasts (1,551): 26.5% named correctly, 34.4% called giant platelet, 30.6% called lymphocyte. v0.2.0: 26.1% correct, 39.0% giant platelet, 14.5% lymphocyte. Both models fail on the same cells.",
+    "Immature granulocytes (2,895; Acevedo's group also holds promyelocytes, which neither model was trained on): v0.3.0 called 19.8% basophil and 14.9% blast; v0.2.0 6.5% and 11.8%. v0.2.0 names myelocytes far better (1,381 vs 326).",
+    "Normal cells called blast, all false alarms on this normal-cell set: 899 (6.1%) for v0.3.0, 698 (4.7%) for v0.2.0. Monocytes called blast: 192 vs 64.",
+    "Likely causes (not tested): different scanner, magnification and framing from the training data; Acevedo's erythroblast and immature-granulocyte classes are defined differently from the training labels. Training on more than one source, with stain and scale augmentation, would be the next experiment, with a third dataset kept for testing."
+   ]
+  }
  }
 }
