@@ -36,3 +36,7 @@ Each analyte: `name` (required), `code`, `instrument`, `level`, `lot`, `reagentL
 
 ## What this is not
 It is not a replacement for ClinQC or for your laboratory's QC procedures. It was tested against the real ClinQC Pro page with synthetic data only, and the Westgard re-check uses this app's rule settings. Do not use it for patient care.
+
+## Haematology (added 7 Dec 2026)
+
+ClinQC Pro now carries 16 full blood count presets (WBC, RBC, HGB, HCT, MCV, MCH, MCHC, RDW, PLT, MPV, NEUT%, LYMPH%, MONO%, EOS%, BASO%, RETIC%). BTI maps them by abbreviation (HGB to Hb, the percent differentials to their percent fields, the rest by identical id), so haematology QC now reaches the results page, not only the eight chemistry analytes listed above. Notes: the preset control means and SDs are illustrative; replace them with the assigned values of your control lot. TEa limits were written from recalled CLIA limits: verify them. Only QC status travels through the link, so units that differ between the two apps (for example HCT in % in ClinQC, L/L in BTI) do not matter.
