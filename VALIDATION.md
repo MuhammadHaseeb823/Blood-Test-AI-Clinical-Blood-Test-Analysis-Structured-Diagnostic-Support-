@@ -24,7 +24,7 @@ Plan fixed before the run (`tests/external_anerbc_cbc.js`, header). Data: the CB
 
 **Data findings (made after the first run, before any conclusion):** the 1,000 AneRBC-II reports are exact copies of the AneRBC-I reports, and 102 reports repeat another report's text, so 898 distinct reports are used (421 "anemic" group, 428 "healthy" group, 49 unreadable or without ranges). The first parser read only 62% of the files and was corrected for the formats found; definitions and labels were not changed.
 
-**Software check: passed.** Across 849 to 849 reports and 9 analytes, the app's low/normal/high flag equalled the report's own flag (value outside the range printed on the report) in every case (about 7,600 flags, 100%).
+**Software check: passed.** Across 584 to 849 reports per analyte (9 analytes), the app's low/normal/high flag equalled the report's own flag (value outside the range printed on the report) in every case (7,345 of 7,345 flags).
 
 **Agreement with the dataset group: not interpretable as diagnostic accuracy.** Giving the app each report's own range, "haemoglobin flagged low" matched the anemic group with sensitivity 68% (95% CI 64 to 72) and specificity 51% (46 to 55); adding low MCV or MCH gave 88% and 38%. The reason is the label, not the software: in the dataset's "healthy" group the median Hb is 11.6 g/dL and 53% of reports have Hb below 12 g/dL (anemic group: median 10.05). So the group names do not describe the blood counts, and many "false positives" are correct low-Hb flags. Intervals are report-level (no patient IDs) and too narrow. The reports look paediatric and age/sex are not given, so default adult ranges (second set of rows in the JSON) are not appropriate for them.
 
