@@ -263,13 +263,14 @@
    ]
   },
   "referral": "Referral threshold 0.759, fixed on validation: keeps 91.3% of test cells at 97.6% accuracy; 129 of 336 errors still pass.",
-  "outside": "Not done for this version (the Acevedo download failed). v0.2.0 is the externally checked version.",
+  "outside": "Acevedo outside test (6 Dec 2026): 78.1% on 7 groups, WORSE than v0.2.0 (82.6%); immature granulocytes 49.6% vs 82.9%; referral at 0.759 kept 61% at 85.2% accuracy, 1332 of 3232 errors still pass. Internal gains did not carry over.",
   "limits": [
-   "Single training source (KU-Optofil, one lab); no outside-lab test exists for this version.",
+   "Single training source (KU-Optofil, one lab); the one outside test (Acevedo) was worse than v0.2.0.",
    "Rare classes are unreliable: myelocyte recall 4.5% (22 test cells), metamyelocyte F1 0.28, band neutrophil precision 0.24, platelet_cluster and reactive_lymphocyte recall about 50%.",
    "Blast and erythroblast results rest on 3 and 2 test patients; the patient-level macro-F1 range is wide (0.56 to 0.72).",
    "With referral at 0.759, 129 of 336 test errors still pass.",
-   "Research only; not validated for clinical use; not for diagnosis."
+   "Research only; not validated for clinical use; not for diagnosis.",
+   "Outside test (Acevedo, 6 Dec 2026): accuracy on 7 groups 78.1%, below v0.2.0 (82.6%); immature granulocyte group 49.6% vs 82.9%; erythroblasts 36%. Internal test gains did not carry over to another scanner."
   ],
   "onnx_sha256": "fd45bbdb0a54ef3efaf330253e686094c0b7499183be7267c4bcdc6a34bfe765",
   "onnx_bytes": 16086809

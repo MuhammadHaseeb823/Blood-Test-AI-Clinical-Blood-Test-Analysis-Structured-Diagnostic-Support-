@@ -34,7 +34,7 @@ export scripts follow the standard PyTorch API but need your GPU/CPU run and you
 
 
 ## Status of trained models (read before using anything)
-* `ku_wbc_classifier` v0.2.0 (externally checked on Acevedo) and v0.3.0 (clean retrain, higher accuracy, worse on rare classes, NOT externally checked): research only. Trained on KU-Optofil (CC BY 4.0). See the model card `known_limits` and `external_validation` fields: it is weak on erythroblasts and rare granulocyte stages and was tested on one outside dataset only.
+* `ku_wbc_classifier` v0.2.0 (externally checked on Acevedo) and v0.3.0 (clean retrain, higher internal accuracy, worse on rare classes, and WORSE than v0.2.0 on Acevedo: 78.1% vs 82.6%): research only. Trained on KU-Optofil (CC BY 4.0). See the model card `known_limits` and `external_validation` fields: it is weak on erythroblasts and rare granulocyte stages and was tested on one outside dataset only.
 * Datasets used and not used are recorded in `dataset_register.csv`; only rows with licence_verified = YES may be used. Step-by-step instructions: `GUIDE_DOWNLOAD_AND_TRAIN.md`.
 * `rbc_shape_classifier` (research only): trained on Elsafty RBC (CC BY 4.0, Licence line confirmed on the Figshare record page 5 Dec 2026). 7 classes, slide-level split, internal test accuracy 97.9% on 4 unseen slides from the same lab. Not tested on any other scanner or disease. See its model card `known_limits`.
 

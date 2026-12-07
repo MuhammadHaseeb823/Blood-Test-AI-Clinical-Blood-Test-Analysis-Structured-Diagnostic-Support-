@@ -8,7 +8,7 @@
   const LIM = { analytes: 200, points: 2000, text: 120 };
   const STATUS = { in_control: "ok", warning: "warn", rejected: "crit", no_data: "na" };
   /* ClinQC Pro (biochemistry) names and abbreviations that mean the same test as a field here; the user map overrides these */
-  const DEFAULT_MAP = { "Bilirubin (Total)": "bili", TBIL: "bili", "Uric Acid": "uric", UA: "uric", Iron: "iron", FE: "iron", "Calcium (Total)": "ca", CA: "ca", CREAT: "creat", UREA: "urea", ALP: "alp", LDH: "ldh" };
+  const DEFAULT_MAP = { "Bilirubin (Total)": "bili", TBIL: "bili", "Uric Acid": "uric", UA: "uric", Iron: "iron", FE: "iron", "Calcium (Total)": "ca", CA: "ca", CREAT: "creat", UREA: "urea", ALP: "alp", LDH: "ldh", HGB: "hb", "NEUT%": "neup", "LYMPH%": "lymp", "MONO%": "monp", "EOS%": "eosp", "BASO%": "basp", "RETIC%": "retp" };
   const DEFAULT = { enabled: false, url: "https://muhammadhaseeb823.github.io/Clinqc-Pro/", staleHours: 24, confirmSave: false, map: {} };
   const cfg = () => Object.assign({}, DEFAULT, (BTI.settings && BTI.settings.clinqc) || {});
   const str = (x, n) => (typeof x === "string" ? x : x == null ? "" : String(x)).slice(0, n || LIM.text);
