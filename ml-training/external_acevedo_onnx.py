@@ -91,8 +91,12 @@ def main():
                 k = int(ok[idx].sum()); lo, hi = wilson(k, len(idx))
                 per[g] = dict(n=len(idx), sensitivity=round(k / len(idx), 3), ci95=[round(lo, 3), round(hi, 3)],
                               most_common_wrong=sorted({p: sum(pred[i] == p for i in idx) for p in set(pred[i] for i in idx) if p != g}.items(), key=lambda kv: -kv[1])[:2])
+        raw = Pm.argmax(1); conf = {}
+        for g in names:   # what the model said, in its own 13 classes, for every true group (added 7 Dec 2026 for the error analysis; not part of the pre-registered endpoints)
+            idx = [i for i, t in enumerate(truth) if t == g]
+            if idx: conf[g] = {CLASSES[c]: int((raw[idx] == c).sum()) for c in range(len(CLASSES)) if (raw[idx] == c).any()}
         lo, hi = wilson(int(ok.sum()), len(ok))
-        res[m] = dict(overall_accuracy=round(float(ok.mean()), 4), overall_ci95=[round(lo, 4), round(hi, 4)],
+        res[m] = dict(raw_confusion=conf, overall_accuracy=round(float(ok.mean()), 4), overall_ci95=[round(lo, 4), round(hi, 4)],
                       macro_mean_sensitivity=round(float(np.mean([v["sensitivity"] for v in per.values()])), 4), per_group=per,
                       referral=dict(threshold=thr, kept_share=round(float(keep.mean()), 3), kept_accuracy=round(float(ok[keep].mean()), 4) if keep.any() else None,
                                     wrong_but_kept=int((~ok & keep).sum()), wrong_total=int((~ok).sum())))
@@ -111,6 +115,10 @@ def main():
             print(f"{g:14s}{res['v0.3.0']['per_group'][g]['n']:7d}  {res['v0.3.0']['per_group'][g]['sensitivity']:12.3f}  {res['v0.2.0']['per_group'][g]['sensitivity']:12.3f}")
     for m in MODELS:
         r = res[m]; print(f"{m}: accuracy {r['overall_accuracy']} {r['overall_ci95']}  macro-sens {r['macro_mean_sensitivity']}  referral kept {r['referral']['kept_share']} at accuracy {r['referral']['kept_accuracy']}; wrong but kept {r['referral']['wrong_but_kept']} of {r['referral']['wrong_total']}")
+    print("\nWHAT EACH MODEL SAID (true group -> its own class: count)")
+    for m in MODELS:
+        print(m)
+        for g, row in res[m]["raw_confusion"].items(): print("  ", g, "->", ", ".join(f"{k}: {v}" for k, v in sorted(row.items(), key=lambda kv: -kv[1])))
     pr = res["paired_v030_vs_v020"]; print(f"paired: only v0.3.0 right {pr['only_v030_right']}, only v0.2.0 right {pr['only_v020_right']}, McNemar exact p {pr['mcnemar_exact_p']}")
 
 
