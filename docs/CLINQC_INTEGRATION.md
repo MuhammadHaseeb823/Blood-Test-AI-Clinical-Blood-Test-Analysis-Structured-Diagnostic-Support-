@@ -1,6 +1,6 @@
-# ClinQC Pro link (read-only background integration)
+# ClinQC Pro link (two-way background integration)
 
-ClinQC Pro stays the master QC record. Blood Test Insight only **reads** a status message from it and shows it next to results. It never writes to ClinQC and never decides that a result is safe to report.
+ClinQC Pro stays the master QC record. Blood Test Insight **reads** its status and shows it next to results, and, only after the person confirms in a dialog, can **write two kinds of change** into it: add one QC result, or edit an existing analyte. It never deletes anything, never creates an analyte, and never decides that a result is safe to report.
 
 ## How it works
 Both are browser apps. Blood Test Insight opens ClinQC in a hidden frame and sends one message (`clinqc:status`). A small bridge file inside ClinQC answers with the current QC state. Blood Test Insight checks the answer, caches it, and uses it to:
@@ -30,7 +30,7 @@ Each analyte: `name` (required), `code`, `instrument`, `level`, `lot`, `reagentL
 ## Safety and security
 - Only the configured ClinQC address is trusted. Replies from another origin or window are ignored. The bridge only answers listed origins.
 - Replies are validated: wrong version, missing time, unknown status or oversize data are rejected or dropped (limits: 200 analytes, 2,000 points each). Text is escaped before display.
-- Offline mode blocks the link. Read-only: the bridge accepts no commands.
+- Offline mode blocks the link. The bridge accepts exactly three messages (below) and nothing else; it ignores any other message.
 - Analytes are matched to result fields by exact name or code, or by your own mapping. An unmapped analyte raises no warning, so check the mapping table on the ClinQC link page.
 - A cached status goes stale. The warning on results says how old it is.
 
@@ -50,3 +50,20 @@ What is sourced and what is not:
 ## Two-way link
 
 BTI opens ClinQC from the ClinQC link page ("Open ClinQC Pro"); ClinQC opens BTI from its sidebar ("Blood Test Insight"). Both are plain links that open in a new tab. Data flows one way only: ClinQC answers read-only status questions from BTI; nothing is sent from BTI to ClinQC.
+
+## Protocol v1 additions (writes)
+
+Both go through the same hidden frame, the same origin and window checks, and need the role that may change settings. The reply is `{source:"clinqc-bridge", type:"clinqc:result", id, version:1, request, ok, error, detail}`.
+
+| Message | Fields | What ClinQC does |
+|---|---|---|
+| `clinqc:addRun` | `code` or `name`, `level`, `value` (number), `date` (ISO, optional) | Finds exactly one analyte, requires that level to have a target mean and SD above zero, scores the result with ClinQC's own pipeline (z-score, EWMA, isolation forest, one-class SVM, Westgard), stores the alerts, saves, and tags the run "Blood Test Insight". Reply `detail`: `z`, `rules`, `alerts`. |
+| `clinqc:setAnalyte` | `code` or `name`; any of `refLo`, `refHi`, `tea` (0 to 100), `lot` (60 characters), `levels{<level>:{mean,sd}}` | Validates every number (lower limit below upper, mean and SD above zero), changes only those fields, appends a short "Edited from Blood Test Insight" line to the analyte's notes, saves. Reply `detail.changed`. |
+
+Status messages now also carry `unit`, `refLo`, `refHi` and `tea` for each analyte.
+
+Safety: ClinQC reloads its saved data just before a write, saves with its own `saveDB()`, and tells other open ClinQC tabs (BroadcastChannel) to reload so a stale tab cannot overwrite the change. If ClinQC is not signed in in that browser the write is refused with a clear message. Values are bounded (result within +-1,000,000). A QC result sent here is a real record in ClinQC: enter only results you would enter there.
+
+## Reference intervals both ways
+
+The ClinQC link page compares ClinQC's interval with this app's for the selected analyte. "Use ClinQC's interval in this app" writes it into this app's own range overrides (Settings can still edit it); "Send this app's interval to ClinQC" edits ClinQC. Copying is offered only when the units are the same and this app's interval does not depend on sex; otherwise the page says why and you edit it by hand in either app. Use your own laboratory's intervals: the OHSU values in the ClinQC presets are only a cited starting point.
