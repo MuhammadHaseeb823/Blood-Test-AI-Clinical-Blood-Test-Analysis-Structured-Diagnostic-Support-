@@ -270,7 +270,8 @@
    "Blast and erythroblast results rest on 3 and 2 test patients; the patient-level macro-F1 range is wide (0.56 to 0.72).",
    "With referral at 0.759, 129 of 336 test errors still pass.",
    "Research only; not validated for clinical use; not for diagnosis.",
-   "Outside test (Acevedo, 6 Dec 2026): accuracy on 7 groups 78.1%, below v0.2.0 (82.6%); immature granulocyte group 49.6% vs 82.9%; erythroblasts 36%. Internal test gains did not carry over to another scanner."
+   "Outside test (Acevedo, 6 Dec 2026): accuracy on 7 groups 78.1%, below v0.2.0 (82.6%); immature granulocyte group 49.6% vs 82.9%; erythroblasts 36%. Internal test gains did not carry over to another scanner.",
+   "Outside test 2 (MLL23, 8 Dec 2026): accuracy on 11 classes 41.3% (v0.3.0) / 37.2% (v0.2.0). The two outside tests disagree on which version is better, so neither version is recommended on images from a new source."
   ],
   "onnx_sha256": "fd45bbdb0a54ef3efaf330253e686094c0b7499183be7267c4bcdc6a34bfe765",
   "onnx_bytes": 16086809
@@ -426,7 +427,8 @@
    "On the external set, erythroblasts were found only 36% of the time (many called lymphocyte): do not rely on this class.",
    "Immature-granulocyte calls were right about 80% of the time on the external set (mature cells are sometimes over-called as immature).",
    "Mature cell types scored about 89.5% on the external set before referral; internal test accuracy was 92.1%.",
-   "Blast and erythroblast results rest on 3 and 2 test patients respectively; rare classes (myelocyte, metamyelocyte, band neutrophil, reactive lymphocyte) are weak."
+   "Blast and erythroblast results rest on 3 and 2 test patients respectively; rare classes (myelocyte, metamyelocyte, band neutrophil, reactive lymphocyte) are weak.",
+   "Outside test 2 (MLL23, 8 Dec 2026): accuracy on 11 classes 41.3% (v0.3.0) / 37.2% (v0.2.0). The two outside tests disagree on which version is better, so neither version is recommended on images from a new source."
   ],
   "onnx_sha256": "9032879be7db66f5487d7acde9b26a79cf0815a92d90570e4e6f9628af9a32d7",
   "onnx_bytes": 16086809

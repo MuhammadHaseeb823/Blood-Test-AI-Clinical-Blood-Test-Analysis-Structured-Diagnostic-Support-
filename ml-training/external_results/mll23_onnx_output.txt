@@ -1,0 +1,584 @@
+basophil 147 MB
+eosinophil 560 MB
+lymphocyte 1313 MB
+lymphocyte_reactive 8 MB
+monocyte 615 MB
+myeloblast 2069 MB
+metamyelocyte 107 MB
+myelocyte 176 MB
+neutrophil_band 159 MB
+neutrophil_segmented 1753 MB
+normoblast 375 MB
+promyelocyte 184 MB
+classes missing: [] | images available: {'basophil': 616, 'eosinophil': 2448, 'lymphocyte': 5532, 'lymphocyte_reactive': 33, 'monocyte': 2510, 'myeloblast': 8606, 'metamyelocyte': 483, 'myelocyte': 747, 'neutrophil_band': 687, 'neutrophil_segmented': 7170, 'normoblast': 2071, 'promyelocyte': 745} | used: 12311
+done 64 of 12311
+done 1344 of 12311
+done 2624 of 12311
+done 3904 of 12311
+done 5184 of 12311
+done 6464 of 12311
+done 7744 of 12311
+done 9024 of 12311
+done 10304 of 12311
+done 11584 of 12311
+
+RESULTS (image-level intervals only; disease-heavy set; research only)
+class                      n    v0.3.0    v0.2.0
+basophil                 616     0.919     0.792
+eosinophil              1500     0.258     0.514
+lymphocyte              1500     0.455     0.436
+lymphocyte_reactive       33     0.394     0.303
+monocyte                1500     0.231     0.141
+myeloblast              1500     0.878     0.580
+metamyelocyte            483     0.540     0.573
+myelocyte                747     0.120     0.139
+neutrophil_band          687     0.231     0.022
+neutrophil_segmented    1500     0.245     0.081
+normoblast              1500     0.389     0.518
+v0.3.0: accuracy 0.4126 [0.4036, 0.4216]  macro-sens 0.4236  normal cells called blast 1182 of 7303  referral kept 0.518 at 0.4852; wrong but kept 3084 of 6794
+v0.2.0: accuracy 0.3718 [0.363, 0.3806]  macro-sens 0.3726  normal cells called blast 660 of 7303  referral kept 0.527 at 0.3877; wrong but kept 3730 of 7266
+
+WHAT EACH MODEL SAID (MLL23 class -> model class: count)
+v0.3.0
+   basophil -> basophil: 566, eosinophil: 42, erythroblast: 3, blast: 2, platelet_cluster: 2, giant_platelet: 1
+   eosinophil -> basophil: 1057, eosinophil: 387, blast: 28, giant_platelet: 8, platelet_cluster: 6, metamyelocyte: 5
+   lymphocyte -> blast: 630, reactive_lymphocyte: 393, lymphocyte: 290, basophil: 124, eosinophil: 32, giant_platelet: 19
+   lymphocyte_reactive -> blast: 13, reactive_lymphocyte: 13, basophil: 6, eosinophil: 1
+   monocyte -> blast: 497, monocyte: 346, eosinophil: 198, reactive_lymphocyte: 178, basophil: 161, metamyelocyte: 58
+   myeloblast -> blast: 1317, metamyelocyte: 57, reactive_lymphocyte: 45, eosinophil: 32, basophil: 26, giant_platelet: 5
+   metamyelocyte -> metamyelocyte: 261, myelocyte: 80, basophil: 67, eosinophil: 37, reactive_lymphocyte: 14, band_neutrophil: 9
+   myelocyte -> basophil: 276, metamyelocyte: 254, myelocyte: 90, blast: 68, eosinophil: 53, reactive_lymphocyte: 3
+   neutrophil_band -> eosinophil: 234, band_neutrophil: 159, metamyelocyte: 148, basophil: 44, segmented_neutrophil: 22, reactive_lymphocyte: 21
+   neutrophil_segmented -> eosinophil: 734, segmented_neutrophil: 367, basophil: 223, band_neutrophil: 75, platelet_cluster: 32, metamyelocyte: 20
+   normoblast -> lymphocyte: 596, erythroblast: 583, giant_platelet: 103, reactive_lymphocyte: 94, eosinophil: 66, blast: 40
+   promyelocyte -> blast: 307, basophil: 184, metamyelocyte: 152, myelocyte: 54, eosinophil: 37, reactive_lymphocyte: 6
+v0.2.0
+   basophil -> basophil: 488, eosinophil: 118, blast: 3, erythroblast: 3, platelet_cluster: 3, myelocyte: 1
+   eosinophil -> eosinophil: 771, basophil: 689, blast: 20, metamyelocyte: 7, erythroblast: 5, platelet_cluster: 4
+   lymphocyte -> reactive_lymphocyte: 367, eosinophil: 338, blast: 329, lymphocyte: 287, basophil: 114, erythroblast: 42
+   lymphocyte_reactive -> blast: 10, eosinophil: 10, reactive_lymphocyte: 10, basophil: 3
+   monocyte -> eosinophil: 739, blast: 292, monocyte: 212, reactive_lymphocyte: 102, basophil: 77, metamyelocyte: 46
+   myeloblast -> blast: 870, eosinophil: 535, reactive_lymphocyte: 45, metamyelocyte: 18, basophil: 12, monocyte: 7
+   metamyelocyte -> metamyelocyte: 277, myelocyte: 109, eosinophil: 60, basophil: 31, blast: 3, giant_platelet: 1
+   myelocyte -> metamyelocyte: 311, eosinophil: 162, basophil: 108, myelocyte: 104, blast: 62
+   neutrophil_band -> eosinophil: 341, metamyelocyte: 258, myelocyte: 20, band_neutrophil: 15, basophil: 15, monocyte: 15
+   neutrophil_segmented -> eosinophil: 1046, basophil: 215, segmented_neutrophil: 122, platelet_cluster: 37, metamyelocyte: 36, monocyte: 27
+   normoblast -> erythroblast: 777, lymphocyte: 213, eosinophil: 171, giant_platelet: 153, reactive_lymphocyte: 92, blast: 31
+   promyelocyte -> blast: 258, metamyelocyte: 202, eosinophil: 186, basophil: 57, myelocyte: 41, monocyte: 1
+paired: only v0.3.0 right 1523, only v0.2.0 right 1051, McNemar exact p 0.0
+{
+  "n_images": 12311,
+  "available": {
+    "basophil": 616,
+    "eosinophil": 2448,
+    "lymphocyte": 5532,
+    "lymphocyte_reactive": 33,
+    "monocyte": 2510,
+    "myeloblast": 8606,
+    "metamyelocyte": 483,
+    "myelocyte": 747,
+    "neutrophil_band": 687,
+    "neutrophil_segmented": 7170,
+    "normoblast": 2071,
+    "promyelocyte": 745
+  },
+  "classes_missing": [],
+  "cap": 1500,
+  "image_level_intervals_only": true,
+  "v0.3.0": {
+    "overall_accuracy_scored": 0.4126,
+    "overall_ci95": [
+      0.4036,
+      0.4216
+    ],
+    "macro_mean_sensitivity": 0.4236,
+    "per_class": {
+      "basophil": {
+        "n": 616,
+        "sensitivity": 0.919,
+        "ci95": [
+          0.895,
+          0.938
+        ]
+      },
+      "eosinophil": {
+        "n": 1500,
+        "sensitivity": 0.258,
+        "ci95": [
+          0.236,
+          0.281
+        ]
+      },
+      "lymphocyte": {
+        "n": 1500,
+        "sensitivity": 0.455,
+        "ci95": [
+          0.43,
+          0.481
+        ]
+      },
+      "lymphocyte_reactive": {
+        "n": 33,
+        "sensitivity": 0.394,
+        "ci95": [
+          0.247,
+          0.563
+        ]
+      },
+      "monocyte": {
+        "n": 1500,
+        "sensitivity": 0.231,
+        "ci95": [
+          0.21,
+          0.253
+        ]
+      },
+      "myeloblast": {
+        "n": 1500,
+        "sensitivity": 0.878,
+        "ci95": [
+          0.86,
+          0.894
+        ]
+      },
+      "metamyelocyte": {
+        "n": 483,
+        "sensitivity": 0.54,
+        "ci95": [
+          0.496,
+          0.584
+        ]
+      },
+      "myelocyte": {
+        "n": 747,
+        "sensitivity": 0.12,
+        "ci95": [
+          0.099,
+          0.146
+        ]
+      },
+      "neutrophil_band": {
+        "n": 687,
+        "sensitivity": 0.231,
+        "ci95": [
+          0.201,
+          0.264
+        ]
+      },
+      "neutrophil_segmented": {
+        "n": 1500,
+        "sensitivity": 0.245,
+        "ci95": [
+          0.224,
+          0.267
+        ]
+      },
+      "normoblast": {
+        "n": 1500,
+        "sensitivity": 0.389,
+        "ci95": [
+          0.364,
+          0.414
+        ]
+      }
+    },
+    "raw_confusion": {
+      "basophil": {
+        "basophil": 566,
+        "blast": 2,
+        "eosinophil": 42,
+        "erythroblast": 3,
+        "giant_platelet": 1,
+        "platelet_cluster": 2
+      },
+      "eosinophil": {
+        "basophil": 1057,
+        "blast": 28,
+        "eosinophil": 387,
+        "erythroblast": 4,
+        "giant_platelet": 8,
+        "lymphocyte": 1,
+        "metamyelocyte": 5,
+        "monocyte": 1,
+        "myelocyte": 2,
+        "platelet_cluster": 6,
+        "segmented_neutrophil": 1
+      },
+      "lymphocyte": {
+        "band_neutrophil": 1,
+        "basophil": 124,
+        "blast": 630,
+        "eosinophil": 32,
+        "erythroblast": 2,
+        "giant_platelet": 19,
+        "lymphocyte": 290,
+        "metamyelocyte": 7,
+        "platelet_cluster": 2,
+        "reactive_lymphocyte": 393
+      },
+      "lymphocyte_reactive": {
+        "basophil": 6,
+        "blast": 13,
+        "eosinophil": 1,
+        "reactive_lymphocyte": 13
+      },
+      "monocyte": {
+        "band_neutrophil": 12,
+        "basophil": 161,
+        "blast": 497,
+        "eosinophil": 198,
+        "giant_platelet": 30,
+        "lymphocyte": 1,
+        "metamyelocyte": 58,
+        "monocyte": 346,
+        "myelocyte": 10,
+        "platelet_cluster": 6,
+        "reactive_lymphocyte": 178,
+        "segmented_neutrophil": 3
+      },
+      "myeloblast": {
+        "basophil": 26,
+        "blast": 1317,
+        "eosinophil": 32,
+        "erythroblast": 3,
+        "giant_platelet": 5,
+        "lymphocyte": 5,
+        "metamyelocyte": 57,
+        "monocyte": 2,
+        "myelocyte": 5,
+        "platelet_cluster": 3,
+        "reactive_lymphocyte": 45
+      },
+      "metamyelocyte": {
+        "band_neutrophil": 9,
+        "basophil": 67,
+        "blast": 7,
+        "eosinophil": 37,
+        "giant_platelet": 5,
+        "metamyelocyte": 261,
+        "monocyte": 3,
+        "myelocyte": 80,
+        "reactive_lymphocyte": 14
+      },
+      "myelocyte": {
+        "basophil": 276,
+        "blast": 68,
+        "eosinophil": 53,
+        "giant_platelet": 1,
+        "metamyelocyte": 254,
+        "monocyte": 2,
+        "myelocyte": 90,
+        "reactive_lymphocyte": 3
+      },
+      "neutrophil_band": {
+        "band_neutrophil": 159,
+        "basophil": 44,
+        "blast": 19,
+        "eosinophil": 234,
+        "giant_platelet": 9,
+        "metamyelocyte": 148,
+        "monocyte": 18,
+        "myelocyte": 13,
+        "reactive_lymphocyte": 21,
+        "segmented_neutrophil": 22
+      },
+      "neutrophil_segmented": {
+        "band_neutrophil": 75,
+        "basophil": 223,
+        "blast": 6,
+        "eosinophil": 734,
+        "erythroblast": 2,
+        "giant_platelet": 14,
+        "lymphocyte": 4,
+        "metamyelocyte": 20,
+        "monocyte": 8,
+        "platelet_cluster": 32,
+        "reactive_lymphocyte": 15,
+        "segmented_neutrophil": 367
+      },
+      "normoblast": {
+        "band_neutrophil": 1,
+        "basophil": 3,
+        "blast": 40,
+        "eosinophil": 66,
+        "erythroblast": 583,
+        "giant_platelet": 103,
+        "lymphocyte": 596,
+        "metamyelocyte": 8,
+        "monocyte": 1,
+        "platelet_cluster": 4,
+        "reactive_lymphocyte": 94,
+        "segmented_neutrophil": 1
+      },
+      "promyelocyte": {
+        "basophil": 184,
+        "blast": 307,
+        "eosinophil": 37,
+        "giant_platelet": 1,
+        "metamyelocyte": 152,
+        "monocyte": 4,
+        "myelocyte": 54,
+        "reactive_lymphocyte": 6
+      }
+    },
+    "normal_cells_called_blast": {
+      "count": 1182,
+      "of": 7303,
+      "share": 0.1619
+    },
+    "referral": {
+      "threshold": 0.759,
+      "kept_share_scored": 0.518,
+      "kept_accuracy": 0.4852,
+      "wrong_but_kept": 3084,
+      "wrong_total": 6794
+    }
+  },
+  "v0.2.0": {
+    "overall_accuracy_scored": 0.3718,
+    "overall_ci95": [
+      0.363,
+      0.3806
+    ],
+    "macro_mean_sensitivity": 0.3726,
+    "per_class": {
+      "basophil": {
+        "n": 616,
+        "sensitivity": 0.792,
+        "ci95": [
+          0.758,
+          0.822
+        ]
+      },
+      "eosinophil": {
+        "n": 1500,
+        "sensitivity": 0.514,
+        "ci95": [
+          0.489,
+          0.539
+        ]
+      },
+      "lymphocyte": {
+        "n": 1500,
+        "sensitivity": 0.436,
+        "ci95": [
+          0.411,
+          0.461
+        ]
+      },
+      "lymphocyte_reactive": {
+        "n": 33,
+        "sensitivity": 0.303,
+        "ci95": [
+          0.174,
+          0.473
+        ]
+      },
+      "monocyte": {
+        "n": 1500,
+        "sensitivity": 0.141,
+        "ci95": [
+          0.125,
+          0.16
+        ]
+      },
+      "myeloblast": {
+        "n": 1500,
+        "sensitivity": 0.58,
+        "ci95": [
+          0.555,
+          0.605
+        ]
+      },
+      "metamyelocyte": {
+        "n": 483,
+        "sensitivity": 0.573,
+        "ci95": [
+          0.529,
+          0.617
+        ]
+      },
+      "myelocyte": {
+        "n": 747,
+        "sensitivity": 0.139,
+        "ci95": [
+          0.116,
+          0.166
+        ]
+      },
+      "neutrophil_band": {
+        "n": 687,
+        "sensitivity": 0.022,
+        "ci95": [
+          0.013,
+          0.036
+        ]
+      },
+      "neutrophil_segmented": {
+        "n": 1500,
+        "sensitivity": 0.081,
+        "ci95": [
+          0.069,
+          0.096
+        ]
+      },
+      "normoblast": {
+        "n": 1500,
+        "sensitivity": 0.518,
+        "ci95": [
+          0.493,
+          0.543
+        ]
+      }
+    },
+    "raw_confusion": {
+      "basophil": {
+        "basophil": 488,
+        "blast": 3,
+        "eosinophil": 118,
+        "erythroblast": 3,
+        "myelocyte": 1,
+        "platelet_cluster": 3
+      },
+      "eosinophil": {
+        "basophil": 689,
+        "blast": 20,
+        "eosinophil": 771,
+        "erythroblast": 5,
+        "giant_platelet": 1,
+        "lymphocyte": 1,
+        "metamyelocyte": 7,
+        "myelocyte": 1,
+        "platelet_cluster": 4,
+        "reactive_lymphocyte": 1
+      },
+      "lymphocyte": {
+        "basophil": 114,
+        "blast": 329,
+        "eosinophil": 338,
+        "erythroblast": 42,
+        "giant_platelet": 5,
+        "lymphocyte": 287,
+        "metamyelocyte": 7,
+        "monocyte": 2,
+        "myelocyte": 3,
+        "platelet_cluster": 6,
+        "reactive_lymphocyte": 367
+      },
+      "lymphocyte_reactive": {
+        "basophil": 3,
+        "blast": 10,
+        "eosinophil": 10,
+        "reactive_lymphocyte": 10
+      },
+      "monocyte": {
+        "band_neutrophil": 1,
+        "basophil": 77,
+        "blast": 292,
+        "eosinophil": 739,
+        "erythroblast": 1,
+        "giant_platelet": 2,
+        "lymphocyte": 1,
+        "metamyelocyte": 46,
+        "monocyte": 212,
+        "myelocyte": 25,
+        "platelet_cluster": 2,
+        "reactive_lymphocyte": 102
+      },
+      "myeloblast": {
+        "basophil": 12,
+        "blast": 870,
+        "eosinophil": 535,
+        "erythroblast": 4,
+        "giant_platelet": 1,
+        "lymphocyte": 2,
+        "metamyelocyte": 18,
+        "monocyte": 7,
+        "myelocyte": 1,
+        "platelet_cluster": 5,
+        "reactive_lymphocyte": 45
+      },
+      "metamyelocyte": {
+        "basophil": 31,
+        "blast": 3,
+        "eosinophil": 60,
+        "giant_platelet": 1,
+        "metamyelocyte": 277,
+        "monocyte": 1,
+        "myelocyte": 109,
+        "reactive_lymphocyte": 1
+      },
+      "myelocyte": {
+        "basophil": 108,
+        "blast": 62,
+        "eosinophil": 162,
+        "metamyelocyte": 311,
+        "myelocyte": 104
+      },
+      "neutrophil_band": {
+        "band_neutrophil": 15,
+        "basophil": 15,
+        "blast": 13,
+        "eosinophil": 341,
+        "metamyelocyte": 258,
+        "monocyte": 15,
+        "myelocyte": 20,
+        "reactive_lymphocyte": 1,
+        "segmented_neutrophil": 9
+      },
+      "neutrophil_segmented": {
+        "band_neutrophil": 7,
+        "basophil": 215,
+        "blast": 3,
+        "eosinophil": 1046,
+        "erythroblast": 1,
+        "giant_platelet": 1,
+        "metamyelocyte": 36,
+        "monocyte": 27,
+        "myelocyte": 2,
+        "platelet_cluster": 37,
+        "reactive_lymphocyte": 3,
+        "segmented_neutrophil": 122
+      },
+      "normoblast": {
+        "band_neutrophil": 4,
+        "basophil": 29,
+        "blast": 31,
+        "eosinophil": 171,
+        "erythroblast": 777,
+        "giant_platelet": 153,
+        "lymphocyte": 213,
+        "metamyelocyte": 5,
+        "monocyte": 2,
+        "platelet_cluster": 20,
+        "reactive_lymphocyte": 92,
+        "segmented_neutrophil": 3
+      },
+      "promyelocyte": {
+        "basophil": 57,
+        "blast": 258,
+        "eosinophil": 186,
+        "metamyelocyte": 202,
+        "monocyte": 1,
+        "myelocyte": 41
+      }
+    },
+    "normal_cells_called_blast": {
+      "count": 660,
+      "of": 7303,
+      "share": 0.0904
+    },
+    "referral": {
+      "threshold": 0.703,
+      "kept_share_scored": 0.527,
+      "kept_accuracy": 0.3877,
+      "wrong_but_kept": 3730,
+      "wrong_total": 7266
+    }
+  },
+  "paired_v030_vs_v020": {
+    "only_v030_right": 1523,
+    "only_v020_right": 1051,
+    "both_right": 3249,
+    "both_wrong": 5743,
+    "mcnemar_exact_p": 0.0

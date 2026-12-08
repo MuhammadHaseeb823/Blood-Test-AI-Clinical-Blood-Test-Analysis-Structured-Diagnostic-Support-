@@ -55,10 +55,18 @@ Outside test (Acevedo PBC, another scanner; classes compared in groups):
 
 Overall accuracy on groups 82.6% over 14,744 images. At threshold 0.703: keeps 69.0% at 94.7%; 539 of 2560 wrong answers still pass. Single external dataset from one laboratory; not a clinical validation.
 
+Second outside test: **MLL23 (Boushehri et al.** (2026-12-08, 12311 images): **FAILED on this source: both versions are right on only about 4 in 10 cells. v0.3.0 41.3% vs v0.2.0 37.2% (the opposite order to the Acevedo test); paired only-v0.3.0-right 1,523 vs only-v0.2.0-right 1,051.**
+- Accuracy 0.3718 [0.363, 0.3806], macro sensitivity 0.3726; normal cells called blast 660 of 7,303 (9.0%); referral kept 52.7% at 38.8% accuracy; 3,730 of 7,266 wrong answers still pass.
+- Eosinophils (1,500): v0.3.0 called 70.5% basophil, v0.2.0 45.9%; right in 25.8% and 51.4%.
+- Segmented neutrophils (1,500): right in only 24.5% (v0.3.0) and 8.1% (v0.2.0); most called eosinophil or basophil.
+- Monocytes right in 23.1% and 14.1%; lymphocytes right in 45.5% and 43.6%, many called blast (v0.3.0 630 of 1,500).
+- Best: v0.3.0 myeloblast 87.8% (v0.2.0 58.0%), basophil 91.9% (79.2%).
+- Likely causes (untested): Different stain (Pappenheim), scanner and 25 um framing than the training data; the models learned colour and scale of one source. Dataset is disease-heavy.
+
 Error analysis (Acevedo, from the confusion counts):
 
 - The pre-registered grouped score ignores the model's probability for classes that belong to no group (blast, giant platelet, platelet cluster), which flatters both models. Counting every one of the 13 classes, accuracy is lower.
-- See v0.3.0 card for the side-by-side error analysis; v0.2.0 is the better of the two on this outside set but still names only about 26% of erythroblasts correctly.
+- See the v0.3.0 card for the side-by-side error analysis. v0.2.0 was better on Acevedo but worse than v0.3.0 on MLL23, so neither version is better in general; both name only about 26% of erythroblasts correctly on Acevedo.
 - Raw 13-class accuracy 0.7733; normal cells called blast 698.
 
 Known limits recorded in the card:
@@ -70,6 +78,7 @@ Known limits recorded in the card:
 - Immature-granulocyte calls were right about 80% of the time on the external set (mature cells are sometimes over-called as immature).
 - Mature cell types scored about 89.5% on the external set before referral; internal test accuracy was 92.1%.
 - Blast and erythroblast results rest on 3 and 2 test patients respectively; rare classes (myelocyte, metamyelocyte, band neutrophil, reactive lymphocyte) are weak.
+- Outside test 2 (MLL23, 8 Dec 2026): accuracy on 11 classes 41.3% (v0.3.0) / 37.2% (v0.2.0). The two outside tests disagree on which version is better, so neither version is recommended on images from a new source.
 
 ## ku_wbc_classifier v0.3.0
 
@@ -118,6 +127,14 @@ Overall accuracy on groups 78.1% over 14,744 images. At threshold 0.759: keeps 6
 
 Result: **v0.3.0 did WORSE than v0.2.0 on this outside set (accuracy 78.1% vs 82.6%). Better on lymphocyte, neutrophil, basophil; much worse on ig (49.6% vs 82.9%). Its referral threshold, set on internal validation, did not carry over: at 0.759 it keeps 61% of cells at 85.2% accuracy and 1332 of 3232 wrong answers still pass (v0.2.0: 605 of 2561 pass at 92.0% on kept).**
 
+Second outside test: **MLL23 (Boushehri et al.** (2026-12-08, 12311 images): **FAILED on this source: both versions are right on only about 4 in 10 cells. v0.3.0 41.3% vs v0.2.0 37.2% (the opposite order to the Acevedo test); paired only-v0.3.0-right 1,523 vs only-v0.2.0-right 1,051.**
+- Accuracy 0.4126 [0.4036, 0.4216], macro sensitivity 0.4236; normal cells called blast 1,182 of 7,303 (16.2%); referral kept 51.8% at 48.5% accuracy; 3,084 of 6,794 wrong answers still pass.
+- Eosinophils (1,500): v0.3.0 called 70.5% basophil, v0.2.0 45.9%; right in 25.8% and 51.4%.
+- Segmented neutrophils (1,500): right in only 24.5% (v0.3.0) and 8.1% (v0.2.0); most called eosinophil or basophil.
+- Monocytes right in 23.1% and 14.1%; lymphocytes right in 45.5% and 43.6%, many called blast (v0.3.0 630 of 1,500).
+- Best: v0.3.0 myeloblast 87.8% (v0.2.0 58.0%), basophil 91.9% (79.2%).
+- Likely causes (untested): Different stain (Pappenheim), scanner and 25 um framing than the training data; the models learned colour and scale of one source. Dataset is disease-heavy.
+
 Error analysis (Acevedo, from the confusion counts):
 
 - The pre-registered grouped score ignores the model's probability for classes that belong to no group (blast, giant platelet, platelet cluster), which flatters both models. Counting every one of the 13 classes, accuracy is lower.
@@ -137,6 +154,7 @@ Known limits recorded in the card:
 - With referral at 0.759, 129 of 336 test errors still pass.
 - Research only; not validated for clinical use; not for diagnosis.
 - Outside test (Acevedo, 6 Dec 2026): accuracy on 7 groups 78.1%, below v0.2.0 (82.6%); immature granulocyte group 49.6% vs 82.9%; erythroblasts 36%. Internal test gains did not carry over to another scanner.
+- Outside test 2 (MLL23, 8 Dec 2026): accuracy on 11 classes 41.3% (v0.3.0) / 37.2% (v0.2.0). The two outside tests disagree on which version is better, so neither version is recommended on images from a new source.
 
 ## rbc_shape_classifier v0.1.0
 
