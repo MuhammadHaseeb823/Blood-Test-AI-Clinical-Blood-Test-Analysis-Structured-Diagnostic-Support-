@@ -75,12 +75,12 @@
  [
   "anerbc_v1",
   "AneRBC (version 1 only)",
-  "https://data.mendeley.com/ (AneRBC, version 1)",
+  "https://data.mendeley.com/datasets/hms3sjzt7f/1 (doi 10.17632/hms3sjzt7f.1)",
   "CC BY 4.0",
   "YES",
   "YES (paper text supplied by the user, 5 Dec 2026): IRB approval from Shaukat Khanum Memorial Cancer Hospital (Lahore) and Hazara University Mansehra; written informed consent including agreement to open publication of the data",
   "model training, redistribution with attribution",
-  "Use v1 only (v3 is metadata-only, v2 embargoed; the v1 Files list did not render when fetched on 5 Dec 2026, so confirm the files exist before planning). 1,000 participants (500 anaemic, 500 non-anaemic), one image per participant, so each image is its own patient. Labels are per image (healthy vs anaemic), with CBC and morphology reports; pathologist-supervised masks. Single microscope (Olympus DP27), Wright-Giemsa, Sysmex XN-9000 CBC, one hospital, ages 30-50 only.",
+  "Use v1 only (v3 is metadata-only, v2 embargoed; the v1 Files list did not render when fetched on 5 Dec 2026, so confirm the files exist before planning). 1,000 participants (500 anaemic, 500 non-anaemic), one image per participant, so each image is its own patient. Labels are per image (healthy vs anaemic), with CBC and morphology reports; pathologist-supervised masks. Single microscope (Olympus DP27), Wright-Giemsa, Sysmex XN-9000 CBC, one hospital, ages 30-50 only. Mendeley page (6 Dec 2026): CC BY 4.0, version 1, published 27 Dec 2024; the Files list shows only a Download All button, so file names are still unconfirmed. Labels are healthy vs anaemic per image, NOT cell shapes, so it cannot give an accuracy test of the red cell shape model.",
   "AneRBC dataset authors, Mendeley Data v1. CC BY 4.0 - add the paper citation",
   "",
   "2026-12-05",
@@ -245,12 +245,12 @@
   "YES (Zenodo record page, v3)",
   "YES (record lists approvals: UMC Utrecht 15/426M; IDIBAPS 2013/8436; Canton Zurich KEK-ZH 2015-0297)",
   "model training, redistribution with attribution",
-  "LEAD, not downloaded or inspected. Single-cell labels follow the discocyte-stomatocyte-echinocyte sequence; the anaemia set holds sickle cell disease, thalassaemia and healthy RBCs (label level and patient IDs still to be checked). Small (about 45 MB + 23 MB). Does NOT provide target cells or spherocytes. Check whether a newer version exists.",
+  "USED as an outside test of the red cell model only (5 Dec 2026): dse_data = 182 grayscale brightfield images of healthy donors with per-cell masks (Discocyte 4,590 / Echinocyte 1,066 / Stomatocyte 369 files; 322 cells refer to images missing from the download); anemia_data = 79 images labelled only by group (control 37, sickle 24, thalassaemia 18), no per-cell shape labels, so it cannot train or test shape classes. No donor IDs. Result: model failed to transfer (see model card). Does NOT provide target cells or spherocytes.",
   "Makhro A, Hegemann I, Goede JS, van Wijk R, Mañú-Pereira M, Sadafi A, Marr C, Kaestner L, Bogdanova A. Red Blood Cell RedTell Dataset. Zenodo 10.5281/zenodo.7801430. CC BY 4.0",
   "Claude (search 5 Dec 2026)",
   "2026-12-05",
-  "NO",
-  "NO"
+  "YES",
+  "YES"
  ],
  [
   "erythrocytes_idb",
@@ -294,6 +294,36 @@
   "",
   "Claude (search 5 Dec 2026)",
   "2026-12-05",
+  "NO",
+  "NO"
+ ],
+ [
+  "chula_rbc12",
+  "Chula-RBC-12-Dataset (706 smear images, over 20,000 cells, 12 cell classes, point labels)",
+  "https://doi.org/10.5281/zenodo.5656057",
+  "Repository LICENSE = MIT (Chula PIC Lab, 2021); Zenodo says 'Other (Open)'; the paper (arXiv) is CC BY-NC-SA 4.0 (text only)",
+  "PARTLY (GitHub LICENSE and README read 7 Dec 2026): MIT is a software licence and its text says 'Software'; README presents the repo as the dataset and asks for citation of arXiv:2012.01321",
+  "NO (paper text supplied by the user contains no ethics-approval or consent statement)",
+  "still NOT CLEARED. Likely fine for an outside TEST with citation once the authors confirm images + ethics; do not redistribute",
+  "LEAD for an outside TEST only, pending the owner reading the GitHub LICENSE and the arXiv 2012.01321 data and ethics text. 640x480 images, Nikon DS-Fi2-L3 at 1000x (Chulalongkorn University, 2019). Stain and number of patients not on the page, so patient-level analysis is not possible until known. Classes: normal, macrocyte, microcyte, spherocyte, target cell, stomatocyte, ovalocyte, teardrop, burr cell, schistocyte, uncategorized, hypochromia. Would be the first source of target cells and spherocytes. 58 MB. 7 Dec 2026: labels are point labels (x, y, class 0-12; 13th class elliptocyte added Nov 2021), not boxes, so cells must be cropped around the point (paper used 72x72 on a black background, then 224). Paper reports 20,875 cells; 12 classes + elliptocyte. Next step: ask the authors (thanarat.c@chula.ac.th) to confirm images are covered by MIT and which ethics approval applies.",
+  "Oxidation in Red Cell Disorders Research Unit & Chula PIC Lab; Naruenatthanaset et al., arXiv:2012.01321",
+  "Claude (search)",
+  "2026-12-07",
+  "NO",
+  "NO"
+ ],
+ [
+  "hs_barcelona_mgg",
+  "Hereditary spherocytosis MGG smears, Hospital Clinic Barcelona (186 images, 5 patients)",
+  "https://doi.org/10.17632/c37wnbbd3c.1",
+  "CC BY 4.0",
+  "YES (Mendeley record page)",
+  "NO (none on the record page)",
+  "licence allows reuse with attribution; no labels",
+  "NOT USABLE as a test now: the page describes no per-cell or per-image labels, no ethics text, and no file list. Would need expert annotation first. 2400x1800 JPG, Olympus BX43/DP73, 1000x, five patients.",
+  "Hospital Clinic Barcelona core laboratory; Mendeley Data doi 10.17632/c37wnbbd3c.1",
+  "Claude (search)",
+  "2026-12-06",
   "NO",
   "NO"
  ]

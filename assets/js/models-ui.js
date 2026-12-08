@@ -24,7 +24,7 @@
   };
 
   /* ---------- runtime (browser only) ---------- */
-  const RT = { ort: null, sessions: {}, busy: {}, res: {}, err: {} };
+  const RT = { ort: null, sessions: {}, busy: {}, res: {}, err: {}, occ: {}, img: {} };
   const canRun = () => typeof location !== "undefined" && /^https?:$/.test(location.protocol);
   function loadOrt() {
     if (RT.ort) return Promise.resolve(RT.ort);
@@ -47,16 +47,26 @@
   function imgPixels(file, size) {
     return new Promise((ok, no) => {
       const url = URL.createObjectURL(file), im = new Image();
-      im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, size, size); URL.revokeObjectURL(url); ok(x.getImageData(0, 0, size, size).data); };
+      im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, size, size); URL.revokeObjectURL(url); const d = x.getImageData(0, 0, size, size).data; d.nw = im.naturalWidth; d.nh = im.naturalHeight; ok(d); };
       im.onerror = () => { URL.revokeObjectURL(url); no(new Error("That file is not an image the browser can open.")); }; im.src = url;
     });
   }
-  async function classify(m, file) {
-    const s = await session(m), px = await imgPixels(file, m.input_size), t = BTI.modelPreprocess(px, m.input_size, m.input_size, m.mean, m.std);
+  /* run one already-resized RGBA image (m.input_size square) through a model. Shared by this page and the blood-film pipeline. */
+  async function runPixels(m, px, nat) {
+    const s = await session(m), t = BTI.modelPreprocess(px, m.input_size, m.input_size, m.mean, m.std);
     const out = await s.run({ [s.inputNames[0]]: new root.ort.Tensor("float32", t, [1, 3, m.input_size, m.input_size]) });
     const probs = BTI.modelSoftmax(out[s.outputNames[0]].data), d = BTI.modelDecision(probs, m.classes, m.threshold);
-    try { BTI.audit && BTI.audit("model.classify", { model: m.name + " v" + m.version, refer: d.refer }); } catch (e) { /* audit is best effort */ }
+    const st = BTI.uncertainty.imageStats(px, m.input_size, m.input_size); if (nat) { st.width = nat.w; st.height = nat.h; }
+    d.assess = BTI.uncertainty.assess(probs, m.threshold, BTI.uncertainty.inputChecks(st, { minContrast: 8, minFocus: 1 })); d.probs = probs; d.tensor = t;
+    try { BTI.monitor && BTI.monitor.log(m.id, d.top[0].p, d.refer); BTI.audit && BTI.audit("model.classify", { model: m.name + " v" + m.version, refer: d.refer }); } catch (e) { /* best effort */ }
     return d;
+  }
+  BTI.modelRunPixels = runPixels; BTI.modelCanRun = canRun;
+  async function classify(m, file) { const px = await imgPixels(file, m.input_size); return runPixels(m, px, { w: px.nw, h: px.nh }); }
+  async function occlude(m) {
+    const r = RT.res[m.id]; if (!r) return; const s = await session(m), n = m.input_size, idx = m.classes.indexOf(r.top[0].label);
+    const predict = async t => BTI.modelSoftmax((await s.run({ [s.inputNames[0]]: new root.ort.Tensor("float32", t, [1, 3, n, n]) }))[s.outputNames[0]].data);
+    const map = await BTI.occlusionMap(predict, r.tensor, n, idx, Math.round(n / 5), Math.round(n / 10)); return { map, heat: BTI.occlusionHeat(map, n) };
   }
 
   /* ---------- page ---------- */
@@ -65,7 +75,9 @@
     if (RT.busy[m.id]) return `<p class="mini">Classifying…</p>`;
     if (RT.err[m.id]) return `<div class="alert warn"><b>Model</b> ${esc(RT.err[m.id])}</div>`;
     const r = RT.res[m.id]; if (!r) return "";
-    return `<div class="alert ${r.refer ? "warn" : "info"}"><b>${r.refer ? "Below this model's confidence threshold (" + m.threshold + "): refer to a human reviewer." : "Above the confidence threshold (" + m.threshold + "): still only a candidate label, not a diagnosis."}</b></div>
+    const a = r.assess, oc = RT.occ[m.id];
+    return `<div class="alert ${a.abstain ? "warn" : "info"}"><b>${esc(a.text)}</b><div class="mini">Confidence tier: ${a.tier}. Threshold ${m.threshold} (fixed on validation data). Margin ${pct(a.margin)}, uncertainty (entropy) ${a.entropy.toFixed(2)}. Input checks are simple, unvalidated heuristics.</div></div>
+      ${canRun() ? `<p><button class="btn" data-occ="${esc(m.id)}">Show what the answer depends on</button> <span class="mini">Occlusion map: shows what the model used, not that it is right.</span></p>${oc ? `<canvas data-occc="${esc(m.id)}" width="${m.input_size}" height="${m.input_size}" style="width:192px;height:192px;border:1px solid var(--line)"></canvas>` : ""}` : ""}
       <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Probability</th></tr></thead><tbody>${r.top.map(t => `<tr><td>${esc(t.label)}</td><td>${pct(t.p)}</td></tr>`).join("")}</tbody></table></div>`;
   }
   function card(m) {
@@ -90,9 +102,15 @@
       <div class="card"><p class="mini">Other ways to use a model: the <b>AI morphology</b> page can also connect to your own model server (see <code>ml-training/</code>). Results from this page are not stored with patient records. Licence and ethics readings for the training data are in the Research centre dataset register and are not legal advice.</p></div>`;
     el.querySelectorAll("[data-run]").forEach(inp => inp.onchange = async () => {
       const m = cards.find(c => c.id === inp.dataset.run), f = inp.files[0]; if (!m || !f) return;
-      RT.busy[m.id] = true; RT.err[m.id] = ""; RT.res[m.id] = null; page(el);
+      RT.busy[m.id] = true; RT.err[m.id] = ""; RT.res[m.id] = null; RT.occ[m.id] = null; RT.img[m.id] = f; page(el);
       try { RT.res[m.id] = await classify(m, f); } catch (e) { RT.err[m.id] = e.message || String(e); }
       RT.busy[m.id] = false; page(el);
+    });
+    el.querySelectorAll("[data-occ]").forEach(b => b.onclick = async () => {
+      const m = cards.find(c => c.id === b.dataset.occ); b.disabled = true; b.textContent = "Working…";
+      try { RT.occ[m.id] = await occlude(m); } catch (e) { RT.err[m.id] = e.message || String(e); } page(el);
+      const cv = el.querySelector(`[data-occc="${m.id}"]`), f = RT.img[m.id]; if (cv && RT.occ[m.id] && f) { const n = m.input_size, ctx = cv.getContext("2d"), im = new Image(), u = URL.createObjectURL(f);
+        im.onload = () => { ctx.drawImage(im, 0, 0, n, n); const d = ctx.getImageData(0, 0, n, n), h = RT.occ[m.id].heat; for (let i = 0; i < n * n; i++) { const k = h[i]; d.data[i * 4] = Math.min(255, d.data[i * 4] * (1 - 0.6 * k) + 255 * 0.6 * k); d.data[i * 4 + 1] *= (1 - 0.6 * k); d.data[i * 4 + 2] *= (1 - 0.6 * k); } ctx.putImageData(d, 0, 0); URL.revokeObjectURL(u); }; im.src = u; }
     });
   }
   if (typeof document !== "undefined" && BTI.registerPage) BTI.registerPage("models", "Trained models", page);

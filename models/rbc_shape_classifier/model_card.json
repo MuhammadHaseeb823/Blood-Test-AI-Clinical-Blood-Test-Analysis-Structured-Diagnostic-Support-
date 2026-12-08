@@ -1,297 +1,313 @@
 {
- "name": "rbc_shape_classifier",
- "version": "0.1.0",
- "classes": [
-  "Angled Cells",
-  "Borderline Ovalocytes",
-  "Burr Cells",
-  "Fragmented RBCs",
-  "Ovalocytes",
-  "Rounded RBCs",
-  "Teardrops"
- ],
- "input_size": 96,
- "mean": [
-  0.485,
-  0.456,
-  0.406
- ],
- "std": [
-  0.229,
-  0.224,
-  0.225
- ],
- "abstain_below": 0.89,
- "status": "research - not validated for clinical use",
- "intended_use": "Shape class of a single, centred 80x80 red-cell crop from a blood smear, as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
- "datasets": [
-  {
-   "id": "elsafty_rbc",
-   "name": "Elsafty RBCs for Classification (240,507 cells, 9 shape classes; 7 used)",
-   "licence": "CC BY 4.0 (Licence line confirmed on the Figshare record page, 5 Dec 2026)",
-   "source": "https://doi.org/10.6084/m9.figshare.25599981",
-   "attribution": "Elsafty A et al., Elsafty_RBCs_for_Classification, Figshare, doi 10.6084/m9.figshare.25599981.v1. See arXiv 2403.18468. CC BY 4.0"
-  }
- ],
- "training": {
-  "seed": 42,
-  "architecture": "EfficientNet-B0 (ImageNet start)",
-  "input_resize": 96,
-  "augmentation": "flips, rotation, mild colour jitter (no cropping, to keep cell shape)",
-  "loss": "class-weighted cross-entropy",
-  "split": "by slide (patient): 17 train, 4 validation (6,7,11,19), 4 test (10,13,17,20); seed 42",
-  "n": {
-   "val": 36150,
-   "test": 25712,
-   "train": "see manifest (17 slides)"
+  "name": "rbc_shape_classifier",
+  "version": "0.1.0",
+  "classes": [
+    "Angled Cells",
+    "Borderline Ovalocytes",
+    "Burr Cells",
+    "Fragmented RBCs",
+    "Ovalocytes",
+    "Rounded RBCs",
+    "Teardrops"
+  ],
+  "input_size": 96,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "abstain_below": 0.89,
+  "status": "research - not validated for clinical use",
+  "intended_use": "Shape class of a single, centred 80x80 red-cell crop from a blood smear, as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+  "datasets": [
+    {
+      "id": "elsafty_rbc",
+      "name": "Elsafty RBCs for Classification (240,507 cells, 9 shape classes; 7 used)",
+      "licence": "CC BY 4.0 (Licence line confirmed on the Figshare record page, 5 Dec 2026)",
+      "source": "https://doi.org/10.6084/m9.figshare.25599981",
+      "attribution": "Elsafty A et al., Elsafty_RBCs_for_Classification, Figshare, doi 10.6084/m9.figshare.25599981.v1. See arXiv 2403.18468. CC BY 4.0"
+    }
+  ],
+  "training": {
+    "seed": 42,
+    "architecture": "EfficientNet-B0 (ImageNet start)",
+    "input_resize": 96,
+    "augmentation": "flips, rotation, mild colour jitter (no cropping, to keep cell shape)",
+    "loss": "class-weighted cross-entropy",
+    "split": "by slide (patient): 17 train, 4 validation (6,7,11,19), 4 test (10,13,17,20); seed 42",
+    "n": {
+      "val": 36150,
+      "test": 25712,
+      "train": "see manifest (17 slides)"
+    },
+    "epochs_run": 23,
+    "best_epoch": 19,
+    "stopped": "early stopping, patience 4 on validation loss",
+    "classes_excluded": "Class 4 (two overlapping RBCs) and Class 5 (three overlapping RBCs): smear artefact, not a cell shape",
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.6425349317212962,
+        "val_loss": 0.2956923490243334,
+        "val_acc": 0.8866113416320885
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.2204146418554963,
+        "val_loss": 0.19109530050395104,
+        "val_acc": 0.9271922544951591
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.16759075730736742,
+        "val_loss": 0.15108813578327332,
+        "val_acc": 0.9431811894882435
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.14183396082941122,
+        "val_loss": 0.14003742201817976,
+        "val_acc": 0.9477178423236514
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.12391111938248398,
+        "val_loss": 0.12753570823336374,
+        "val_acc": 0.9522268326417704
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.11412229064812288,
+        "val_loss": 0.11422501004995317,
+        "val_acc": 0.957344398340249
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.10334780345569819,
+        "val_loss": 0.09702151893909872,
+        "val_acc": 0.9622130013831258
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.0970237302498936,
+        "val_loss": 0.09231061776479085,
+        "val_acc": 0.9654218533886584
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.09297538714749085,
+        "val_loss": 0.10841451692218437,
+        "val_acc": 0.9582295988934993
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.08882802206259564,
+        "val_loss": 0.09935023510109835,
+        "val_acc": 0.9620746887966805
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.08368176180620099,
+        "val_loss": 0.08588132126285163,
+        "val_acc": 0.9665283540802213
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.07999404302153071,
+        "val_loss": 0.07971922386298536,
+        "val_acc": 0.9704840940525588
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.07738471624280252,
+        "val_loss": 0.08601959407226509,
+        "val_acc": 0.9671922544951591
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.07508229980472696,
+        "val_loss": 0.08826233856369681,
+        "val_acc": 0.966058091286307
+      },
+      {
+        "epoch": 15,
+        "train_loss": 0.07269338075355888,
+        "val_loss": 0.07369739415497618,
+        "val_acc": 0.9720331950207469
+      },
+      {
+        "epoch": 16,
+        "train_loss": 0.06997994201383238,
+        "val_loss": 0.07386210032436033,
+        "val_acc": 0.9715905947441217
+      },
+      {
+        "epoch": 17,
+        "train_loss": 0.0693478656235047,
+        "val_loss": 0.07692181148490305,
+        "val_acc": 0.9707883817427386
+      },
+      {
+        "epoch": 18,
+        "train_loss": 0.06637114544897484,
+        "val_loss": 0.07395276421003487,
+        "val_acc": 0.9717565698478562
+      },
+      {
+        "epoch": 19,
+        "train_loss": 0.06389323772529533,
+        "val_loss": 0.06446813864682391,
+        "val_acc": 0.9752697095435685
+      },
+      {
+        "epoch": 20,
+        "train_loss": 0.06372734978349288,
+        "val_loss": 0.06799806372567825,
+        "val_acc": 0.9750484094052558
+      },
+      {
+        "epoch": 21,
+        "train_loss": 0.06182098608148009,
+        "val_loss": 0.06943740499629684,
+        "val_acc": 0.9733333333333334
+      },
+      {
+        "epoch": 22,
+        "train_loss": 0.06090282205629494,
+        "val_loss": 0.06583342222442766,
+        "val_acc": 0.974356846473029
+      },
+      {
+        "epoch": 23,
+        "train_loss": 0.05772677700885477,
+        "val_loss": 0.07250381638276626,
+        "val_acc": 0.9727524204702628
+      }
+    ]
   },
-  "epochs_run": 23,
-  "best_epoch": 19,
-  "stopped": "early stopping, patience 4 on validation loss",
-  "classes_excluded": "Class 4 (two overlapping RBCs) and Class 5 (three overlapping RBCs): smear artefact, not a cell shape",
-  "history": [
-   {
-    "epoch": 1,
-    "train_loss": 0.6425349317212962,
-    "val_loss": 0.2956923490243334,
-    "val_acc": 0.8866113416320885
-   },
-   {
-    "epoch": 2,
-    "train_loss": 0.2204146418554963,
-    "val_loss": 0.19109530050395104,
-    "val_acc": 0.9271922544951591
-   },
-   {
-    "epoch": 3,
-    "train_loss": 0.16759075730736742,
-    "val_loss": 0.15108813578327332,
-    "val_acc": 0.9431811894882435
-   },
-   {
-    "epoch": 4,
-    "train_loss": 0.14183396082941122,
-    "val_loss": 0.14003742201817976,
-    "val_acc": 0.9477178423236514
-   },
-   {
-    "epoch": 5,
-    "train_loss": 0.12391111938248398,
-    "val_loss": 0.12753570823336374,
-    "val_acc": 0.9522268326417704
-   },
-   {
-    "epoch": 6,
-    "train_loss": 0.11412229064812288,
-    "val_loss": 0.11422501004995317,
-    "val_acc": 0.957344398340249
-   },
-   {
-    "epoch": 7,
-    "train_loss": 0.10334780345569819,
-    "val_loss": 0.09702151893909872,
-    "val_acc": 0.9622130013831258
-   },
-   {
-    "epoch": 8,
-    "train_loss": 0.0970237302498936,
-    "val_loss": 0.09231061776479085,
-    "val_acc": 0.9654218533886584
-   },
-   {
-    "epoch": 9,
-    "train_loss": 0.09297538714749085,
-    "val_loss": 0.10841451692218437,
-    "val_acc": 0.9582295988934993
-   },
-   {
-    "epoch": 10,
-    "train_loss": 0.08882802206259564,
-    "val_loss": 0.09935023510109835,
-    "val_acc": 0.9620746887966805
-   },
-   {
-    "epoch": 11,
-    "train_loss": 0.08368176180620099,
-    "val_loss": 0.08588132126285163,
-    "val_acc": 0.9665283540802213
-   },
-   {
-    "epoch": 12,
-    "train_loss": 0.07999404302153071,
-    "val_loss": 0.07971922386298536,
-    "val_acc": 0.9704840940525588
-   },
-   {
-    "epoch": 13,
-    "train_loss": 0.07738471624280252,
-    "val_loss": 0.08601959407226509,
-    "val_acc": 0.9671922544951591
-   },
-   {
-    "epoch": 14,
-    "train_loss": 0.07508229980472696,
-    "val_loss": 0.08826233856369681,
-    "val_acc": 0.966058091286307
-   },
-   {
-    "epoch": 15,
-    "train_loss": 0.07269338075355888,
-    "val_loss": 0.07369739415497618,
-    "val_acc": 0.9720331950207469
-   },
-   {
-    "epoch": 16,
-    "train_loss": 0.06997994201383238,
-    "val_loss": 0.07386210032436033,
-    "val_acc": 0.9715905947441217
-   },
-   {
-    "epoch": 17,
-    "train_loss": 0.0693478656235047,
-    "val_loss": 0.07692181148490305,
-    "val_acc": 0.9707883817427386
-   },
-   {
-    "epoch": 18,
-    "train_loss": 0.06637114544897484,
-    "val_loss": 0.07395276421003487,
-    "val_acc": 0.9717565698478562
-   },
-   {
-    "epoch": 19,
-    "train_loss": 0.06389323772529533,
-    "val_loss": 0.06446813864682391,
-    "val_acc": 0.9752697095435685
-   },
-   {
-    "epoch": 20,
-    "train_loss": 0.06372734978349288,
-    "val_loss": 0.06799806372567825,
-    "val_acc": 0.9750484094052558
-   },
-   {
-    "epoch": 21,
-    "train_loss": 0.06182098608148009,
-    "val_loss": 0.06943740499629684,
-    "val_acc": 0.9733333333333334
-   },
-   {
-    "epoch": 22,
-    "train_loss": 0.06090282205629494,
-    "val_loss": 0.06583342222442766,
-    "val_acc": 0.974356846473029
-   },
-   {
-    "epoch": 23,
-    "train_loss": 0.05772677700885477,
-    "val_loss": 0.07250381638276626,
-    "val_acc": 0.9727524204702628
-   }
-  ]
- },
- "test_metrics": {
-  "n": 25712,
-  "slides": [
-   "slide10",
-   "slide13",
-   "slide17",
-   "slide20"
+  "test_metrics": {
+    "n": 25712,
+    "slides": [
+      "slide10",
+      "slide13",
+      "slide17",
+      "slide20"
+    ],
+    "accuracy": 0.9791148102053516,
+    "accuracy_range_slide_resampling_95": [
+      0.9760106754010858,
+      0.982015858742745
+    ],
+    "macro_f1": 0.972626179487131,
+    "macro_f1_range_slide_resampling_95": [
+      0.9555009928950187,
+      0.9748078423486483
+    ],
+    "per_class": [
+      {
+        "label": "Angled Cells",
+        "support": 1664,
+        "precision": 0.9084588644264194,
+        "recall": 0.9423076923076923,
+        "f1": 0.9250737463126844,
+        "roc_auc": 0.9979495886032421
+      },
+      {
+        "label": "Borderline Ovalocytes",
+        "support": 5172,
+        "precision": 0.9736689254598258,
+        "recall": 0.9723511214230471,
+        "f1": 0.9730095772467834,
+        "roc_auc": 0.9992182458011117
+      },
+      {
+        "label": "Burr Cells",
+        "support": 1084,
+        "precision": 0.9613309352517986,
+        "recall": 0.9861623616236163,
+        "f1": 0.9735883424408015,
+        "roc_auc": 0.9999182672109328
+      },
+      {
+        "label": "Fragmented RBCs",
+        "support": 654,
+        "precision": 0.9861963190184049,
+        "recall": 0.9831804281345565,
+        "f1": 0.9846860643185299,
+        "roc_auc": 0.9999735781183374
+      },
+      {
+        "label": "Ovalocytes",
+        "support": 7604,
+        "precision": 0.9867479459316194,
+        "recall": 0.9792214623882167,
+        "f1": 0.982970297029703,
+        "roc_auc": 0.9995194752927289
+      },
+      {
+        "label": "Rounded RBCs",
+        "support": 8106,
+        "precision": 0.9941680109194689,
+        "recall": 0.9884036516160869,
+        "f1": 0.9912774512836375,
+        "roc_auc": 0.9998176180545857
+      },
+      {
+        "label": "Teardrops",
+        "support": 1428,
+        "precision": 0.9696969696969697,
+        "recall": 0.9859943977591037,
+        "f1": 0.9777777777777777,
+        "roc_auc": 0.9998634851733478
+      }
+    ],
+    "note": "Only 4 test slides: the resampling range is rough and counts slides, not cells."
+  },
+  "referral": {
+    "rule": "smallest threshold on VALIDATION whose kept cells reach >=99.5% accuracy",
+    "threshold": 0.89,
+    "val_kept_share": 0.9258091286307054,
+    "val_kept_accuracy": 0.9952491932592327,
+    "test_kept_share": 0.9409614187927816,
+    "test_kept_accuracy": 0.9953294205174836,
+    "test_errors_total": 537,
+    "test_errors_kept": 113
+  },
+  "export_check": {
+    "n_real_test_images": 512,
+    "max_abs_logit_diff_torch_vs_onnx": 0.00018310546875,
+    "argmax_agreement_torch_vs_onnx": 1.0,
+    "argmax_agreement_onnx_vs_saved_predictions": 1.0,
+    "onnx_sha256": "bb331a954a440fb23e3321f191a5663b9a01db05fd169af88a89218062fdb628",
+    "best_pt_sha256": "84df8b4b114b0f0e6c9a582bea6e900a67ed29e2c4bfd4fca7de78b123c4e14d"
+  },
+  "known_limits": [
+    "All 25 patients have myelofibrosis; one lab, one scanner, one annotation team. The only outside test (RedTell, unstained grayscale brightfield, healthy donors, 6 Dec 2026) failed; performance on stained slides from other labs is unknown.",
+    "Only 7 shape classes: target cells, spherocytes, sickle cells, schistocyte subtypes, parasites and overlapping cells are NOT covered; any other cell is forced into one of the 7 classes.",
+    "Angled cells are the weakest class (F1 0.925); borderline ovalocytes are confused with ovalocytes and rounded cells (a subjective label).",
+    "Accuracy is measured on 4 test slides only; the range from resampling slides is rough.",
+    "Confidence referral at 0.89 keeps 94.1% of test cells; 113 of 537 errors still pass.",
+    "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field.",
+    "Outside test on RedTell (unstained grayscale brightfield, healthy donors) failed: 0% of discocytes were called Rounded RBCs and 2.1% of echinocytes Burr Cells. Do not use on images unlike the training slides."
   ],
-  "accuracy": 0.9791148102053516,
-  "accuracy_range_slide_resampling_95": [
-   0.9760106754010858,
-   0.982015858742745
-  ],
-  "macro_f1": 0.972626179487131,
-  "macro_f1_range_slide_resampling_95": [
-   0.9555009928950187,
-   0.9748078423486483
-  ],
-  "per_class": [
-   {
-    "label": "Angled Cells",
-    "support": 1664,
-    "precision": 0.9084588644264194,
-    "recall": 0.9423076923076923,
-    "f1": 0.9250737463126844,
-    "roc_auc": 0.9979495886032421
-   },
-   {
-    "label": "Borderline Ovalocytes",
-    "support": 5172,
-    "precision": 0.9736689254598258,
-    "recall": 0.9723511214230471,
-    "f1": 0.9730095772467834,
-    "roc_auc": 0.9992182458011117
-   },
-   {
-    "label": "Burr Cells",
-    "support": 1084,
-    "precision": 0.9613309352517986,
-    "recall": 0.9861623616236163,
-    "f1": 0.9735883424408015,
-    "roc_auc": 0.9999182672109328
-   },
-   {
-    "label": "Fragmented RBCs",
-    "support": 654,
-    "precision": 0.9861963190184049,
-    "recall": 0.9831804281345565,
-    "f1": 0.9846860643185299,
-    "roc_auc": 0.9999735781183374
-   },
-   {
-    "label": "Ovalocytes",
-    "support": 7604,
-    "precision": 0.9867479459316194,
-    "recall": 0.9792214623882167,
-    "f1": 0.982970297029703,
-    "roc_auc": 0.9995194752927289
-   },
-   {
-    "label": "Rounded RBCs",
-    "support": 8106,
-    "precision": 0.9941680109194689,
-    "recall": 0.9884036516160869,
-    "f1": 0.9912774512836375,
-    "roc_auc": 0.9998176180545857
-   },
-   {
-    "label": "Teardrops",
-    "support": 1428,
-    "precision": 0.9696969696969697,
-    "recall": 0.9859943977591037,
-    "f1": 0.9777777777777777,
-    "roc_auc": 0.9998634851733478
-   }
-  ],
-  "note": "Only 4 test slides: the resampling range is rough and counts slides, not cells."
- },
- "referral": {
-  "rule": "smallest threshold on VALIDATION whose kept cells reach >=99.5% accuracy",
-  "threshold": 0.89,
-  "val_kept_share": 0.9258091286307054,
-  "val_kept_accuracy": 0.9952491932592327,
-  "test_kept_share": 0.9409614187927816,
-  "test_kept_accuracy": 0.9953294205174836,
-  "test_errors_total": 537,
-  "test_errors_kept": 113
- },
- "export_check": {
-  "n_real_test_images": 512,
-  "max_abs_logit_diff_torch_vs_onnx": 0.00018310546875,
-  "argmax_agreement_torch_vs_onnx": 1.0,
-  "argmax_agreement_onnx_vs_saved_predictions": 1.0,
-  "onnx_sha256": "bb331a954a440fb23e3321f191a5663b9a01db05fd169af88a89218062fdb628",
-  "best_pt_sha256": "84df8b4b114b0f0e6c9a582bea6e900a67ed29e2c4bfd4fca7de78b123c4e14d"
- },
- "known_limits": [
-  "All 25 patients have myelofibrosis; one lab, one scanner, one annotation team. No external red-cell test exists, so performance elsewhere is unknown.",
-  "Only 7 shape classes: target cells, spherocytes, sickle cells, schistocyte subtypes, parasites and overlapping cells are NOT covered; any other cell is forced into one of the 7 classes.",
-  "Angled cells are the weakest class (F1 0.925); borderline ovalocytes are confused with ovalocytes and rounded cells (a subjective label).",
-  "Accuracy is measured on 4 test slides only; the range from resampling slides is rough.",
-  "Confidence referral at 0.89 keeps 94.1% of test cells; 113 of 537 errors still pass.",
-  "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field."
- ]
+  "external_validation": {
+    "dataset": "RedTell dse_data (Zenodo 7801430, CC BY 4.0), healthy donors, grayscale brightfield 572x572",
+    "date": "2026-12-06",
+    "method": "Per-cell masks cropped (20% margin), grayscale copied to 3 channels, resized to 96, same normalisation. Plan fixed before running: Discocyte->Rounded RBCs, Echinocyte->Burr Cells, Stomatocyte shown only. One run, no tuning.",
+    "cells_scored": 5701,
+    "cells_skipped_image_missing": 322,
+    "cells_skipped_mask_tiny": 2,
+    "discocyte_to_rounded_recall": 0.0,
+    "echinocyte_to_burr_recall": 0.021,
+    "mapped_accuracy": 0.004,
+    "rounded_rbc_predictions": 0,
+    "share_above_threshold": 0.34,
+    "result": "FAILED to transfer. The model never predicted Rounded RBCs on this set. Most discocytes were called angled, fragmented, borderline ovalocyte or ovalocyte.",
+    "caveats": "Different modality (unstained grayscale brightfield) and lab; crop style was not matched to the training crops; no donor IDs, so ranges are image-level only. This shows poor transfer to this kind of image, not performance on other stained-slide labs."
+  }
 }

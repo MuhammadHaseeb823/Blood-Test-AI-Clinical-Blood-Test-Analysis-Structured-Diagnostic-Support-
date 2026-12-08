@@ -101,14 +101,15 @@
    ]
   },
   "referral": "Referral threshold 0.89, fixed on validation: keeps 94.1% of test cells at 99.5% accuracy; 113 of 537 errors still pass.",
-  "outside": "None: no cleared outside red-cell test set exists. All 25 patients have myelofibrosis.",
+  "outside": "Outside test FAILED (RedTell, healthy donors, grayscale brightfield, 5,701 cells): no discocyte was called Rounded RBCs and 2.1% of echinocytes were called Burr Cells; the model never predicted Rounded RBCs. It does not transfer to images unlike its training slides. All 25 training patients have myelofibrosis.",
   "limits": [
-   "All 25 patients have myelofibrosis; one lab, one scanner, one annotation team. No external red-cell test exists, so performance elsewhere is unknown.",
+   "All 25 patients have myelofibrosis; one lab, one scanner, one annotation team. The only outside test (RedTell, unstained grayscale brightfield, healthy donors, 6 Dec 2026) failed; performance on stained slides from other labs is unknown.",
    "Only 7 shape classes: target cells, spherocytes, sickle cells, schistocyte subtypes, parasites and overlapping cells are NOT covered; any other cell is forced into one of the 7 classes.",
    "Angled cells are the weakest class (F1 0.925); borderline ovalocytes are confused with ovalocytes and rounded cells (a subjective label).",
    "Accuracy is measured on 4 test slides only; the range from resampling slides is rough.",
    "Confidence referral at 0.89 keeps 94.1% of test cells; 113 of 537 errors still pass.",
-   "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field."
+   "Licence confirmed as CC BY 4.0 on the Figshare record page (5 Dec 2026); cite the dataset as in the attribution field.",
+   "Outside test on RedTell (unstained grayscale brightfield, healthy donors) failed: 0% of discocytes were called Rounded RBCs and 2.1% of echinocytes Burr Cells. Do not use on images unlike the training slides."
   ],
   "onnx_sha256": "bb331a954a440fb23e3321f191a5663b9a01db05fd169af88a89218062fdb628",
   "onnx_bytes": 16056063
@@ -262,13 +263,14 @@
    ]
   },
   "referral": "Referral threshold 0.759, fixed on validation: keeps 91.3% of test cells at 97.6% accuracy; 129 of 336 errors still pass.",
-  "outside": "Not done for this version (the Acevedo download failed). v0.2.0 is the externally checked version.",
+  "outside": "Acevedo outside test (6 Dec 2026): 78.1% on 7 groups, WORSE than v0.2.0 (82.6%); immature granulocytes 49.6% vs 82.9%; referral at 0.759 kept 61% at 85.2% accuracy, 1332 of 3232 errors still pass. Internal gains did not carry over.",
   "limits": [
-   "Single training source (KU-Optofil, one lab); no outside-lab test exists for this version.",
+   "Single training source (KU-Optofil, one lab); the one outside test (Acevedo) was worse than v0.2.0.",
    "Rare classes are unreliable: myelocyte recall 4.5% (22 test cells), metamyelocyte F1 0.28, band neutrophil precision 0.24, platelet_cluster and reactive_lymphocyte recall about 50%.",
    "Blast and erythroblast results rest on 3 and 2 test patients; the patient-level macro-F1 range is wide (0.56 to 0.72).",
    "With referral at 0.759, 129 of 336 test errors still pass.",
-   "Research only; not validated for clinical use; not for diagnosis."
+   "Research only; not validated for clinical use; not for diagnosis.",
+   "Outside test (Acevedo, 6 Dec 2026): accuracy on 7 groups 78.1%, below v0.2.0 (82.6%); immature granulocyte group 49.6% vs 82.9%; erythroblasts 36%. Internal test gains did not carry over to another scanner."
   ],
   "onnx_sha256": "fd45bbdb0a54ef3efaf330253e686094c0b7499183be7267c4bcdc6a34bfe765",
   "onnx_bytes": 16086809
