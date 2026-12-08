@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""One-command pipeline for white cell model v0.4.0 on Kaggle (GPU + Internet on). Plan: V040_PLAN.md (fixed before training).
+Steps: download KU-Optofil -> patient-level manifest -> download MLL23 -> merged manifest -> train -> internal metrics -> ONNX -> Acevedo outside test.
+Run from the ml-training folder:  python run_v040_kaggle.py
+Stops at the first error and says which step failed. Re-running skips downloads that are already done."""
+import json, subprocess, sys, urllib.request, shutil
+from pathlib import Path
+
+TMP = Path("/kaggle/temp") if Path("/kaggle").exists() else Path("tmp"); TMP.mkdir(parents=True, exist_ok=True)
+OUT = Path("/kaggle/working/v040") if Path("/kaggle/working").exists() else Path("runs/v040_out"); OUT.mkdir(parents=True, exist_ok=True)
+MLL = ["basophil", "eosinophil", "lymphocyte", "lymphocyte_reactive", "monocyte", "myeloblast", "metamyelocyte", "myelocyte", "neutrophil_band", "neutrophil_segmented", "normoblast"]
+
+
+def run(title, cmd):
+    print(f"\n===== {title} =====", flush=True)
+    r = subprocess.run(cmd)
+    if r.returncode: sys.exit(f"\nSTEP FAILED: {title}. Copy the last 30 lines above and send them back.")
+
+
+def main():
+    py = sys.executable
+    if not Path("datasets/ku_optofil_pbc").exists() or not any(Path("datasets/ku_optofil_pbc").rglob("*.csv")):
+        run("1/7 download KU-Optofil (about 0.6 GB)", [py, "fetch_datasets.py", "ku_optofil_pbc"])
+    run("2/7 KU-Optofil patient-level manifest", [py, "prepare_ku_optofil.py"])
+    run("3/7 validation coverage (moves whole patients only)", [py, "prepare_resplit.py"])
+    mll = TMP / "mll23"; mll.mkdir(exist_ok=True)
+    for n in MLL:
+        d = mll / f"{n}.zip"
+        if d.exists() and d.stat().st_size > 1000: continue
+        print("downloading MLL23", n, flush=True)
+        urllib.request.urlretrieve(f"https://zenodo.org/records/14277609/files/{n}.zip?download=1", d)
+    run("4/7 merged manifest (KU-Optofil + MLL23)", [py, "build_multisource_manifest.py", "--ku", "manifest_resplit.csv", "--mll23", str(mll), "--work", str(TMP / "mll23_img"), "--out", "manifest_v040.csv"])
+    run("5/7 training (GPU)", [py, "train_classifier.py", "--manifest", "manifest_v040.csv", "--out", "runs/v040", "--epochs", "12", "--patience", "4", "--seed", "42", "--strong-aug"])
+    run("6/7 internal test metrics + ONNX export", [py, "evaluate.py", "runs/v040/predictions_test.csv", "--out", "runs/v040/metrics_test.json"])
+    run("6b/7 export", [py, "export_onnx.py", "--run", "runs/v040", "--metrics", "runs/v040/metrics_test.json", "--name", "ku_wbc_classifier", "--version", "0.4.0",
+                        "--threshold", "0.70", "--datasets", "ku_optofil_pbc,mll23_wbc"])
+    for f in ("model.onnx", "model_card.json", "classes.json", "config.json", "metrics_test.json", "predictions_test.csv"): shutil.copy(Path("runs/v040") / f, OUT / f)
+    shutil.copy("manifest_v040.csv", OUT / "manifest_v040.csv"); shutil.copy("manifest_v040.report.json", OUT / "manifest_v040.report.json")
+    ac = next((p.parent for p in Path("/kaggle/input").rglob("*") if p.is_dir() and p.name.lower() == "basophil" and any(p.glob("*.jp*g"))), None) if Path("/kaggle/input").exists() else None
+    if ac is None: print("\nAcevedo folder not found under /kaggle/input - training is done; add the Acevedo dataset to the notebook and run test_v040_acevedo.py."); return 0
+    run("7/7 Acevedo outside test (never used in training)", [py, "test_v040_acevedo.py", "--data", str(ac.parent), "--model", "runs/v040/model.onnx", "--out", str(OUT), "--threshold", "0.70"])
+    print("\nALL DONE. Files are in", OUT)
+    print(json.dumps({k: v for k, v in json.load(open(OUT / "acevedo_v040_results.json")).items() if k in ("n", "outcome", "paired", "model_sha256")}, indent=1))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

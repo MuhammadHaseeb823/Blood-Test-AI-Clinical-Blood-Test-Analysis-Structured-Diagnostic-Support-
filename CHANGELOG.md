@@ -80,3 +80,7 @@ Fixes from an independent review of 3.10.0.
 
 ## 3.1 and earlier
 - Master-plan modules: QC, analyzers/HL7, dictionary, operating profiles, ClinQC CSV exchange, chart dashboard.
+
+## Unreleased: v0.4.0 multi-source white cell training (planned, not yet trained)
+- `ml-training/V040_PLAN.md`: plan fixed before training (KU-Optofil + MLL23 for training, Acevedo as the outside test, success rule stated in advance).
+- `ml-training/build_multisource_manifest.py`, `run_v040_kaggle.py`, `test_v040_acevedo.py`: one-command Kaggle pipeline and the outside test.
