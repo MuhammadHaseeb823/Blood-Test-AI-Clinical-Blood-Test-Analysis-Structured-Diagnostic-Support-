@@ -20,7 +20,7 @@ def main():
     a = ap.parse_args(); import onnxruntime as ort
     files = []
     for p in sorted(Path(a.data).rglob("*")):
-        if p.suffix.lower() in {".jpg", ".jpeg", ".png"} and "__MACOSX" not in p.parts and p.parent.name.lower() in E.FOLDER: files.append((p, E.FOLDER[p.parent.name.lower()]))
+        if not p.name.startswith(".") and p.suffix.lower() in {".jpg", ".jpeg", ".png"} and "__MACOSX" not in p.parts and p.parent.name.lower() in E.FOLDER: files.append((p, E.FOLDER[p.parent.name.lower()]))
     if not files: sys.exit("no Acevedo images found under --data")
     names = list(E.GROUPS); cols = [[E.CLASSES.index(c) for c in E.GROUPS[g]] for g in names]
     S = {"v0.4.0": ort.InferenceSession(a.model, providers=["CPUExecutionProvider"]), "v0.3.0": E.get_model("v0.3.0", None, "/tmp/bti_models")}
