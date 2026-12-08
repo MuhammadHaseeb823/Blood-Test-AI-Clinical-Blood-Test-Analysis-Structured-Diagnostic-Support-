@@ -19,3 +19,7 @@ Reported: raw accuracy and macro sensitivity with Wilson 95% intervals; paired e
 
 **Limits.** No clinical validation. Acevedo has no patient IDs (intervals too narrow) and holds normal cells only, so blasts and immature cells are not tested there.
 MLL23 is disease-heavy. Research only.
+
+## Result (8 Dec 2026)
+One run, 12 epochs, best validation loss at epoch 12. Internal test 92.6% (optimistic). Acevedo outside test: raw accuracy 82.05% (95% CI 81.4 to 82.7, image-level) vs 72.96% for v0.3.0 on the same 14,744 images; only v0.4.0 right 1,726, only v0.3.0 right 385, exact McNemar p < 0.000001. **The success rule was met.**
+Weak: erythroblast 34.5%, monocyte 75.5%, immature granulocytes 70.4%. Referral 0.70 kept 67.9% at 90.1% accuracy; 988 wrong answers still pass. Files: external_results/acevedo_v040_results.json. Not clinically validated.

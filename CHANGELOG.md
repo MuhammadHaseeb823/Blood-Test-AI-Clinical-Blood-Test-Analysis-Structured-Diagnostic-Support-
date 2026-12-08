@@ -81,6 +81,8 @@ Fixes from an independent review of 3.10.0.
 ## 3.1 and earlier
 - Master-plan modules: QC, analyzers/HL7, dictionary, operating profiles, ClinQC CSV exchange, chart dashboard.
 
-## Unreleased: v0.4.0 multi-source white cell training (planned, not yet trained)
+## v0.4.0 multi-source white cell model (trained and tested 8 Dec 2026)
+- Trained on KU-Optofil + MLL23 (one run, plan fixed first). Acevedo outside test: raw 13-class accuracy 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (rule passed). Erythroblasts 34.5% and immature granulocytes 70.4% still weak; internal accuracy 92.6% is optimistic (MLL23 split by image). Research only, not clinically validated.
+- MLL23 is no longer an outside test for v0.4.0; a second outside test (Bodzas or Park, CC0) is still to do.
 - `ml-training/V040_PLAN.md`: plan fixed before training (KU-Optofil + MLL23 for training, Acevedo as the outside test, success rule stated in advance).
 - `ml-training/build_multisource_manifest.py`, `run_v040_kaggle.py`, `test_v040_acevedo.py`: one-command Kaggle pipeline and the outside test.

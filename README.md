@@ -16,7 +16,7 @@ Use [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button).
 ## Known limits
 - Roles are interface-level only; there is no login or server-side access control.
 - Built-in validation cases are synthetic; reference ranges are illustrative until your laboratory verifies them.
-- Three research-only image models are included (white cell v0.2.0 and v0.3.0, red cell shape v0.1.0; see the **Trained models** page and `ml-training/model_cards/`). They were tested on held-out data from their own datasets only. Only white cell v0.2.0 has an outside-lab check that held up; v0.3.0 has none. The red cell model was tested on RedTell (unstained grayscale brightfield, healthy donors) and **failed to transfer** (see its model card). The red cell data come from 25 myelofibrosis patients at one lab. No model is clinically validated.
+- Four research-only image models are included (white cell v0.2.0, v0.3.0 and v0.4.0, red cell shape v0.1.0; see the **Trained models** page and `ml-training/model_cards/`). They were tested on held-out data from their own datasets only. Only white cell v0.2.0 has an outside-lab check that held up; v0.3.0 has none. The red cell model was tested on RedTell (unstained grayscale brightfield, healthy donors) and **failed to transfer** (see its model card). The red cell data come from 25 myelofibrosis patients at one lab. No model is clinically validated.
 - Live AI-provider behaviour, analyser gateways and the ClinQC API are not tested here (the ClinQC link was tested against the real ClinQC Pro page with synthetic data only; it needs the bridge from ClinQC's `bti-bridge` branch).
 - Interface translation covers navigation and titles only.
 

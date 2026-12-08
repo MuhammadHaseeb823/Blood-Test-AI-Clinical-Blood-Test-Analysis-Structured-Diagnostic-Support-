@@ -1,0 +1,327 @@
+{
+  "name": "ku_wbc_classifier",
+  "version": "0.4.0",
+  "classes": [
+    "band_neutrophil",
+    "basophil",
+    "blast",
+    "eosinophil",
+    "erythroblast",
+    "giant_platelet",
+    "lymphocyte",
+    "metamyelocyte",
+    "monocyte",
+    "myelocyte",
+    "platelet_cluster",
+    "reactive_lymphocyte",
+    "segmented_neutrophil"
+  ],
+  "input_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "abstain_below": 0.7,
+  "status": "research - not validated for clinical use",
+  "intended_use": "Classification of single, centred cell crops as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+  "datasets": [
+    {
+      "id": "ku_optofil_pbc",
+      "name": "KU-Optofil PBC (31,489 images, 13 classes)",
+      "licence": "CC BY 4.0",
+      "source": "https://doi.org/10.5281/zenodo.17333317",
+      "attribution": "Yarikan AE et al., KU-Optofil PBC dataset, Zenodo 10.5281/zenodo.17333317; Sci Data 13, 417 (2026). CC BY 4.0"
+    },
+    {
+      "id": "mll23_wbc",
+      "name": "MLL23 single-cell peripheral blood dataset (Boushehri et al., 41,621 cells, 18 classes)",
+      "licence": "CC BY 4.0",
+      "source": "https://doi.org/10.5281/zenodo.14277609",
+      "attribution": "Boushehri SS et al. A large expert-annotated single-cell peripheral blood dataset for hematological disease diagnostics. Sci Data 12, 1773 (2025); data doi 10.5281/zenodo.14277609. CC BY 4.0"
+    }
+  ],
+  "training": {
+    "seed": 42,
+    "manifest_sha256": "89f6eb7814d09e0bdfcdb342690d08633caf0d65d1e1bbeaa419ca7254551520",
+    "n": {
+      "train": 34308,
+      "val": 4522,
+      "test": 7219
+    },
+    "epochs_run": 12,
+    "best_epoch": 12,
+    "stopped": "all 12 epochs ran (no early stop); deployed weights = best validation loss (epoch 12, val loss 0.2573)",
+    "augmentation": "strong (scale, colour, grayscale, blur, erasing)",
+    "loss": "class-weighted cross-entropy",
+    "split": "KU-Optofil: authors' patient-level split (3 patients moved train->val). MLL23: random 80/10/10 by image (no patient IDs, so optimistic). Up to 2,000 MLL23 images per class.",
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.9658613147311129,
+        "val_loss": 0.42945790120138105,
+        "val_acc": 0.8379035824856258
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.4887613505524634,
+        "val_loss": 0.3938717740344453,
+        "val_acc": 0.8443166740380362
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.4140919939619936,
+        "val_loss": 0.32293144145577635,
+        "val_acc": 0.8805838124723574
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.37126955786089916,
+        "val_loss": 0.4367693315669136,
+        "val_acc": 0.8367978770455551
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.3412210774894943,
+        "val_loss": 0.3162347022139198,
+        "val_acc": 0.8856700574966829
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.32773663963216076,
+        "val_loss": 0.32596648735402434,
+        "val_acc": 0.8732861565678903
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.30857346127854507,
+        "val_loss": 0.3046595408708477,
+        "val_acc": 0.8905351614329943
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.2955261025917868,
+        "val_loss": 0.3069544973355223,
+        "val_acc": 0.8816895179124281
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.29288631344666444,
+        "val_loss": 0.2814967480085688,
+        "val_acc": 0.8978328173374613
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.2722228887535773,
+        "val_loss": 0.31889356292490934,
+        "val_acc": 0.8821318000884565
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.2665014278573202,
+        "val_loss": 0.2604680675774325,
+        "val_acc": 0.9111012826183105
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.2548947981778622,
+        "val_loss": 0.2573096666308775,
+        "val_acc": 0.9053516143299425
+      }
+    ],
+    "plan": "ml-training/V040_PLAN.md (fixed 8 Dec 2026 before training)"
+  },
+  "test_metrics": {
+    "n": 7219,
+    "accuracy": 0.9261670591494667,
+    "accuracy_ci95": [
+      0.9200720321374152,
+      0.9321304889873944
+    ],
+    "macro_f1": 0.794204186999859,
+    "macro_auc": 0.9865508134611924,
+    "ece": 0.018029372766310968,
+    "per_class": [
+      {
+        "label": "band_neutrophil",
+        "support": 100,
+        "precision": 0.39864864864864863,
+        "sensitivity": 0.59,
+        "specificity": 0.9874982441354123,
+        "f1": 0.47580645161290325,
+        "roc_auc": 0.9799058856580981
+      },
+      {
+        "label": "basophil",
+        "support": 107,
+        "precision": 0.9122807017543859,
+        "sensitivity": 0.9719626168224299,
+        "specificity": 0.9985939257592801,
+        "f1": 0.9411764705882353,
+        "roc_auc": 0.9997332401206859
+      },
+      {
+        "label": "blast",
+        "support": 286,
+        "precision": 0.8737541528239202,
+        "sensitivity": 0.9195804195804196,
+        "specificity": 0.9945189672580412,
+        "f1": 0.8960817717206133,
+        "roc_auc": 0.9904581211374808
+      },
+      {
+        "label": "eosinophil",
+        "support": 340,
+        "precision": 0.9736842105263158,
+        "sensitivity": 0.9794117647058823,
+        "specificity": 0.9986916703009159,
+        "f1": 0.9765395894428153,
+        "roc_auc": 0.9999303079277938
+      },
+      {
+        "label": "erythroblast",
+        "support": 216,
+        "precision": 0.9545454545454546,
+        "sensitivity": 0.9722222222222222,
+        "specificity": 0.9985720405540482,
+        "f1": 0.963302752293578,
+        "roc_auc": 0.9987951592174782
+      },
+      {
+        "label": "giant_platelet",
+        "support": 629,
+        "precision": 0.9809523809523809,
+        "sensitivity": 0.9825119236883942,
+        "specificity": 0.9981790591805766,
+        "f1": 0.9817315329626688,
+        "roc_auc": 0.9914504078299491
+      },
+      {
+        "label": "lymphocyte",
+        "support": 1355,
+        "precision": 0.9696969696969697,
+        "sensitivity": 0.8501845018450185,
+        "specificity": 0.9938608458390177,
+        "f1": 0.9060165159260716,
+        "roc_auc": 0.9965159859647709
+      },
+      {
+        "label": "metamyelocyte",
+        "support": 61,
+        "precision": 0.3937007874015748,
+        "sensitivity": 0.819672131147541,
+        "specificity": 0.9892428052528639,
+        "f1": 0.5319148936170213,
+        "roc_auc": 0.9931247394867143
+      },
+      {
+        "label": "monocyte",
+        "support": 486,
+        "precision": 0.9726027397260274,
+        "sensitivity": 0.8765432098765432,
+        "specificity": 0.9982177335511659,
+        "f1": 0.922077922077922,
+        "roc_auc": 0.9974781785432477
+      },
+      {
+        "label": "myelocyte",
+        "support": 96,
+        "precision": 0.84,
+        "sensitivity": 0.65625,
+        "specificity": 0.9983153165800926,
+        "f1": 0.7368421052631579,
+        "roc_auc": 0.9963206046141606
+      },
+      {
+        "label": "platelet_cluster",
+        "support": 27,
+        "precision": 0.7272727272727273,
+        "sensitivity": 0.5925925925925926,
+        "specificity": 0.9991657397107898,
+        "f1": 0.6530612244897959,
+        "roc_auc": 0.9021495076834342
+      },
+      {
+        "label": "reactive_lymphocyte",
+        "support": 77,
+        "precision": 0.23048327137546468,
+        "sensitivity": 0.8051948051948052,
+        "specificity": 0.9710165219826379,
+        "f1": 0.3583815028901734,
+        "roc_auc": 0.9802449021155265
+      },
+      {
+        "label": "segmented_neutrophil",
+        "support": 3439,
+        "precision": 0.9955156950672646,
+        "sensitivity": 0.9683047397499273,
+        "specificity": 0.996031746031746,
+        "f1": 0.9817216981132075,
+        "roc_auc": 0.9990535346961633
+      }
+    ]
+  },
+  "known_limits": [
+    "Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.",
+    "Outside test (Acevedo, 8 Dec 2026): raw 13-class accuracy 82.1% (v0.3.0: 73.0%), normal cells only. Erythroblast sensitivity is only 34.5% and immature granulocytes 70.4%.",
+    "MLL23 is no longer an outside test for this model (it was used in training). Only Acevedo has been tested outside; a second outside test (Bodzas or Park, CC0) is still to be done.",
+    "Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.",
+    "Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.",
+    "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.",
+    "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis."
+  ],
+  "external_validation": {
+    "dataset": "Acevedo PBC (CellaVision DM96, Hospital Clinic Barcelona), CC BY 4.0, never used in training",
+    "date": "2026-12-08",
+    "n_images": 14744,
+    "plan": "Fixed before training (ml-training/V040_PLAN.md, test_v040_acevedo.py): one run, no tuning; success = raw accuracy above v0.3.0 with exact McNemar p<0.05.",
+    "note": "RAW 13-class scoring: a cell is right if the model's top class lies inside the true group (lymphocyte = lymphocyte+reactive; neutrophil = segmented+band; ig = myelocyte+metamyelocyte; platelets excluded). No renormalisation, so this is comparable with v0.3.0's raw 73.0%, not with its grouped 78.1%.",
+    "overall_accuracy_on_groups": 0.8205,
+    "overall_ci95_image_level": [
+      0.8143,
+      0.8266
+    ],
+    "macro_mean_sensitivity": 0.7954,
+    "sensitivity_by_group": {
+      "basophil": 0.947,
+      "eosinophil": 0.997,
+      "erythroblast": 0.345,
+      "monocyte": 0.755,
+      "lymphocyte": 0.882,
+      "neutrophil": 0.938,
+      "ig": 0.704
+    },
+    "referral_at_threshold": {
+      "threshold": 0.7,
+      "share_kept": 0.679,
+      "accuracy_on_kept": 0.9013,
+      "wrong_answers_kept": 988,
+      "wrong_answers_total": 2647
+    },
+    "paired_vs_v0_3_0": {
+      "only_v0_4_0_right": 1726,
+      "only_v0_3_0_right": 385,
+      "mcnemar_exact_p": "<0.000001 (image-level, no patient IDs: too optimistic)"
+    },
+    "v0_3_0_same_images": {
+      "raw_accuracy": 0.7296,
+      "macro_sens": 0.7177,
+      "sensitivity_by_group": {
+        "basophil": 0.938,
+        "eosinophil": 0.995,
+        "erythroblast": 0.265,
+        "monocyte": 0.732,
+        "lymphocyte": 0.817,
+        "neutrophil": 0.857,
+        "ig": 0.42
+      }
+    },
+    "caveat": "Single external dataset from one laboratory, normal cells only; ig mapping is imperfect (promyelocytes); image-level intervals only; not a clinical validation.",
+    "outcome": "Passed the pre-registered rule: raw accuracy 82.1% vs 73.0% for v0.3.0 on the same 14,744 images. Gains: ig 70.4% (v0.3.0 42.0%), neutrophil 93.8% (85.7%), lymphocyte 88.2% (81.7%). Still poor: erythroblast 34.5%, monocyte 75.5%, ig 70.4%. At threshold 0.70 it keeps 67.9% of cells at 90.1% accuracy and 988 wrong answers still pass."
+  }
+}
