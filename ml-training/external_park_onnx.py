@@ -35,7 +35,7 @@ RULES = [  # (regex on lower-case label with spaces/hyphens as _, target key); f
     (r"abnormal|atypical", "UNSCORED"), (r"promyelo", "UNSCORED"), (r"immature", "UNSCORED"), (r"smudge|broken|unknown|unk_|artifact|artefact", "UNSCORED"),
     (r"^seg|segmented", "segmented_neutrophil"), (r"band", "band_neutrophil"), (r"eosin", "eosinophil"), (r"baso", "basophil"), (r"lymph", "lymphocyte"),
     (r"mono", "monocyte"), (r"meta", "metamyelocyte"), (r"myelo", "myelocyte"), (r"blast", "blast"), (r"n_rbc|nucleated|nrbc|erythro", "erythroblast"),
-    (r"giant|g_plt", "giant_platelet"), (r"agg_plt|aggreg|cluster|clump", "platelet_cluster")]
+    (r"giant|^g_plt", "giant_platelet"), (r"agg_plt|aggreg|cluster|clump", "platelet_cluster")]
 ACCEPT = {"segmented_neutrophil": ["segmented_neutrophil"], "band_neutrophil": ["band_neutrophil"], "eosinophil": ["eosinophil"], "basophil": ["basophil"],
           "lymphocyte": ["lymphocyte", "reactive_lymphocyte"], "monocyte": ["monocyte"], "metamyelocyte": ["metamyelocyte"], "myelocyte": ["myelocyte"], "blast": ["blast"],
           "erythroblast": ["erythroblast"], "giant_platelet": ["giant_platelet"], "platelet_cluster": ["platelet_cluster"]}
