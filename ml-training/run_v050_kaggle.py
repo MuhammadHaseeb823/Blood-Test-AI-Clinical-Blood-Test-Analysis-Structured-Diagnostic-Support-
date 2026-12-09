@@ -15,8 +15,17 @@ def run(title, cmd):
     if subprocess.run(cmd).returncode: sys.exit(f"\nSTEP FAILED: {title}. Copy the last 30 lines above and send them back.")
 
 
+def find_acevedo():
+    if not Path("/kaggle/input").exists(): return None
+    return next((p.parent for p in Path("/kaggle/input").rglob("*") if p.is_dir() and p.name.lower() == "basophil" and any(p.glob("*.jp*g"))), None)
+
+
 def main():
     py = sys.executable
+    ac = find_acevedo()
+    if Path("/kaggle").exists() and ac is None:
+        sys.exit("STOP (nothing has run yet): the Acevedo dataset is not attached to this notebook. Click Add Input, search 'acevedo', add it, then run again.")
+    print("Acevedo found at", ac, flush=True)
     if not any(Path("datasets/ku_optofil_pbc").rglob("*.csv")) if Path("datasets/ku_optofil_pbc").exists() else True:
         run("1/9 download KU-Optofil (about 0.6 GB)", [py, "fetch_datasets.py", "ku_optofil_pbc"])
     run("2/9 KU-Optofil patient-level manifest", [py, "prepare_ku_optofil.py"])
@@ -38,10 +47,11 @@ def main():
                             "--threshold", "0.70", "--datasets", "ku_optofil_pbc,mll23_wbc,park_multifocus_wbc"])
     for f in ("model.onnx", "model_card.json", "classes.json", "config.json", "metrics_test.json", "predictions_test.csv"): shutil.copy(Path("runs/v050") / f, OUT / f)
     for f in ("manifest_v050.csv", "manifest_v050.report.json"): shutil.copy(f, OUT / f)
-    ac = next((p.parent for p in Path("/kaggle/input").rglob("*") if p.is_dir() and p.name.lower() == "basophil" and any(p.glob("*.jp*g"))), None) if Path("/kaggle/input").exists() else None
     if ac is None: print("\nAcevedo folder not found under /kaggle/input - training is done; add the Acevedo dataset and run test_acevedo_vs.py."); return 0
     run("9/9 Acevedo secondary test (never used in training)", [py, "test_acevedo_vs.py", "--data", str(ac.parent), "--model", "runs/v050/model.onnx", "--label", "v0.5.0", "--ref", "v0.4.0", "--models-dir", "../models", "--out", str(OUT), "--threshold", "0.70"])
-    print("\nALL DONE. Files are in", OUT)
+    import hashlib
+    print("\nALL DONE. Files are in", OUT, "| model sha256", hashlib.sha256((OUT / "model.onnx").read_bytes()).hexdigest())
+    print(json.dumps(json.load(open(OUT / "acevedo_v050_results.json")), indent=1))
 
 
 if __name__ == "__main__":
