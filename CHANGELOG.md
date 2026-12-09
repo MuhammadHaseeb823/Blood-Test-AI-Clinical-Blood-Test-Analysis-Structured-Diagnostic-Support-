@@ -82,6 +82,7 @@ Fixes from an independent review of 3.10.0.
 - Master-plan modules: QC, analyzers/HL7, dictionary, operating profiles, ClinQC CSV exchange, chart dashboard.
 
 ## v0.4.0 multi-source white cell model (trained and tested 8 Dec 2026)
+- Second outside test, Park multi-focus dataset (CC0, 9 Dec 2026, plan fixed before any image was opened): v0.4.0 68.5% accuracy / macro sensitivity 65.3% vs v0.3.0 40.6% / 37.9% on the same 8,241 cells; the pre-registered rule was met (macro difference +27.4 points, slide-resampled interval 25.2 to 29.4). Absolute performance is still modest: band neutrophils 32.9%, basophils 45.7%, giant platelets 41.9%, 6.7% of normal cells called blast, and accuracy depends strongly on focal plane (31.4% at plane 0, 68.5% at plane 4, 50.9% at plane 9).
 - Trained on KU-Optofil + MLL23 (one run, plan fixed first). Acevedo outside test: raw 13-class accuracy 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (rule passed). Erythroblasts 34.5% and immature granulocytes 70.4% still weak; internal accuracy 92.6% is optimistic (MLL23 split by image). Research only, not clinically validated.
 - MLL23 is no longer an outside test for v0.4.0; a second outside test (Bodzas or Park, CC0) is still to do.
 - `ml-training/V040_PLAN.md`: plan fixed before training (KU-Optofil + MLL23 for training, Acevedo as the outside test, success rule stated in advance).

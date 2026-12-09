@@ -23,3 +23,6 @@ MLL23 is disease-heavy. Research only.
 ## Result (8 Dec 2026)
 One run, 12 epochs, best validation loss at epoch 12. Internal test 92.6% (optimistic). Acevedo outside test: raw accuracy 82.05% (95% CI 81.4 to 82.7, image-level) vs 72.96% for v0.3.0 on the same 14,744 images; only v0.4.0 right 1,726, only v0.3.0 right 385, exact McNemar p < 0.000001. **The success rule was met.**
 Weak: erythroblast 34.5%, monocyte 75.5%, immature granulocytes 70.4%. Referral 0.70 kept 67.9% at 90.1% accuracy; 988 wrong answers still pass. Files: external_results/acevedo_v040_results.json. Not clinically validated.
+
+## Second outside test: Park (9 Dec 2026)
+Plan fixed in `external_park_onnx.py` before any image was opened. v0.4.0 68.5% accuracy, macro sensitivity 65.3% (slide-resampled 95% 62.8 to 67.9) vs v0.3.0 40.6% / 37.9%; difference +27.4 points (25.2 to 29.4). **Rule met.** Weak: band neutrophils 32.9%, basophils 45.7%, giant platelets 41.9%; 6.7% of normal cells called blast; accuracy 31.4% / 68.5% / 50.9% at focal planes 0 / 4 / 9. Files: external_results/park_onnx_results.json.

@@ -56,7 +56,7 @@ Outside test (Acevedo PBC, another scanner; classes compared in groups):
 
 Overall accuracy on groups 82.6% over 14,744 images. At threshold 0.703: keeps 69.0% at 94.7%; 539 of 2560 wrong answers still pass. Single external dataset from one laboratory; not a clinical validation.
 
-Second outside test: **MLL23 (Boushehri et al.** (2026-12-08, 12311 images): **FAILED on this source: both versions are right on only about 4 in 10 cells. v0.3.0 41.3% vs v0.2.0 37.2% (the opposite order to the Acevedo test); paired only-v0.3.0-right 1,523 vs only-v0.2.0-right 1,051.**
+Further outside test: **MLL23 (Boushehri et al.** (2026-12-08, 12311 images): **FAILED on this source: both versions are right on only about 4 in 10 cells. v0.3.0 41.3% vs v0.2.0 37.2% (the opposite order to the Acevedo test); paired only-v0.3.0-right 1,523 vs only-v0.2.0-right 1,051.**
 - Accuracy 0.3718 [0.363, 0.3806], macro sensitivity 0.3726; normal cells called blast 660 of 7,303 (9.0%); referral kept 52.7% at 38.8% accuracy; 3,730 of 7,266 wrong answers still pass.
 - Eosinophils (1,500): v0.3.0 called 70.5% basophil, v0.2.0 45.9%; right in 25.8% and 51.4%.
 - Segmented neutrophils (1,500): right in only 24.5% (v0.3.0) and 8.1% (v0.2.0); most called eosinophil or basophil.
@@ -128,13 +128,18 @@ Overall accuracy on groups 78.1% over 14,744 images. At threshold 0.759: keeps 6
 
 Result: **v0.3.0 did WORSE than v0.2.0 on this outside set (accuracy 78.1% vs 82.6%). Better on lymphocyte, neutrophil, basophil; much worse on ig (49.6% vs 82.9%). Its referral threshold, set on internal validation, did not carry over: at 0.759 it keeps 61% of cells at 85.2% accuracy and 1332 of 3232 wrong answers still pass (v0.2.0: 605 of 2561 pass at 92.0% on kept).**
 
-Second outside test: **MLL23 (Boushehri et al.** (2026-12-08, 12311 images): **FAILED on this source: both versions are right on only about 4 in 10 cells. v0.3.0 41.3% vs v0.2.0 37.2% (the opposite order to the Acevedo test); paired only-v0.3.0-right 1,523 vs only-v0.2.0-right 1,051.**
+Further outside test: **MLL23 (Boushehri et al.** (2026-12-08, 12311 images): **FAILED on this source: both versions are right on only about 4 in 10 cells. v0.3.0 41.3% vs v0.2.0 37.2% (the opposite order to the Acevedo test); paired only-v0.3.0-right 1,523 vs only-v0.2.0-right 1,051.**
 - Accuracy 0.4126 [0.4036, 0.4216], macro sensitivity 0.4236; normal cells called blast 1,182 of 7,303 (16.2%); referral kept 51.8% at 48.5% accuracy; 3,084 of 6,794 wrong answers still pass.
 - Eosinophils (1,500): v0.3.0 called 70.5% basophil, v0.2.0 45.9%; right in 25.8% and 51.4%.
 - Segmented neutrophils (1,500): right in only 24.5% (v0.3.0) and 8.1% (v0.2.0); most called eosinophil or basophil.
 - Monocytes right in 23.1% and 14.1%; lymphocytes right in 45.5% and 43.6%, many called blast (v0.3.0 630 of 1,500).
 - Best: v0.3.0 myeloblast 87.8% (v0.2.0 58.0%), basophil 91.9% (79.2%).
 - Likely causes (untested): Different stain (Pappenheim), scanner and 25 um framing than the training data; the models learned colour and scale of one source. Dataset is disease-heavy.
+
+Further outside test: **Park multi-focus WBC dataset (Park et al.** (2026-12-09, 8241 images): **Poor on this source (40.6% accuracy, macro sensitivity 37.9%); v0.4.0 is clearly better (see its card).**
+- Accuracy 0.4064 [0.3633, 0.4489], macro sensitivity 0.3789; normal cells called blast 158 of 5,114 (3.1%); referral threshold 0.759 kept 37.6% at 57.7% accuracy; 1,311 of 4,892 wrong answers still pass.
+- Segmented neutrophils right in 42.3% (382 called eosinophil); blasts 31.5% (528 called eosinophil); monocytes 9.5%; myelocytes 4.3%; basophils 8.7%.
+- Caveat: One source (one 50x set-up, one hospital); cell mix set by a per-class cap, not by prevalence; slide-resampled intervals (211 slides; the paper reports 72 patients, so intervals may still be slightly narrow); cell-level Wilson intervals are too narrow; single fixed focal plane; labels from an expert-review process with no inter-observer figure here. Not a clinical validation. Research only.
 
 Error analysis (Acevedo, from the confusion counts):
 
@@ -202,15 +207,25 @@ Overall accuracy on groups 82.0% over 14,744 images. At threshold 0.7: keeps 67.
 
 Result: **Passed the pre-registered rule: raw accuracy 82.1% vs 73.0% for v0.3.0 on the same 14,744 images. Gains: ig 70.4% (v0.3.0 42.0%), neutrophil 93.8% (85.7%), lymphocyte 88.2% (81.7%). Still poor: erythroblast 34.5%, monocyte 75.5%, ig 70.4%. At threshold 0.70 it keeps 67.9% of cells at 90.1% accuracy and 988 wrong answers still pass.**
 
+Further outside test: **Park multi-focus WBC dataset (Park et al.** (2026-12-09, 8241 images): **gain HOLDS on a third source (rule met), but absolute performance is modest: 68.5% accuracy, macro sensitivity 65.3%. v0.4.0 68.5% vs v0.3.0 40.6% on the same 8,241 cells; macro-sensitivity difference +27.4 points (slide-resampled 95% interval [0.2523, 0.2944]); paired only-v0.4.0-right 2,705 vs only-v0.3.0-right 411.**
+- Accuracy 0.6847 [0.6355, 0.7331], macro sensitivity 0.6531; normal cells called blast 345 of 5,114 (6.7%); referral threshold 0.7 kept 66.7% at 80.9% accuracy; 1,051 of 2,598 wrong answers still pass.
+- Band neutrophils right in only 32.9% (called segmented 283, eosinophil 166, metamyelocyte 92 of 1,000).
+- Myelocytes 51.8% (319 called metamyelocyte); metamyelocytes 45.1%; basophils 45.7% (n=127); giant platelets 41.9% (n=74, 22 called platelet cluster).
+- Monocytes 61.5% (137 called blast); 184 of 1,000 lymphocytes called blast, and most lymphocytes were called reactive lymphocyte (counted as correct by the mapping).
+- Normal cells called blast: 345 of 5,114 (6.7%), more than v0.3.0 (3.1%).
+- Strongly focus-dependent: accuracy 31.4% at plane 0, 68.5% at plane 4, 50.9% at plane 9. Plane 4 was fixed in advance; planes 5 to 8 were not tested.
+- Caveat: One source (one 50x set-up, one hospital); cell mix set by a per-class cap, not by prevalence; slide-resampled intervals (211 slides; the paper reports 72 patients, so intervals may still be slightly narrow); cell-level Wilson intervals are too narrow; single fixed focal plane; labels from an expert-review process with no inter-observer figure here. Not a clinical validation. Research only.
+
 Known limits recorded in the card:
 
 - Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.
-- Outside test (Acevedo, 8 Dec 2026): raw 13-class accuracy 82.1% (v0.3.0: 73.0%), normal cells only. Erythroblast sensitivity is only 34.5% and immature granulocytes 70.4%.
-- MLL23 is no longer an outside test for this model (it was used in training). Only Acevedo has been tested outside; a second outside test (Bodzas or Park, CC0) is still to be done.
+- Outside tests: Acevedo raw 82.1% (v0.3.0 73.0%); Park 68.5% (v0.3.0 40.6%). On Acevedo erythroblasts 34.5% and immature granulocytes 70.4%.
+- MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source.
 - Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.
 - Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.
 - Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.
 - Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis.
+- Park (9 Dec 2026): band neutrophils 32.9%, basophils 45.7%, giant platelets 41.9%; 6.7% of normal cells called blast; accuracy 31.4% at the extreme focal plane 0 and 50.9% at plane 9 (68.5% at plane 4): sensitive to focus.
 
 ## rbc_shape_classifier v0.1.0
 

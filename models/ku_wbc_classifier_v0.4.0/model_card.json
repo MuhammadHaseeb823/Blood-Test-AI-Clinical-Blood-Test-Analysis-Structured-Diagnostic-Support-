@@ -268,12 +268,13 @@
   },
   "known_limits": [
     "Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.",
-    "Outside test (Acevedo, 8 Dec 2026): raw 13-class accuracy 82.1% (v0.3.0: 73.0%), normal cells only. Erythroblast sensitivity is only 34.5% and immature granulocytes 70.4%.",
-    "MLL23 is no longer an outside test for this model (it was used in training). Only Acevedo has been tested outside; a second outside test (Bodzas or Park, CC0) is still to be done.",
+    "Outside tests: Acevedo raw 82.1% (v0.3.0 73.0%); Park 68.5% (v0.3.0 40.6%). On Acevedo erythroblasts 34.5% and immature granulocytes 70.4%.",
+    "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source.",
     "Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.",
     "Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.",
     "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.",
-    "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis."
+    "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis.",
+    "Park (9 Dec 2026): band neutrophils 32.9%, basophils 45.7%, giant platelets 41.9%; 6.7% of normal cells called blast; accuracy 31.4% at the extreme focal plane 0 and 50.9% at plane 9 (68.5% at plane 4): sensitive to focus."
   ],
   "external_validation": {
     "dataset": "Acevedo PBC (CellaVision DM96, Hospital Clinic Barcelona), CC BY 4.0, never used in training",
@@ -323,5 +324,54 @@
     },
     "caveat": "Single external dataset from one laboratory, normal cells only; ig mapping is imperfect (promyelocytes); image-level intervals only; not a clinical validation.",
     "outcome": "Passed the pre-registered rule: raw accuracy 82.1% vs 73.0% for v0.3.0 on the same 14,744 images. Gains: ig 70.4% (v0.3.0 42.0%), neutrophil 93.8% (85.7%), lymphocyte 88.2% (81.7%). Still poor: erythroblast 34.5%, monocyte 75.5%, ig 70.4%. At threshold 0.70 it keeps 67.9% of cells at 90.1% accuracy and 988 wrong answers still pass."
-  }
+  },
+  "further_external_tests": [
+    {
+      "dataset": "Park multi-focus WBC dataset (Park et al., Sci Data 11, 2024; figshare 10.6084/m9.figshare.26781052), CC0, IRB S2019-2564-0004 (consent waived, no identifiers); never used in training",
+      "date": "2026-12-09",
+      "n_images": 8241,
+      "plan": "Fixed before any image was opened (ml-training/external_park_onnx.py): up to 1,000 cells per class (seed 0), focal plane 4 as primary, 12 scored classes (promyelocyte, abnormal lymphocyte, immature WBC, smudge, broken, artifact, unknown not scored), raw 13-class scoring, intervals by resampling slides; rule: macro-sensitivity higher than v0.3.0 AND McNemar p<0.05 AND slide-resampled interval of the difference excludes 0. One run, no tuning. Label names n_rbc, g_plt, agg_plt, unk_wbc were added to the name-matching rules after reading labels only (no results seen).",
+      "accuracy_13_class": 0.6847,
+      "ci95_image_level": [
+        0.6355,
+        0.7331
+      ],
+      "macro_mean_sensitivity": 0.6531,
+      "macro_ci95_slide_resampled": [
+        0.628,
+        0.6785
+      ],
+      "normal_cells_called_blast": "345 of 5,114 (6.7%)",
+      "referral": "threshold 0.7 kept 66.7% at 80.9% accuracy; 1,051 of 2,598 wrong answers still pass",
+      "by_focal_plane": {
+        "4": 0.6847,
+        "0": 0.3144,
+        "9": 0.5087
+      },
+      "sensitivity_by_class": {
+        "segmented_neutrophil": 0.838,
+        "band_neutrophil": 0.329,
+        "eosinophil": 0.876,
+        "basophil": 0.457,
+        "lymphocyte": 0.724,
+        "monocyte": 0.615,
+        "metamyelocyte": 0.451,
+        "myelocyte": 0.518,
+        "blast": 0.941,
+        "erythroblast": 0.692,
+        "giant_platelet": 0.419,
+        "platelet_cluster": 0.978
+      },
+      "result": "gain HOLDS on a third source (rule met), but absolute performance is modest: 68.5% accuracy, macro sensitivity 65.3%. v0.4.0 68.5% vs v0.3.0 40.6% on the same 8,241 cells; macro-sensitivity difference +27.4 points (slide-resampled 95% interval [0.2523, 0.2944]); paired only-v0.4.0-right 2,705 vs only-v0.3.0-right 411.",
+      "main_errors": [
+        "Band neutrophils right in only 32.9% (called segmented 283, eosinophil 166, metamyelocyte 92 of 1,000).",
+        "Myelocytes 51.8% (319 called metamyelocyte); metamyelocytes 45.1%; basophils 45.7% (n=127); giant platelets 41.9% (n=74, 22 called platelet cluster).",
+        "Monocytes 61.5% (137 called blast); 184 of 1,000 lymphocytes called blast, and most lymphocytes were called reactive lymphocyte (counted as correct by the mapping).",
+        "Normal cells called blast: 345 of 5,114 (6.7%), more than v0.3.0 (3.1%).",
+        "Strongly focus-dependent: accuracy 31.4% at plane 0, 68.5% at plane 4, 50.9% at plane 9. Plane 4 was fixed in advance; planes 5 to 8 were not tested."
+      ],
+      "best": "Blasts 94.1% (v0.3.0 31.5%), platelet clusters 97.8%, eosinophils 87.6%, segmented neutrophils 83.8% (42.3%).",
+      "caveat": "One source (one 50x set-up, one hospital); cell mix set by a per-class cap, not by prevalence; slide-resampled intervals (211 slides; the paper reports 72 patients, so intervals may still be slightly narrow); cell-level Wilson intervals are too narrow; single fixed focal plane; labels from an expert-review process with no inter-observer figure here. Not a clinical validation. Research only."
+    }
+  ]
 }

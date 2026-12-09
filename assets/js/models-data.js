@@ -143,15 +143,16 @@
    ]
   },
   "referral": "Referral threshold 0.70, fixed in the plan (not tuned). On the outside Acevedo set it keeps 67.9% of images at 90.1% accuracy; 988 wrong answers still pass.",
-  "outside": "Acevedo outside test (8 Dec 2026, never used in training, raw 13-class scoring): 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (passed the rule fixed in advance). Erythroblasts only 34.5%, immature granulocytes 70.4%. Normal cells, one laboratory; not a clinical validation.",
+  "outside": "Acevedo outside test (8 Dec 2026, never used in training, raw 13-class scoring): 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (passed the rule fixed in advance). Erythroblasts only 34.5%, immature granulocytes 70.4%. Park outside test (9 Dec 2026, CC0): 68.5% (v0.3.0 40.6%), band neutrophils 32.9%, strongly focus-dependent. Normal cells in Acevedo, one set-up in Park; not a clinical validation.",
   "limits": [
    "Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.",
-   "Outside test (Acevedo, 8 Dec 2026): raw 13-class accuracy 82.1% (v0.3.0: 73.0%), normal cells only. Erythroblast sensitivity is only 34.5% and immature granulocytes 70.4%.",
-   "MLL23 is no longer an outside test for this model (it was used in training). Only Acevedo has been tested outside; a second outside test (Bodzas or Park, CC0) is still to be done.",
+   "Outside tests: Acevedo raw 82.1% (v0.3.0 73.0%); Park 68.5% (v0.3.0 40.6%). On Acevedo erythroblasts 34.5% and immature granulocytes 70.4%.",
+   "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source.",
    "Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.",
    "Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.",
    "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.",
-   "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis."
+   "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis.",
+   "Park (9 Dec 2026): band neutrophils 32.9%, basophils 45.7%, giant platelets 41.9%; 6.7% of normal cells called blast; accuracy 31.4% at the extreme focal plane 0 and 50.9% at plane 9 (68.5% at plane 4): sensitive to focus."
   ],
   "onnx_sha256": "416b1d55f571fb7307042f9cd79c92bb26239d035ecf873dcdfc4c1c030c1019",
   "onnx_bytes": 16086809

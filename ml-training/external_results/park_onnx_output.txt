@@ -1,0 +1,72 @@
+/kaggle/working/repo/ml-training
+label -> target (cells)
+  seg_neutrophil               -> segmented_neutrophil  (8546)
+  lymphocyte                   -> lymphocyte  (4209)
+  immature_wbc                 -> UNSCORED  (3519)
+  blast                        -> blast  (1862)
+  band_neutrophil              -> band_neutrophil  (1106)
+  myelocyte                    -> myelocyte  (1087)
+  abnormal_lymphocyte          -> UNSCORED  (1045)
+  eosinophil                   -> eosinophil  (998)
+  monocyte                     -> monocyte  (989)
+  smudge                       -> UNSCORED  (782)
+  metamyelocyte                -> metamyelocyte  (506)
+  agg_plt                      -> platelet_cluster  (404)
+  artifact                     -> UNSCORED  (349)
+  n_rbc                        -> erythroblast  (143)
+  basophil                     -> basophil  (127)
+  g_plt                        -> giant_platelet  (74)
+  promyelocyte                 -> UNSCORED  (24)
+  unk_wbc                      -> UNSCORED  (3)
+cells available: {'segmented_neutrophil': 8546, 'band_neutrophil': 1106, 'eosinophil': 998, 'basophil': 127, 'lymphocyte': 4209, 'monocyte': 989, 'metamyelocyte': 506, 'myelocyte': 1087, 'blast': 1862, 'erythroblast': 143, 'giant_platelet': 74, 'platelet_cluster': 404} | used: 8241 | slides: 211
+z=4 done 64 of 8241
+z=4 done 1664 of 8241
+z=4 done 3264 of 8241
+z=4 done 4864 of 8241
+z=4 done 6464 of 8241
+z=4 done 8064 of 8241
+z=0 done 64 of 8241
+z=0 done 1664 of 8241
+z=0 done 3264 of 8241
+z=0 done 4864 of 8241
+z=0 done 6464 of 8241
+z=0 done 8064 of 8241
+z=9 done 64 of 8241
+z=9 done 1664 of 8241
+z=9 done 3264 of 8241
+z=9 done 4864 of 8241
+z=9 done 6464 of 8241
+z=9 done 8064 of 8241
+
+RESULTS (z=4; one microscope set-up; research only)
+class                      n   v0.4.0   v0.3.0
+segmented_neutrophil    1000    0.838    0.423
+band_neutrophil         1000    0.329    0.500
+eosinophil               998    0.876    0.811
+basophil                 127    0.457    0.087
+lymphocyte              1000    0.724    0.624
+monocyte                 989    0.615    0.095
+metamyelocyte            506    0.451    0.194
+myelocyte               1000    0.518    0.043
+blast                   1000    0.941    0.315
+erythroblast             143    0.692    0.308
+giant_platelet            74    0.419    0.230
+platelet_cluster         404    0.978    0.918
+v0.4.0: accuracy 0.6847 [0.6355, 0.7331]  macro-sens 0.6531 [0.628, 0.6785]  blast-called normals 345/5114  referral kept 0.667 at 0.8088, wrong-but-kept 1051/2598  planes {'4': 0.6847, '0': 0.3144, '9': 0.5087}
+v0.3.0: accuracy 0.4064 [0.3633, 0.4489]  macro-sens 0.3789 [0.3568, 0.4016]  blast-called normals 158/5114  referral kept 0.376 at 0.5774, wrong-but-kept 1311/4892  planes {'4': 0.4064, '0': 0.1992, '9': 0.3273}
+paired: {'only_v040_right': 2705, 'only_v030_right': 411, 'mcnemar_exact_p': 0.0, 'macro_sensitivity_difference': 0.2742, 'difference_ci95_slide_resampled': [0.2523, 0.2944]}
+OUTCOME: gain HOLDS on a third source (rule met)
+
+WHAT v0.4.0 SAID (true -> model class: count)
+   segmented_neutrophil -> segmented_neutrophil: 838, eosinophil: 110, platelet_cluster: 16, band_neutrophil: 11, basophil: 8
+   band_neutrophil -> band_neutrophil: 329, segmented_neutrophil: 283, eosinophil: 166, metamyelocyte: 92, monocyte: 77
+   eosinophil -> eosinophil: 874, segmented_neutrophil: 54, basophil: 35, band_neutrophil: 17, metamyelocyte: 6
+   basophil -> basophil: 58, eosinophil: 33, myelocyte: 16, metamyelocyte: 11, blast: 5
+   lymphocyte -> reactive_lymphocyte: 676, blast: 184, lymphocyte: 48, metamyelocyte: 34, monocyte: 22
+   monocyte -> monocyte: 608, blast: 137, reactive_lymphocyte: 107, metamyelocyte: 46, myelocyte: 38
+   metamyelocyte -> metamyelocyte: 228, myelocyte: 66, eosinophil: 47, band_neutrophil: 46, blast: 43
+   myelocyte -> myelocyte: 518, metamyelocyte: 319, blast: 98, reactive_lymphocyte: 38, eosinophil: 18
+   blast -> blast: 941, myelocyte: 27, eosinophil: 21, reactive_lymphocyte: 7, metamyelocyte: 4
+   erythroblast -> erythroblast: 99, reactive_lymphocyte: 25, metamyelocyte: 5, blast: 4, eosinophil: 3
+   giant_platelet -> giant_platelet: 31, platelet_cluster: 22, eosinophil: 10, blast: 7, basophil: 1
+   platelet_cluster -> platelet_cluster: 395, erythroblast: 3, basophil: 2, giant_platelet: 1, monocyte: 1
