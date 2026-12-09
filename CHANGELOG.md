@@ -87,3 +87,6 @@ Fixes from an independent review of 3.10.0.
 - MLL23 is no longer an outside test for v0.4.0; a second outside test (Bodzas or Park, CC0) is still to do.
 - `ml-training/V040_PLAN.md`: plan fixed before training (KU-Optofil + MLL23 for training, Acevedo as the outside test, success rule stated in advance).
 - `ml-training/build_multisource_manifest.py`, `run_v040_kaggle.py`, `test_v040_acevedo.py`: one-command Kaggle pipeline and the outside test.
+
+## Planned: v0.5.0 (plan fixed 9 Dec 2026, not yet trained)
+- `ml-training/V050_PLAN.md`, `build_manifest_v050.py`, `run_v050_kaggle.py`, `test_acevedo_vs.py`: adds Park multi-focus cells (split by slide, two random focal planes per cell) to the v0.4.0 training pool; primary outside test will be Bodzas (plan to be written before any image is opened).
