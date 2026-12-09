@@ -9,7 +9,7 @@ PLAN, FIXED 8 Dec 2026 BEFORE ANY IMAGE WAS OPENED (only labels.csv / slide_numb
  Data: the main folder only (25,773 cell stacks, 72 patients, 200x200 px crops, 10 focal planes per cell named <cell>_<z>.jpg); the 'validation' folder is not used.
  Images: z = 4 is the primary plane (chosen now, not by looking at results). z = 0 and z = 9 (the two extreme planes) are run on the same cells as a focus-sensitivity check only.
  Cells: up to --cap (1000) per scored class, random seed 0 from the sorted cell numbers; classes with fewer are used whole. Whole 200x200 image resized to 224 (no ROI cropping), as in the other tests.
- Label mapping (by label name, rules below; the script stops before opening any image if a label matches no rule):
+ Label mapping (by label name; the real names, seen in labels.csv before any image was opened, include abbreviations n_rbc, g_plt, agg_plt, unk_wbc, which were added to the rules at that point - no results had been seen; rules below; the script stops before opening any image if a label matches no rule):
    seg*->segmented_neutrophil; band*->band_neutrophil; eosin*->eosinophil; baso*->basophil; lymph* (not abnormal/atypical)->lymphocyte OR reactive_lymphocyte;
    mono*->monocyte; meta*->metamyelocyte; myelo*->myelocyte; blast->blast; nucleated/nrbc/erythro->erythroblast; giant*->giant_platelet; aggregated/cluster->platelet_cluster.
    NOT scored (no matching class): abnormal lymphocyte, promyelocyte, immature WBC, smudge, broken, unknown, artifact.
@@ -32,10 +32,10 @@ import external_mll23_onnx as E
 E.MODELS["v0.4.0"] = ("ku_wbc_classifier_v0.4.0", "416b1d55f571fb7307042f9cd79c92bb26239d035ecf873dcdfc4c1c030c1019", 0.70)
 RUN = ["v0.4.0", "v0.3.0"]
 RULES = [  # (regex on lower-case label with spaces/hyphens as _, target key); first match wins
-    (r"abnormal|atypical", "UNSCORED"), (r"promyelo", "UNSCORED"), (r"immature", "UNSCORED"), (r"smudge|broken|unknown|artifact|artefact", "UNSCORED"),
+    (r"abnormal|atypical", "UNSCORED"), (r"promyelo", "UNSCORED"), (r"immature", "UNSCORED"), (r"smudge|broken|unknown|unk_|artifact|artefact", "UNSCORED"),
     (r"^seg|segmented", "segmented_neutrophil"), (r"band", "band_neutrophil"), (r"eosin", "eosinophil"), (r"baso", "basophil"), (r"lymph", "lymphocyte"),
-    (r"mono", "monocyte"), (r"meta", "metamyelocyte"), (r"myelo", "myelocyte"), (r"blast", "blast"), (r"nucleated|nrbc|erythro", "erythroblast"),
-    (r"giant", "giant_platelet"), (r"aggreg|cluster|clump", "platelet_cluster")]
+    (r"mono", "monocyte"), (r"meta", "metamyelocyte"), (r"myelo", "myelocyte"), (r"blast", "blast"), (r"n_rbc|nucleated|nrbc|erythro", "erythroblast"),
+    (r"giant|g_plt", "giant_platelet"), (r"agg_plt|aggreg|cluster|clump", "platelet_cluster")]
 ACCEPT = {"segmented_neutrophil": ["segmented_neutrophil"], "band_neutrophil": ["band_neutrophil"], "eosinophil": ["eosinophil"], "basophil": ["basophil"],
           "lymphocyte": ["lymphocyte", "reactive_lymphocyte"], "monocyte": ["monocyte"], "metamyelocyte": ["metamyelocyte"], "myelocyte": ["myelocyte"], "blast": ["blast"],
           "erythroblast": ["erythroblast"], "giant_platelet": ["giant_platelet"], "platelet_cluster": ["platelet_cluster"]}
