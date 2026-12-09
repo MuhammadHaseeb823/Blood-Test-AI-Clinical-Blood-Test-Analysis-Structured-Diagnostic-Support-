@@ -16,3 +16,7 @@
 **Secondary (reported, no pass bar):** Acevedo raw 13-class accuracy vs v0.4.0 (82.05%); per-class sensitivities; normal cells called blast; referral; internal test metrics (optimistic).
 
 **Limits.** No clinical validation; one source per outside test; image-level intervals where patient IDs are absent. Research only.
+
+## Run log (9 Dec 2026)
+- **Run 1** (same plan and settings): trained all 12 epochs; internal test 91.6% (n 8,565), macro-F1 0.804, ECE 0.029; manifest sha256 b98910b1...eb7713. The Kaggle session ended before the files were saved, so the model file and the Acevedo test were lost. No outside test was ever run on this model, so nothing was selected on test results.
+- **Run 2** = the same plan, settings and seed, run again because the files of run 1 were lost. Only run 2 is reported and shipped; run 1's internal figures are mentioned here for transparency. If run 2 differs from run 1, that is ordinary GPU run-to-run variation, not tuning.
