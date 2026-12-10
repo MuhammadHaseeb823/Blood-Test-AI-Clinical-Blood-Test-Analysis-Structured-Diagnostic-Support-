@@ -20,12 +20,26 @@ def find_acevedo():
     return next((p.parent for p in Path("/kaggle/input").rglob("*") if p.is_dir() and p.name.lower() == "basophil" and any(p.glob("*.jp*g"))), None)
 
 
+def get_park_zip():
+    """Park zip: use a copy attached as a Kaggle dataset if there is one, else download from figshare (checked first so a failure shows within a minute)."""
+    for p in Path("/kaggle/input").rglob("*.zip") if Path("/kaggle/input").exists() else []:
+        if "multi" in p.name.lower() and p.stat().st_size > 1_500_000_000:
+            print("Park zip found attached at", p, flush=True); return p
+    pz = TMP / "park.zip"
+    if not pz.exists():
+        print("step 0: downloading Park multi-focus dataset (2.2 GB) from figshare", flush=True)
+        sys.path.insert(0, str(Path(__file__).parent)); from remote_zip import download_figshare
+        download_figshare(26781052, str(pz))
+    return pz
+
+
 def main():
     py = sys.executable
     ac = find_acevedo()
     if Path("/kaggle").exists() and ac is None:
         sys.exit("STOP (nothing has run yet): the Acevedo dataset is not attached to this notebook. Click Add Input, search 'acevedo', add it, then run again.")
     print("Acevedo found at", ac, flush=True)
+    park_zip = get_park_zip()
     if not any(Path("datasets/ku_optofil_pbc").rglob("*.csv")) if Path("datasets/ku_optofil_pbc").exists() else True:
         run("1/9 download KU-Optofil (about 0.6 GB)", [py, "fetch_datasets.py", "ku_optofil_pbc"])
     run("2/9 KU-Optofil patient-level manifest", [py, "prepare_ku_optofil.py"])
@@ -36,11 +50,7 @@ def main():
         if d.exists() and d.stat().st_size > 1000: continue
         print("downloading MLL23", n, flush=True); urllib.request.urlretrieve(f"https://zenodo.org/records/14277609/files/{n}.zip?download=1", d)
     run("4/9 KU-Optofil + MLL23 manifest (same as v0.4.0)", [py, "build_multisource_manifest.py", "--ku", "manifest_resplit.csv", "--mll23", str(mll), "--work", str(TMP / "mll23_img"), "--out", "manifest_v040.csv"])
-    pz = TMP / "park.zip"
-    if not pz.exists():
-        print("downloading Park multi-focus dataset (2.2 GB)", flush=True)
-        sys.path.insert(0, str(Path(__file__).parent)); from remote_zip import download_figshare
-        download_figshare(26781052, str(pz))
+    pz = park_zip
     run("5/9 add Park cells (split by slide)", [py, "build_manifest_v050.py", "--base", "manifest_v040.csv", "--park", str(pz), "--work", str(TMP / "park_img"), "--out", "manifest_v050.csv"])
     run("6/9 training (GPU)", [py, "train_classifier.py", "--manifest", "manifest_v050.csv", "--out", "runs/v050", "--epochs", "12", "--patience", "4", "--seed", "42", "--strong-aug"])
     run("7/9 internal test metrics", [py, "evaluate.py", "runs/v050/predictions_test.csv", "--out", "runs/v050/metrics_test.json"])

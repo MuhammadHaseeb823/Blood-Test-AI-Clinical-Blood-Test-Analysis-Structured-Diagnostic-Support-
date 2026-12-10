@@ -30,23 +30,55 @@ def figshare_files(article):
     return json.load(_open(f"https://api.figshare.com/v2/articles/{article}"))["files"]
 
 
+def _md5(path):
+    import hashlib
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(8 << 20), b""): h.update(b)
+    return h.hexdigest()
+
+
 def download_figshare(article, dest, index=0):
-    """Download figshare article file #index to dest (resumes a partial download; skips if already complete)."""
-    f = figshare_files(article)[index]; size = int(f["size"]); part = dest + ".part"
+    """Download figshare article file #index to dest. Resumes a partial file, tries every known download address,
+    refuses 'challenge' pages (HTTP 202 / HTML instead of the file), prints what the server really answers, falls back to curl,
+    and checks size + MD5 against figshare's own record before accepting."""
+    import shutil, subprocess
+    f = figshare_files(article)[index]; size = int(f["size"]); part = dest + ".part"; md5 = (f.get("computed_md5") or f.get("supplied_md5") or "").lower()
+    print(f"figshare file: {f.get('name')} size {size} md5 {md5 or '?'}", flush=True)
     if os.path.exists(dest) and os.path.getsize(dest) == size: return dest
-    for attempt in range(8):
-        have = os.path.getsize(part) if os.path.exists(part) else 0
-        if have == size: break
-        try:
-            with _open(f["download_url"], {"Range": f"bytes={have}-"} if have else None, timeout=300) as r, open(part, "ab" if have and r.status == 206 else "wb") as o:
-                while True:
-                    b = r.read(8 * 1024 * 1024)
-                    if not b: break
-                    o.write(b)
-        except Exception as e:
-            print("download interrupted, retrying:", e, flush=True); time.sleep(20)
-    if not os.path.exists(part) or os.path.getsize(part) != size: raise RuntimeError(f"download incomplete for article {article}")
-    os.replace(part, dest); return dest
+    urls = [f["download_url"], f"https://ndownloader.figshare.com/files/{f['id']}", f"https://figshare.com/ndownloader/files/{f['id']}"]
+    def done(): return os.path.exists(part) and os.path.getsize(part) == size
+    for rnd in range(4):
+        for url in urls:
+            if done(): break
+            have = os.path.getsize(part) if os.path.exists(part) else 0
+            try:
+                with _open(url, {"Range": f"bytes={have}-"} if have else None, timeout=300, tries=2) as r:
+                    ct = r.headers.get("Content-Type", ""); cl = r.headers.get("Content-Length", "?")
+                    print(f"  {url.split('/')[2]} -> HTTP {r.status}, type {ct}, length {cl}", flush=True)
+                    if r.status not in (200, 206) or ct.startswith("text/") or (cl.isdigit() and int(cl) < 1_000_000):
+                        print("  not the file (a challenge/error page); first bytes:", r.read(200)[:200], flush=True); time.sleep(20); continue
+                    if have and r.status != 206: have = 0
+                    got = have; nxt = got + (256 << 20)
+                    with open(part, "ab" if have else "wb") as o:
+                        while True:
+                            b = r.read(8 << 20)
+                            if not b: break
+                            o.write(b); got += len(b)
+                            if got >= nxt: nxt = got + (256 << 20); print(f"    {got / 1e9:.2f} of {size / 1e9:.2f} GB", flush=True)
+            except Exception as e:
+                print("  interrupted:", repr(e)[:200], flush=True); time.sleep(20)
+        if done(): break
+        if shutil.which("curl"):
+            print("  trying curl ...", flush=True)
+            for url in urls:
+                subprocess.run(["curl", "-L", "-sS", "--retry", "5", "-C", "-", "-A", UA["User-Agent"], "-H", "Accept: */*", "-o", part, url])
+                if done(): break
+        if done(): break
+        time.sleep(30)
+    if not done(): raise RuntimeError(f"download incomplete for article {article}: have {os.path.getsize(part) if os.path.exists(part) else 0} of {size} bytes")
+    if md5 and _md5(part) != md5: raise RuntimeError("downloaded file does not match figshare's MD5 - not using it")
+    os.replace(part, dest); print("download complete and verified", flush=True); return dest
 
 
 class RemoteFile(io.RawIOBase):
