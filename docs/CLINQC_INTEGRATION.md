@@ -67,3 +67,8 @@ Safety: ClinQC reloads its saved data just before a write, saves with its own `s
 ## Reference intervals both ways
 
 The ClinQC link page compares ClinQC's interval with this app's for the selected analyte. "Use ClinQC's interval in this app" writes it into this app's own range overrides (Settings can still edit it); "Send this app's interval to ClinQC" edits ClinQC. Copying is offered only when the units are the same and this app's interval does not depend on sex; otherwise the page says why and you edit it by hand in either app. Use your own laboratory's intervals: the OHSU values in the ClinQC presets are only a cited starting point.
+
+
+## Audit note (10 Dec 2026)
+- Found and fixed: the bridge looked for QC data under `clinqc_db_guest@clinqc.pro`, but this ClinQC build signs in a default user with no email and saves under `clinqc_db_undefined`, so `clinqc:status` returned no analytes on a real site. The bridge now tries the signed-in email, then `clinqc_db_undefined`, then the guest key, and uses the first that holds analytes. The app's own storage is unchanged.
+- End-to-end test under the real site addresses (`tests/e2e_bridge_playwright.js`, needs Playwright): status read, add one result, edit reference interval / TEa / SD / lot, live update in a second open ClinQC tab, read back, bad requests rejected, a foreign origin refused. 13 of 13 checks pass.

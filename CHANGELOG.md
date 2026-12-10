@@ -90,3 +90,6 @@ Fixes from an independent review of 3.10.0.
 
 ## Planned: v0.5.0 (plan fixed 9 Dec 2026, not yet trained)
 - `ml-training/V050_PLAN.md`, `build_manifest_v050.py`, `run_v050_kaggle.py`, `test_acevedo_vs.py`: adds Park multi-focus cells (split by slide, two random focal planes per cell) to the v0.4.0 training pool; primary outside test will be Bodzas (plan to be written before any image is opened).
+
+## Audit 10 Dec 2026
+- ClinQC bridge now reads the data key the app really uses (the status read returned nothing on a real site); ClinQC offline cache made network-first; Enter QC button on analyte cards fixed (in ClinQC Pro). New end-to-end bridge test `tests/e2e_bridge_playwright.js` (13 checks). All 38 Blood Test Insight pages and all four in-browser models checked.
