@@ -6,14 +6,53 @@
   names = zf.namelist(); data = zf.read(names[0])
 
 Only the zip index (a few MB) and the members you read are transferred. Falls back with a clear error if the server does not support ranges."""
-import io, json, time, urllib.request, urllib.error, zipfile
+import io, json, os, time, urllib.request, urllib.error, zipfile
+
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Accept": "*/*"}
+
+
+def _open(url, headers=None, timeout=120, tries=6):
+    """urlopen with a normal browser identity and patient retries (figshare answers 403/429/5xx when it is busy or dislikes the default Python client)."""
+    last = None
+    for k in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers={**UA, **(headers or {})}), timeout=timeout)
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code not in (403, 429, 500, 502, 503, 504): raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            last = e
+        time.sleep(15 * (k + 1))
+    raise RuntimeError(f"could not open {url} after {tries} tries: {last}")
+
+
+def figshare_files(article):
+    return json.load(_open(f"https://api.figshare.com/v2/articles/{article}"))["files"]
+
+
+def download_figshare(article, dest, index=0):
+    """Download figshare article file #index to dest (resumes a partial download; skips if already complete)."""
+    f = figshare_files(article)[index]; size = int(f["size"]); part = dest + ".part"
+    if os.path.exists(dest) and os.path.getsize(dest) == size: return dest
+    for attempt in range(8):
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+        if have == size: break
+        try:
+            with _open(f["download_url"], {"Range": f"bytes={have}-"} if have else None, timeout=300) as r, open(part, "ab" if have and r.status == 206 else "wb") as o:
+                while True:
+                    b = r.read(8 * 1024 * 1024)
+                    if not b: break
+                    o.write(b)
+        except Exception as e:
+            print("download interrupted, retrying:", e, flush=True); time.sleep(20)
+    if not os.path.exists(part) or os.path.getsize(part) != size: raise RuntimeError(f"download incomplete for article {article}")
+    os.replace(part, dest); return dest
 
 
 class RemoteFile(io.RawIOBase):
     def __init__(self, url, block=4 * 1024 * 1024, retries=5):
         self.url, self.block, self.retries, self.pos, self.cache = url, block, retries, 0, {}
-        req = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _open(url, {"Range": "bytes=0-0"}, timeout=60) as r:
             if r.status != 206: raise RuntimeError(f"server does not support Range requests (HTTP {r.status})")
             self.size = int(r.headers["Content-Range"].split("/")[-1])
     def seekable(self): return True
@@ -24,8 +63,7 @@ class RemoteFile(io.RawIOBase):
     def _fetch(self, start, end):
         for k in range(self.retries):
             try:
-                req = urllib.request.Request(self.url, headers={"Range": f"bytes={start}-{end}"})
-                with urllib.request.urlopen(req, timeout=120) as r: return r.read()
+                with _open(self.url, {"Range": f"bytes={start}-{end}"}, tries=2) as r: return r.read()
             except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
                 if k == self.retries - 1: raise
                 time.sleep(2 * (k + 1))
@@ -46,8 +84,7 @@ class RemoteFile(io.RawIOBase):
 
 
 def figshare_url(article, index=0):
-    m = json.load(urllib.request.urlopen(f"https://api.figshare.com/v2/articles/{article}", timeout=60))
-    return m["files"][index]["download_url"]
+    return figshare_files(article)[index]["download_url"]
 
 
 def open_figshare_zip(article, index=0):

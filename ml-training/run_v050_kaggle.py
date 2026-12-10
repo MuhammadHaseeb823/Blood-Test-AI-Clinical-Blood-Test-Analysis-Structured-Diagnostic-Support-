@@ -39,7 +39,8 @@ def main():
     pz = TMP / "park.zip"
     if not pz.exists():
         print("downloading Park multi-focus dataset (2.2 GB)", flush=True)
-        m = json.load(urllib.request.urlopen("https://api.figshare.com/v2/articles/26781052")); urllib.request.urlretrieve(m["files"][0]["download_url"], pz)
+        sys.path.insert(0, str(Path(__file__).parent)); from remote_zip import download_figshare
+        download_figshare(26781052, str(pz))
     run("5/9 add Park cells (split by slide)", [py, "build_manifest_v050.py", "--base", "manifest_v040.csv", "--park", str(pz), "--work", str(TMP / "park_img"), "--out", "manifest_v050.csv"])
     run("6/9 training (GPU)", [py, "train_classifier.py", "--manifest", "manifest_v050.csv", "--out", "runs/v050", "--epochs", "12", "--patience", "4", "--seed", "42", "--strong-aug"])
     run("7/9 internal test metrics", [py, "evaluate.py", "runs/v050/predictions_test.csv", "--out", "runs/v050/metrics_test.json"])
