@@ -25,6 +25,10 @@ def get_park_zip():
     for p in Path("/kaggle/input").rglob("*.zip") if Path("/kaggle/input").exists() else []:
         if "multi" in p.name.lower() and p.stat().st_size > 1_500_000_000:
             print("Park zip found attached at", p, flush=True); return p
+    if Path("/kaggle/input").exists():  # Kaggle may have unpacked the uploaded zip into a folder
+        for p in Path("/kaggle/input").rglob("slide_number.csv"):
+            if (p.parent / "labels.csv").exists() and len(list(p.parent.glob("*.jpg"))) > 1000:
+                print("Park folder found attached at", p.parent, flush=True); return p.parent
     pz = TMP / "park.zip"
     if not pz.exists():
         print("step 0: downloading Park multi-focus dataset (2.2 GB) from figshare", flush=True)

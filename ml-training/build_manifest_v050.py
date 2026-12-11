@@ -16,7 +16,12 @@ def main():
     ap.add_argument("--out", default="manifest_v050.csv"); ap.add_argument("--cap", type=int, default=1500); ap.add_argument("--planes", type=int, default=2)
     a = ap.parse_args(); from PIL import Image
     rows = list(csv.DictReader(open(a.base, newline="", encoding="utf-8"))); fields = list(rows[0].keys()); n_base = len(rows)
-    zf = zipfile.ZipFile(a.park)
+    if Path(a.park).is_dir():  # Kaggle may have unpacked an uploaded zip: read from the folder that holds the top-level labels.csv
+        top = min((p for p in Path(a.park).rglob("labels.csv") if (p.parent / "slide_number.csv").exists()), key=lambda p: len(p.parts)).parent
+        class _D:
+            def read(self, n): return (top / n[len(ROOT):] if n.startswith(ROOT) else top / n).read_bytes()
+        zf = _D()
+    else: zf = zipfile.ZipFile(a.park)
     lab = list(csv.DictReader(zf.read(ROOT + "labels.csv").decode("utf-8-sig").splitlines()))
     slide = {r["img_num"]: r["slide_num"] for r in csv.DictReader(zf.read(ROOT + "slide_number.csv").decode("utf-8-sig").splitlines())}
     tab = {l: PK.target(l) for l in {r["label"] for r in lab}}
