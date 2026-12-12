@@ -3,7 +3,7 @@
 
   python test_acevedo_vs.py --data /kaggle/input/<dataset> --model runs/v050/model.onnx --label v0.5.0 --ref v0.4.0 --models-dir ../models --out runs/v050 --threshold 0.7
 
-PLAN (V050_PLAN.md, fixed 9 Dec 2026): secondary, reported with no pass bar - Acevedo results influenced the v0.5.0 design, so the primary test is Bodzas. v0.4.0 reference: raw 0.8205.
+PLAN (V050_PLAN.md, fixed 9 Dec 2026, amended 11 Dec 2026): Acevedo is the only outside test of v0.5.0 (Bodzas could not be downloaded); not a clean test. Re-run 12 Dec 2026 only to also save the per-image predictions and the macro-sensitivity interval. v0.4.0 reference: raw 0.8205.
 One run, no tuning. Limits as in external_acevedo_onnx.py (no patient IDs, normal cells only). Research only."""
 import argparse, json, sys, hashlib
 from pathlib import Path
@@ -43,6 +43,16 @@ def main():
                                                   wrong_but_kept=int((~ok[m] & keep).sum())))
     b = int((ok[NEW] & ~ok[REF]).sum()); c = int((~ok[NEW] & ok[REF]).sum())
     res["paired_new_vs_ref"] = dict(only_new_right=b, only_ref_right=c, mcnemar_exact_p=round(E.mcnemar_exact(b, c), 6))
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    # image-level paired bootstrap of the macro-sensitivity difference (resampling images within each group, 2000 draws, seed 0)
+    rng = np.random.default_rng(0); gi = [np.array([i for i, t in enumerate(truth) if t == g]) for g in names]; d = (ok[NEW].astype(float) - ok[REF].astype(float))
+    boots = [float(np.mean([d[rng.choice(ix, len(ix))].mean() for ix in gi])) for _ in range(2000)]
+    res["macro_sens_difference_vs_ref"] = dict(point=round(float(np.mean([d[ix].mean() for ix in gi])), 4), ci95_image_level=[round(float(np.percentile(boots, 2.5)), 4), round(float(np.percentile(boots, 97.5)), 4)], method="paired bootstrap, images resampled within group, 2000 draws, seed 0; no patient IDs, so optimistic")
+    import csv
+    with open(Path(a.out) / f"acevedo_{NEW.replace('.','')}_predictions.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["image", "true_group", f"{NEW}_top_class", f"{NEW}_max_prob", f"{REF}_top_class", f"{REF}_max_prob"])
+        PN, PR = np.concatenate(P[NEW]), np.concatenate(P[REF])
+        for k, (p, t) in enumerate(files): w.writerow([p.name, t, E.CLASSES[PN[k].argmax()], round(float(PN[k].max()), 4), E.CLASSES[PR[k].argmax()], round(float(PR[k].max()), 4)])
     res["outcome"] = "better" if res[NEW]["raw_accuracy"] > res[REF]["raw_accuracy"] and res["paired_new_vs_ref"]["mcnemar_exact_p"] < 0.05 else "NOT shown to be better"
     Path(a.out).mkdir(parents=True, exist_ok=True); (Path(a.out) / f"acevedo_{NEW.replace('.','')}_results.json").write_text(json.dumps(res, indent=2)); print(json.dumps(res, indent=2))
 
