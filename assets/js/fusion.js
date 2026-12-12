@@ -28,6 +28,31 @@
   /* concept -> teaching-card id (BTI.KB) where one exists */
   const KB_ALIAS = { microcytosis: "microcytosis", macrocytosis: "macrocytosis", iron_deficiency: "microcytosis", thalassaemia_trait: "microcytosis", megaloblastic: "macrocytosis", haemolysis: "haemolysis", erythrocytosis: "polycythaemia", anaemia: "normocytic" };
 
+  /* Competing explanations and what would help tell them apart. Teaching heuristics, NOT validated decision rules: every row is listed in the
+     evidence register as unreviewed. `tests` are parameter ids that the app can hold; `other` are tests the app does not take as input.
+     `lean` says, in plain words, which way a result leans; it is a prompt for a clinician, never a diagnosis. */
+  BTI.FUSION_DISCRIMINATORS = [
+    { id: "DIS-01", a: "iron_deficiency", b: "thalassaemia_trait", tests: ["ferr", "tibc", "rbc", "rdw"], other: ["haemoglobin A2 quantification (HPLC or electrophoresis)"],
+      lean: "A low ferritin leans towards iron deficiency; a normal ferritin with a high red cell count and a normal or low RDW leans towards thalassaemia trait. Iron deficiency can coexist with thalassaemia trait." },
+    { id: "DIS-02", a: "iron_deficiency", b: "infection_inflammation", tests: ["ferr", "crp", "tibc", "iron"], other: ["soluble transferrin receptor, where available"],
+      lean: "Ferritin rises with inflammation, so a normal ferritin with a raised CRP does not exclude iron deficiency; a low ferritin supports it despite inflammation. Low iron with low binding capacity leans towards inflammation." },
+    { id: "DIS-03", a: "megaloblastic", b: "haemolysis", tests: ["b12", "fol", "retp", "ldh", "bili"], other: ["blood film for oval macrocytes and hypersegmented neutrophils", "haptoglobin", "direct antiglobulin test"],
+      lean: "Low B12 or folate leans towards megaloblastic change; a high reticulocyte count with raised LDH and bilirubin leans towards haemolysis. Both can raise MCV." },
+    { id: "DIS-04", a: "haemolysis", b: "infection_inflammation", tests: ["ldh", "bili", "retp", "crp"], other: ["haptoglobin", "blood film"],
+      lean: "A raised reticulocyte count with raised LDH and indirect bilirubin leans towards haemolysis; a raised CRP alone does not separate them." },
+    { id: "DIS-05", a: "anaemia", b: "pancytopenia", tests: ["neu", "plt", "retp"], other: ["blood film", "bone marrow assessment where indicated"],
+      lean: "Anaemia with low neutrophils and low platelets is a different question from anaemia alone and needs specialist review; reticulocytes help separate poor production from loss or destruction." }
+  ];
+  /* For each competing pair where at least one side was raised: which of its tests are already entered, which are missing, and what else the app cannot take. */
+  BTI.discriminate = function (F, data) {
+    const have = data ? BTI.toShort(data) : {}, raised = new Set((F && F.items || []).map(i => i.concept)), labels = BTI.CONCEPT_LABEL || {};
+    return BTI.FUSION_DISCRIMINATORS.filter(d => raised.has(d.a) || raised.has(d.b)).map(d => {
+      const tests = d.tests.map(id => ({ id, name: (BTI.BY_ID[id] || { n: id }).n, value: have[id] == null ? null : have[id], entered: have[id] != null }));
+      const bothRaised = raised.has(d.a) && raised.has(d.b), missing = tests.filter(t => !t.entered);
+      return { id: d.id, a: d.a, b: d.b, labelA: labels[d.a] || d.a, labelB: labels[d.b] || d.b, bothRaised, tests, missing: missing.map(t => t.name), other: d.other.slice(), lean: d.lean };
+    }).sort((x, y) => (y.bothRaised - x.bothRaised) || (y.missing.length - x.missing.length) || x.id.localeCompare(y.id));
+  };
+
   BTI.fuse = function (E, data) {
     const labels = BTI.CONCEPT_LABEL || {}, order = Object.keys(labels), engines = Object.keys(BTI.FUSION_LINES);
     const have = data ? BTI.toShort(data) : {}, concepts = new Set();

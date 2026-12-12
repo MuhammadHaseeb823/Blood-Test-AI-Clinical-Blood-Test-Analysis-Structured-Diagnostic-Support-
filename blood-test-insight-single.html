@@ -6525,6 +6525,12 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 
   /* reference change value (two-sided, z = 1.96): the change between two results that exceeds analytical + within-person biological noise */
   S.rcv = function (cvAnalytical, cvWithinPerson, z) { return (z || 1.96) * Math.SQRT2 * Math.sqrt(cvAnalytical * cvAnalytical + cvWithinPerson * cvWithinPerson); };
+  /* Direction-specific (log-normal) reference change values in percent: a rise needs to be bigger than a fall, because a fall of x% is
+     reversed by a rise of more than x%. up > 0 > down. Method: Fokkema et al., Clin Chem 2006;52:1602 (author to verify the citation). */
+  S.rcvLog = function (cvAnalytical, cvWithinPerson, z) {
+    const sa = Math.sqrt(Math.log(1 + Math.pow(cvAnalytical / 100, 2))), si = Math.sqrt(Math.log(1 + Math.pow(cvWithinPerson / 100, 2))), k = (z || 1.96) * Math.SQRT2 * Math.sqrt(sa * sa + si * si);
+    return { up: (Math.exp(k) - 1) * 100, down: (Math.exp(-k) - 1) * 100 };
+  };
 
   /* ordinary least squares slope of y on x */
   S.slope = function (x, y) { const n = x.length; if (n < 2) return NaN; const mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n; let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) * (x[i] - mx); } return sxx ? sxy / sxx : NaN; };
@@ -6609,6 +6615,31 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   };
   /* concept -> teaching-card id (BTI.KB) where one exists */
   const KB_ALIAS = { microcytosis: "microcytosis", macrocytosis: "macrocytosis", iron_deficiency: "microcytosis", thalassaemia_trait: "microcytosis", megaloblastic: "macrocytosis", haemolysis: "haemolysis", erythrocytosis: "polycythaemia", anaemia: "normocytic" };
+
+  /* Competing explanations and what would help tell them apart. Teaching heuristics, NOT validated decision rules: every row is listed in the
+     evidence register as unreviewed. `tests` are parameter ids that the app can hold; `other` are tests the app does not take as input.
+     `lean` says, in plain words, which way a result leans; it is a prompt for a clinician, never a diagnosis. */
+  BTI.FUSION_DISCRIMINATORS = [
+    { id: "DIS-01", a: "iron_deficiency", b: "thalassaemia_trait", tests: ["ferr", "tibc", "rbc", "rdw"], other: ["haemoglobin A2 quantification (HPLC or electrophoresis)"],
+      lean: "A low ferritin leans towards iron deficiency; a normal ferritin with a high red cell count and a normal or low RDW leans towards thalassaemia trait. Iron deficiency can coexist with thalassaemia trait." },
+    { id: "DIS-02", a: "iron_deficiency", b: "infection_inflammation", tests: ["ferr", "crp", "tibc", "iron"], other: ["soluble transferrin receptor, where available"],
+      lean: "Ferritin rises with inflammation, so a normal ferritin with a raised CRP does not exclude iron deficiency; a low ferritin supports it despite inflammation. Low iron with low binding capacity leans towards inflammation." },
+    { id: "DIS-03", a: "megaloblastic", b: "haemolysis", tests: ["b12", "fol", "retp", "ldh", "bili"], other: ["blood film for oval macrocytes and hypersegmented neutrophils", "haptoglobin", "direct antiglobulin test"],
+      lean: "Low B12 or folate leans towards megaloblastic change; a high reticulocyte count with raised LDH and bilirubin leans towards haemolysis. Both can raise MCV." },
+    { id: "DIS-04", a: "haemolysis", b: "infection_inflammation", tests: ["ldh", "bili", "retp", "crp"], other: ["haptoglobin", "blood film"],
+      lean: "A raised reticulocyte count with raised LDH and indirect bilirubin leans towards haemolysis; a raised CRP alone does not separate them." },
+    { id: "DIS-05", a: "anaemia", b: "pancytopenia", tests: ["neu", "plt", "retp"], other: ["blood film", "bone marrow assessment where indicated"],
+      lean: "Anaemia with low neutrophils and low platelets is a different question from anaemia alone and needs specialist review; reticulocytes help separate poor production from loss or destruction." }
+  ];
+  /* For each competing pair where at least one side was raised: which of its tests are already entered, which are missing, and what else the app cannot take. */
+  BTI.discriminate = function (F, data) {
+    const have = data ? BTI.toShort(data) : {}, raised = new Set((F && F.items || []).map(i => i.concept)), labels = BTI.CONCEPT_LABEL || {};
+    return BTI.FUSION_DISCRIMINATORS.filter(d => raised.has(d.a) || raised.has(d.b)).map(d => {
+      const tests = d.tests.map(id => ({ id, name: (BTI.BY_ID[id] || { n: id }).n, value: have[id] == null ? null : have[id], entered: have[id] != null }));
+      const bothRaised = raised.has(d.a) && raised.has(d.b), missing = tests.filter(t => !t.entered);
+      return { id: d.id, a: d.a, b: d.b, labelA: labels[d.a] || d.a, labelB: labels[d.b] || d.b, bothRaised, tests, missing: missing.map(t => t.name), other: d.other.slice(), lean: d.lean };
+    }).sort((x, y) => (y.bothRaised - x.bothRaised) || (y.missing.length - x.missing.length) || x.id.localeCompare(y.id));
+  };
 
   BTI.fuse = function (E, data) {
     const labels = BTI.CONCEPT_LABEL || {}, order = Object.keys(labels), engines = Object.keys(BTI.FUSION_LINES);
@@ -6702,8 +6733,11 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const step = s.length > 1 ? (s[s.length - 1].v - s[s.length - 2].v) : 0, prev = s[s.length - 2].v, stepPct = prev ? step / Math.abs(prev) * 100 : null;
     const slopeDay = BTI.stats.slope(s.map(p => p.t / DAY), s.map(p => p.v));
     const rcv = cv ? BTI.stats.rcv(cv[0], cv[1]) : null;
+    const rl = cv ? BTI.stats.rcvLog(cv[0], cv[1]) : null;
     return { id, n: s.length, enough: true, first, last, percentChange: pc, lastStepPercent: stepPct, slopePerDay: slopeDay, rcvPercent: rcv,
       lastChangeExceedsRcv: rcv != null && stepPct != null ? Math.abs(stepPct) > rcv : null,
+      rcvUpPercent: rl ? rl.up : null, rcvDownPercent: rl ? rl.down : null,
+      lastChangeExceedsRcvDirectional: rl && stepPct != null ? (stepPct > 0 ? stepPct > rl.up : stepPct < rl.down) : null,
       direction: Math.abs(pc || 0) < 1e-9 ? "flat" : pc > 0 ? "rising" : "falling" };
   };
   /* many parameters: which ones moved beyond RCV in the same direction as time goes on */
@@ -8180,6 +8214,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       ${F.notRun.length ? `<p class="mini"><b>Did not run or no output:</b> ${F.notRun.map(n => ENG[n.engine] + " (" + esc(n.why) + ")").join("; ")}</p>` : ""}
       ${F.unresolved.length ? `<div class="alert warn"><b>Unresolved</b><ul>${F.unresolved.map(u => `<li>${esc(u)}</li>`).join("")}</ul></div>` : ""}
       <div class="row" style="gap:8px;align-items:center"><input id="fvBy" placeholder="Reviewer name" style="min-width:180px"><button class="btn primary" id="fvSave">Save structured review</button><button class="btn" id="fvExp">Export reviews (JSON)</button><span class="mini" id="fvMsg"></span></div></div>
+      ${BTI.discriminate(F, last.data).length ? `<div class="card"><h3 class="card-title">What would help tell competing explanations apart</h3><p class="mini">Teaching prompts, not decision rules. Each row is listed as unreviewed in the evidence register.</p><div class="table-wrap"><table><thead><tr><th>Competing</th><th>Tests the app holds</th><th>Not entered</th><th>Also useful (not an app input)</th><th>How results lean</th></tr></thead><tbody>${BTI.discriminate(F, last.data).map(d => `<tr><td><b>${esc(d.labelA)}</b> vs <b>${esc(d.labelB)}</b>${d.bothRaised ? "" : `<div class="mini">only one side raised</div>`}</td><td>${d.tests.filter(t => t.entered).map(t => esc(t.name) + " " + num(t.value)).join(", ") || "none entered"}</td><td>${d.missing.length ? "<b>" + esc(d.missing.join(", ")) + "</b>" : "all entered"}</td><td>${esc(d.other.join("; "))}</td><td class="mini">${esc(d.lean)}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
       <div class="card"><h3 class="card-title">What would have to change</h3>${cf.length ? `<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Value</th><th>Interval</th><th>Change needed to reach it</th></tr></thead><tbody>${cf.map(c => `<tr><td>${esc(c.name)}</td><td>${num(c.value)} ${esc(c.unit)} (${c.flag})</td><td>${num(c.interval[0])} to ${num(c.interval[1])}</td><td>${c.to_reach_interval > 0 ? "+" : ""}${num(c.to_reach_interval)} ${esc(c.unit)} (${num(c.percent, 0)}%)</td></tr>`).join("")}</tbody></table></div><p class="mini">A transparency aid showing how far each flagged value is from its interval. It is not a target or advice.</p>` : `<p>No flagged values with a reference interval.</p>`}</div>
       <div class="card"><h3 class="card-title">Search the knowledge cards</h3><div class="row" style="gap:8px"><input id="rtQ" placeholder="e.g. low MCV high RDW" style="flex:1"><button class="btn" id="rtGo">Search</button></div><div id="rtOut" class="mini"></div></div>
       <div class="card"><h3 class="card-title">Check an AI answer's citations</h3><p class="mini">Paste an answer that cites cards like [KB:microcytosis]. It checks the cited cards exist and that numbers next to a citation come from the card or this analysis.</p><textarea id="ckT" rows="4" style="width:100%"></textarea><p><button class="btn" id="ckGo">Check</button></p><div id="ckOut"></div></div>`;
@@ -8206,7 +8241,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       const recs = BTI.db.byPatient(pid), series = {}; BTI.PARAMS.forEach(p => { const s = recs.filter(r => BTI.valid(r.data[p.key])).map(r => ({ t: r.sampleDate ? Date.parse(r.sampleDate) || r.ts : r.ts, v: r.data[p.key] })); if (s.length >= 2) series[p.id] = s; });
       const rep = BTI.trendReport(series);
       $("#trOut", el).innerHTML = rep.items.length ? `${rep.together ? `<div class="alert warn"><b>${rep.moved.length} parameters changed beyond expected variation together</b> (${rep.moved.map(i => BTI.BY_ID[i].n).join(", ")}). That is a reason for a person to look at the whole picture, not a diagnosis.</div>` : ""}
-        <div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Results</th><th>First to last</th><th>Last step</th><th>Reference change value</th><th>Last step beyond it?</th></tr></thead><tbody>${rep.items.map(x => `<tr><td>${esc(BTI.BY_ID[x.id].n)}</td><td>${x.n}</td><td>${x.direction} (${num(x.percentChange, 1)}%)</td><td>${num(x.lastStepPercent, 1)}%</td><td>${x.rcvPercent == null ? "no value set" : "±" + num(x.rcvPercent, 1) + "%"}</td><td>${x.lastChangeExceedsRcv == null ? "n/a" : x.lastChangeExceedsRcv ? "<b>yes</b>" : "no"}</td></tr>`).join("")}</tbody></table></div><p class="mini">${esc(rep.note)}</p>` : `<p class="mini">No parameter has two or more values for this patient.</p>`;
+        <div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Results</th><th>First to last</th><th>Last step</th><th>Reference change value</th><th>Last step beyond it?</th><th>Direction-aware limits</th></tr></thead><tbody>${rep.items.map(x => `<tr><td>${esc(BTI.BY_ID[x.id].n)}</td><td>${x.n}</td><td>${x.direction} (${num(x.percentChange, 1)}%)</td><td>${num(x.lastStepPercent, 1)}%</td><td>${x.rcvPercent == null ? "no value set" : "±" + num(x.rcvPercent, 1) + "%"}</td><td>${x.lastChangeExceedsRcv == null ? "n/a" : x.lastChangeExceedsRcv ? "<b>yes</b>" : "no"}</td><td>${x.rcvUpPercent == null ? "n/a" : "rise +" + num(x.rcvUpPercent, 1) + "% / fall " + num(x.rcvDownPercent, 1) + "%" + (x.lastChangeExceedsRcvDirectional ? " (<b>beyond</b>)" : "")}</td></tr>`).join("")}</tbody></table></div><p class="mini">${esc(rep.note)}</p>` : `<p class="mini">No parameter has two or more values for this patient.</p>`;
     };
     $("#trP", el).onchange = draw; draw();
   }

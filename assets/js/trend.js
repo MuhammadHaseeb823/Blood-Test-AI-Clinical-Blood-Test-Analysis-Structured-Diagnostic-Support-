@@ -16,8 +16,11 @@
     const step = s.length > 1 ? (s[s.length - 1].v - s[s.length - 2].v) : 0, prev = s[s.length - 2].v, stepPct = prev ? step / Math.abs(prev) * 100 : null;
     const slopeDay = BTI.stats.slope(s.map(p => p.t / DAY), s.map(p => p.v));
     const rcv = cv ? BTI.stats.rcv(cv[0], cv[1]) : null;
+    const rl = cv ? BTI.stats.rcvLog(cv[0], cv[1]) : null;
     return { id, n: s.length, enough: true, first, last, percentChange: pc, lastStepPercent: stepPct, slopePerDay: slopeDay, rcvPercent: rcv,
       lastChangeExceedsRcv: rcv != null && stepPct != null ? Math.abs(stepPct) > rcv : null,
+      rcvUpPercent: rl ? rl.up : null, rcvDownPercent: rl ? rl.down : null,
+      lastChangeExceedsRcvDirectional: rl && stepPct != null ? (stepPct > 0 ? stepPct > rl.up : stepPct < rl.down) : null,
       direction: Math.abs(pc || 0) < 1e-9 ? "flat" : pc > 0 ? "rising" : "falling" };
   };
   /* many parameters: which ones moved beyond RCV in the same direction as time goes on */

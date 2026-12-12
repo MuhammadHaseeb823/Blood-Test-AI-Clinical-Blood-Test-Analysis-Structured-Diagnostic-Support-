@@ -98,6 +98,12 @@
 
   /* reference change value (two-sided, z = 1.96): the change between two results that exceeds analytical + within-person biological noise */
   S.rcv = function (cvAnalytical, cvWithinPerson, z) { return (z || 1.96) * Math.SQRT2 * Math.sqrt(cvAnalytical * cvAnalytical + cvWithinPerson * cvWithinPerson); };
+  /* Direction-specific (log-normal) reference change values in percent: a rise needs to be bigger than a fall, because a fall of x% is
+     reversed by a rise of more than x%. up > 0 > down. Method: Fokkema et al., Clin Chem 2006;52:1602 (author to verify the citation). */
+  S.rcvLog = function (cvAnalytical, cvWithinPerson, z) {
+    const sa = Math.sqrt(Math.log(1 + Math.pow(cvAnalytical / 100, 2))), si = Math.sqrt(Math.log(1 + Math.pow(cvWithinPerson / 100, 2))), k = (z || 1.96) * Math.SQRT2 * Math.sqrt(sa * sa + si * si);
+    return { up: (Math.exp(k) - 1) * 100, down: (Math.exp(-k) - 1) * 100 };
+  };
 
   /* ordinary least squares slope of y on x */
   S.slope = function (x, y) { const n = x.length; if (n < 2) return NaN; const mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n; let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) * (x[i] - mx); } return sxx ? sxy / sxx : NaN; };
