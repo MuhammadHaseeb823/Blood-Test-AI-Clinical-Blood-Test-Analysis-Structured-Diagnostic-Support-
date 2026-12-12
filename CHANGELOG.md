@@ -88,7 +88,11 @@ Fixes from an independent review of 3.10.0.
 - `ml-training/V040_PLAN.md`: plan fixed before training (KU-Optofil + MLL23 for training, Acevedo as the outside test, success rule stated in advance).
 - `ml-training/build_multisource_manifest.py`, `run_v040_kaggle.py`, `test_v040_acevedo.py`: one-command Kaggle pipeline and the outside test.
 
-## Planned: v0.5.0 (plan fixed 9 Dec 2026, not yet trained)
+## v0.5.0 white cell model (trained 12 Dec 2026)
+- Trained on KU-Optofil + MLL23 + Park multi-focus (65,917 images; Park split by slide; plan fixed 9 Dec, amended 11 Dec). Internal test 91.6% (n 8,565; MLL23 part optimistic). Acevedo outside test (the only one: Bodzas could not be downloaded because figshare blocks scripted downloads; Acevedo is not a clean test): raw accuracy 86.3% vs 82.1% for v0.4.0, macro sensitivity 0.844 vs 0.795, McNemar p<1e-6; rule met. Erythroblasts 61.4% (34.5%), monocytes 73.2% (75.5%). Referral 0.70 keeps 81.2% at 93.4%, 786 wrong answers still pass. Weak: band neutrophil 0.55 sensitivity, reactive lymphocyte precision 0.21. Park/blast/focus behaviour not re-measured. Research only; not clinically validated. Model shown first on the Trained models page; five models now.
+- `remote_zip.py` / `figshare_check.py`: figshare download checks; the pipeline accepts a Park copy attached as a Kaggle dataset.
+
+## v0.5.0 plan (fixed 9 Dec 2026, before training)
 - `ml-training/V050_PLAN.md`, `build_manifest_v050.py`, `run_v050_kaggle.py`, `test_acevedo_vs.py`: adds Park multi-focus cells (split by slide, two random focal planes per cell) to the v0.4.0 training pool; primary outside test will be Bodzas (plan to be written before any image is opened).
 
 ## Audit 10 Dec 2026

@@ -1,0 +1,130 @@
+{
+ "n": 8565,
+ "accuracy": 0.915820198482195,
+ "accuracy_ci95": [
+  0.909748978400467,
+  0.9215440747227087
+ ],
+ "macro_f1": 0.8041892439875545,
+ "macro_auc": 0.9925221584510536,
+ "ece": 0.0290533593695272,
+ "per_class": [
+  {
+   "label": "band_neutrophil",
+   "support": 194,
+   "precision": 0.6424242424242425,
+   "sensitivity": 0.5463917525773195,
+   "specificity": 0.9929518576036316,
+   "f1": 0.5905292479108635,
+   "roc_auc": 0.984845200723657
+  },
+  {
+   "label": "basophil",
+   "support": 127,
+   "precision": 0.8695652173913043,
+   "sensitivity": 0.9448818897637795,
+   "specificity": 0.9978667930789287,
+   "f1": 0.9056603773584906,
+   "roc_auc": 0.999373848712144
+  },
+  {
+   "label": "blast",
+   "support": 402,
+   "precision": 0.9211195928753181,
+   "sensitivity": 0.900497512437811,
+   "specificity": 0.9962023765772388,
+   "f1": 0.9106918238993711,
+   "roc_auc": 0.9926465613863794
+  },
+  {
+   "label": "eosinophil",
+   "support": 446,
+   "precision": 0.9733333333333334,
+   "sensitivity": 0.9820627802690582,
+   "specificity": 0.9985219854661904,
+   "f1": 0.9776785714285714,
+   "roc_auc": 0.9998456259109866
+  },
+  {
+   "label": "erythroblast",
+   "support": 226,
+   "precision": 0.9525862068965517,
+   "sensitivity": 0.9778761061946902,
+   "specificity": 0.9986808969900468,
+   "f1": 0.9650655021834061,
+   "roc_auc": 0.9961891400573274
+  },
+  {
+   "label": "giant_platelet",
+   "support": 637,
+   "precision": 0.9842271293375394,
+   "sensitivity": 0.9795918367346939,
+   "specificity": 0.9987386478304743,
+   "f1": 0.981904012588513,
+   "roc_auc": 0.9918607142461113
+  },
+  {
+   "label": "lymphocyte",
+   "support": 1545,
+   "precision": 0.946647440519106,
+   "sensitivity": 0.8498381877022654,
+   "specificity": 0.9894586894586894,
+   "f1": 0.8956343792633015,
+   "roc_auc": 0.9946396334098601
+  },
+  {
+   "label": "metamyelocyte",
+   "support": 189,
+   "precision": 0.475,
+   "sensitivity": 0.7037037037037037,
+   "specificity": 0.9824498567335244,
+   "f1": 0.5671641791044776,
+   "roc_auc": 0.9849349110332873
+  },
+  {
+   "label": "monocyte",
+   "support": 606,
+   "precision": 0.9553903345724907,
+   "sensitivity": 0.8481848184818482,
+   "specificity": 0.9969845457972107,
+   "f1": 0.8986013986013986,
+   "roc_auc": 0.9967120062929775
+  },
+  {
+   "label": "myelocyte",
+   "support": 428,
+   "precision": 0.8653366583541147,
+   "sensitivity": 0.8107476635514018,
+   "specificity": 0.9933636475359469,
+   "f1": 0.8371531966224367,
+   "roc_auc": 0.995188701891326
+  },
+  {
+   "label": "platelet_cluster",
+   "support": 27,
+   "precision": 0.5454545454545454,
+   "sensitivity": 0.6666666666666666,
+   "specificity": 0.9982431482782853,
+   "f1": 0.6,
+   "roc_auc": 0.986348611436454
+  },
+  {
+   "label": "reactive_lymphocyte",
+   "support": 77,
+   "precision": 0.21428571428571427,
+   "sensitivity": 0.8181818181818182,
+   "specificity": 0.9727851083883129,
+   "f1": 0.33962264150943394,
+   "roc_auc": 0.9815583803566839
+  },
+  {
+   "label": "segmented_neutrophil",
+   "support": 3661,
+   "precision": 0.9903314917127072,
+   "sensitivity": 0.9792406446326141,
+   "specificity": 0.992862969004894,
+   "f1": 0.984754841367944,
+   "roc_auc": 0.9986447244065016
+  }
+ ]
+}

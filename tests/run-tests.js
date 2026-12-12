@@ -36,8 +36,8 @@ try { const buf = fs.readFileSync(path.join(__dirname, "fixtures", "sample.xls")
   add("MDL-01", "Preprocess: CHW layout and normalisation", "0.0|1|3", () => { const px = new Uint8Array([255, 0, 0, 255]); const o = B.modelPreprocess(px, 1, 1, [1, 0, 0], [1, 1, 1]); return [o[0].toFixed(1), o[1] === 0 ? 1 : 0, o.length].join("|"); });
   add("MDL-02", "Softmax sums to 1", "1.0000", () => B.modelSoftmax([3, 1, -2, 0.5]).reduce((a, b) => a + b, 0).toFixed(4));
   add("MDL-03", "Below threshold means refer to a human", "true|false", () => [B.modelDecision([0.5, 0.3, 0.2], ["a", "b", "c"], 0.7).refer, B.modelDecision([0.9, 0.05, 0.05], ["a", "b", "c"], 0.7).refer].join("|"));
-  add("MDL-04", "Every model card says not validated for clinical use", "4|4", () => { const c = B.modelCards; return [c.length, c.filter(m => /not validated for clinical use/.test(m.status)).length].join("|"); });
-  add("MDL-05", "ONNX files match the SHA-256 in their cards", "4", () => B.modelCards.filter(m => { const f = path.join(__dirname, "..", m.dir, "model.onnx"); return fs.existsSync(f) && crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") === m.onnx_sha256; }).length);
+  add("MDL-04", "Every model card says not validated for clinical use", "5|5", () => { const c = B.modelCards; return [c.length, c.filter(m => /not validated for clinical use/.test(m.status)).length].join("|"); });
+  add("MDL-05", "ONNX files match the SHA-256 in their cards", "5", () => B.modelCards.filter(m => { const f = path.join(__dirname, "..", m.dir, "model.onnx"); return fs.existsSync(f) && crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex") === m.onnx_sha256; }).length);
   add("MDL-06", "Thresholds fixed on validation are stated in every card", "3", () => B.modelCards.filter(m => m.threshold > 0 && m.threshold < 1 && /validation/.test(m.referral)).length);
   rep.total = rep.results.length; rep.passed = rep.results.filter(r => r.pass).length; rep.results.slice(-6).forEach(r => console.log((r.pass ? "PASS " : "FAIL ") + r.id.padEnd(8) + r.description)); }
 console.log(`\n${rep.passed}/${rep.total} passed (software ${rep.version})`);

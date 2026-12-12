@@ -1,0 +1,158 @@
+{
+ "model": "v0.5.0",
+ "model_sha256": "bf176503c05195e14a57eac362bd95f0f6bdc5ce7e481f0a59a363f4f6ba9bbf",
+ "n": 14744,
+ "date": "2026-12-12",
+ "source": "printed output of test_acevedo_vs.py (Kaggle run), transcribed",
+ "v0.5.0": {
+  "raw_accuracy": 0.8634,
+  "ci95": [
+   0.8578,
+   0.8689
+  ],
+  "macro_sens": 0.8436,
+  "per_group": {
+   "basophil": [
+    1218,
+    0.944,
+    [
+     0.93,
+     0.956
+    ]
+   ],
+   "eosinophil": [
+    3117,
+    0.997,
+    [
+     0.995,
+     0.999
+    ]
+   ],
+   "erythroblast": [
+    1551,
+    0.614,
+    [
+     0.59,
+     0.638
+    ]
+   ],
+   "monocyte": [
+    1420,
+    0.732,
+    [
+     0.709,
+     0.755
+    ]
+   ],
+   "lymphocyte": [
+    1214,
+    0.904,
+    [
+     0.886,
+     0.919
+    ]
+   ],
+   "neutrophil": [
+    3329,
+    0.963,
+    [
+     0.956,
+     0.969
+    ]
+   ],
+   "ig": [
+    2895,
+    0.751,
+    [
+     0.735,
+     0.767
+    ]
+   ]
+  },
+  "referral": {
+   "threshold": 0.7,
+   "share_kept": 0.812,
+   "accuracy_on_kept": 0.9343,
+   "wrong_answers_kept": 786,
+   "wrong_answers_total": 2014
+  }
+ },
+ "v0.4.0": {
+  "raw_accuracy": 0.8205,
+  "ci95": [
+   0.8143,
+   0.8266
+  ],
+  "macro_sens": 0.7954,
+  "per_group": {
+   "basophil": [
+    1218,
+    0.947,
+    [
+     0.933,
+     0.958
+    ]
+   ],
+   "eosinophil": [
+    3117,
+    0.997,
+    [
+     0.995,
+     0.999
+    ]
+   ],
+   "erythroblast": [
+    1551,
+    0.345,
+    [
+     0.322,
+     0.369
+    ]
+   ],
+   "monocyte": [
+    1420,
+    0.755,
+    [
+     0.732,
+     0.777
+    ]
+   ],
+   "lymphocyte": [
+    1214,
+    0.882,
+    [
+     0.863,
+     0.899
+    ]
+   ],
+   "neutrophil": [
+    3329,
+    0.938,
+    [
+     0.929,
+     0.945
+    ]
+   ],
+   "ig": [
+    2895,
+    0.704,
+    [
+     0.687,
+     0.72
+    ]
+   ]
+  },
+  "referral": {
+   "threshold": 0.7,
+   "kept_share": 0.679,
+   "kept_accuracy": 0.9013,
+   "wrong_but_kept": 988
+  }
+ },
+ "paired_new_vs_ref": {
+  "only_new_right": 1078,
+  "only_ref_right": 446,
+  "mcnemar_exact_p": 0.0
+ },
+ "outcome": "better"
+}
