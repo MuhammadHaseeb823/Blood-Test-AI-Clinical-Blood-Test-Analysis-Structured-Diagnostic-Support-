@@ -2086,6 +2086,33 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     middleware: { label: "My middleware (recommended for production)", model: "", needsKey: false, vision: true }
   };
 
+  /* ---- one place for provider policy: pinned default models, timeout, retries, and a simple health record ----
+     Only transient failures are retried (timeout, network error, HTTP 408/429/5xx). A key or request error (4xx) is returned at once so a bad key is never hammered. */
+  BTI.AI_POLICY = { timeoutMs: 60000, retries: 2, backoffMs: 800, maxBackoffMs: 10000, retryStatus: [408, 429, 500, 502, 503, 504] };
+  BTI.AI_DEFAULT_MODELS = { anthropic: PROVIDERS.anthropic.model, openai: PROVIDERS.openai.model, gemini: PROVIDERS.gemini.model };
+  BTI.aiHealth = { log: {}, note(provider, ok, ms, kind) { const h = this.log[provider] = this.log[provider] || { ok: 0, fail: 0, lastMs: null, lastError: null, lastAt: null }; if (ok) h.ok++; else { h.fail++; h.lastError = kind || "error"; } h.lastMs = ms; h.lastAt = Date.now(); return h; } };
+  BTI.fetchWithPolicy = async function (url, init, opts) {
+    const o = Object.assign({}, BTI.AI_POLICY, opts || {}); if (!o.provider) o.provider = /anthropic\.com/.test(url) ? "anthropic" : /googleapis\.com/.test(url) ? "gemini" : /openai\.com/.test(url) ? "openai" : "other";
+    const doFetch = o.fetchImpl || (typeof fetch !== "undefined" ? fetch : null), sleep = o.sleep || (ms => new Promise(r => setTimeout(r, ms)));
+    if (!doFetch) throw Object.assign(new Error("No network available."), { kind: "network", attempts: 0 });
+    let last = null;
+    for (let attempt = 0; attempt <= o.retries; attempt++) {
+      const t0 = Date.now(), ctl = typeof AbortController !== "undefined" ? new AbortController() : null, timer = ctl ? setTimeout(() => ctl.abort(), o.timeoutMs) : null;
+      try {
+        const res = await doFetch(url, Object.assign({}, init, ctl ? { signal: ctl.signal } : {})); if (timer) clearTimeout(timer);
+        if (o.retryStatus.indexOf(res.status) < 0) { if (o.provider) BTI.aiHealth.note(o.provider, res.ok, Date.now() - t0, res.ok ? null : "http " + res.status); return res; }
+        last = { res, kind: "http", status: res.status };
+        if (attempt < o.retries) { const ra = res.headers && res.headers.get ? +res.headers.get("retry-after") : 0; await sleep(Math.min(o.maxBackoffMs, ra > 0 ? ra * 1000 : o.backoffMs * Math.pow(2, attempt))); }
+      } catch (e) {
+        if (timer) clearTimeout(timer); const kind = e && e.name === "AbortError" ? "timeout" : "network"; last = { err: e, kind };
+        if (attempt < o.retries) await sleep(Math.min(o.maxBackoffMs, o.backoffMs * Math.pow(2, attempt)));
+      }
+    }
+    if (o.provider) BTI.aiHealth.note(o.provider, false, null, last.kind + (last.status ? " " + last.status : ""));
+    if (last.res) return last.res;
+    throw Object.assign(new Error(last.kind === "timeout" ? `The AI provider did not answer within ${Math.round(o.timeoutMs / 1000)} s (tried ${o.retries + 1} times).` : "Could not reach the AI provider (network error). " + ((last.err && last.err.message) || "")), { kind: last.kind, attempts: o.retries + 1 });
+  };
+
   /* concept vocabulary shared with the engine-comparison matrix: the model ends with a CONCEPTS: line using these ids */
   const CONCEPTS = ["anaemia", "microcytosis", "macrocytosis", "hypochromia", "anisocytosis", "erythrocytosis", "neutrophilia", "neutropenia", "lymphocytosis", "lymphopenia", "eosinophilia", "leucopenia", "leucocytosis", "thrombocytosis", "thrombocytopenia", "pancytopenia", "bicytopenia", "iron_deficiency", "thalassaemia_trait", "megaloblastic", "haemolysis", "infection_inflammation", "target_cells", "schistocytes", "spherocytes", "sickle", "nrbc", "blasts", "toxic_changes", "left_shift", "reactive_lymphocytes", "polychromasia", "rouleaux", "platelet_clumps", "malaria"];
   const SYSTEM = [
@@ -2209,7 +2236,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       if (pv === "anthropic") {
         if (!key) throw new Error("Add your Anthropic API key in Settings → AI.");
         const messages = history.map((m, i) => ({ role: m.role, content: i === 0 && (imgs.length || pdfs.length) ? [...pdfs.map(f => ({ type: "document", source: { type: "base64", media_type: "application/pdf", data: f.data } })), ...imgs.map(im => ({ type: "image", source: { type: "base64", media_type: im.mime, data: im.data } })), { type: "text", text: m.content }] : m.content }));
-        res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: maxTokens, temperature: temp, system, messages }) });
+        res = await BTI.fetchWithPolicy("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: maxTokens, temperature: temp, system, messages }) });
         data = await parse(res);
         return (data.content || []).map(b => b.text || "").join("");
       }
@@ -2219,14 +2246,14 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
         const messages = [{ role: "system", content: system }].concat(history.map((m, i) => ({ role: m.role, content: i === 0 && (imgs.length || pdfs.length) ? [{ type: "text", text: m.content }, ...imgs.map(im => ({ type: "image_url", image_url: { url: `data:${im.mime};base64,${im.data}` } })), ...pdfs.map(f => ({ type: "file", file: { filename: f.name || "report.pdf", file_data: `data:application/pdf;base64,${f.data}` } }))] : m.content })));
         const body = pv === "openai" ? { model, messages, max_completion_tokens: maxTokens } : { model, messages, max_tokens: maxTokens, temperature: temp };
         const headers = { "content-type": "application/json" }; if (key) headers.authorization = "Bearer " + key;
-        res = await fetch(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) });
+        res = await BTI.fetchWithPolicy(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) }, { provider: pv });
         data = await parse(res);
         return data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
       }
       if (pv === "gemini") {
         if (!key) throw new Error("Add your Gemini API key in Settings → AI.");
         const contents = history.map((m, i) => ({ role: m.role === "assistant" ? "model" : "user", parts: i === 0 && (imgs.length || pdfs.length) ? [...imgs.map(im => ({ inlineData: { mimeType: im.mime, data: im.data } })), ...pdfs.map(f => ({ inlineData: { mimeType: "application/pdf", data: f.data } })), { text: m.content }] : [{ text: m.content }] }));
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: temp, maxOutputTokens: maxTokens }, safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(category => ({ category, threshold: "BLOCK_NONE" })) }) });
+        res = await BTI.fetchWithPolicy(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: temp, maxOutputTokens: maxTokens }, safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(category => ({ category, threshold: "BLOCK_NONE" })) }) });
         data = await parse(res);
         const c = data.candidates && data.candidates[0], txt = c && c.content ? (c.content.parts || []).map(p => p.text || "").join("") : "";
         if (!txt) {
@@ -2238,7 +2265,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       if (pv === "middleware") {
         const mw = s.middleware; if (!mw.url) throw new Error("Set the middleware URL in Settings → Middleware.");
         const headers = { "content-type": "application/json" }; const auth = BTI.secrets.get("mw-auth") || mw.authValue; if (mw.authHeader && auth) headers[mw.authHeader] = auth;
-        res = await fetch(mw.url, { method: "POST", headers, body: JSON.stringify({ app: "blood-test-ai", version: BTI.VERSION, task: opts.task || "explain", system, messages: history, images: imgs, model: model || undefined, temperature: temp, maxTokens, context: opts.context || null }) });
+        res = await BTI.fetchWithPolicy(mw.url, { method: "POST", headers, body: JSON.stringify({ app: "blood-test-ai", version: BTI.VERSION, task: opts.task || "explain", system, messages: history, images: imgs, model: model || undefined, temperature: temp, maxTokens, context: opts.context || null }) });
         data = await parse(res);
         return data.text || data.content || data.output || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
       }
@@ -3501,10 +3528,10 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     if (!document.getElementById(id)) { const sec = document.createElement("section"); sec.id = id; sec.className = "page"; document.querySelector("main.container").appendChild(sec); }
   };
   const IC = { models: "M12 2l8 4.5v9L12 20l-8-4.5v-9zM4 6.5L12 11l8-4.5M12 11v9", home: "M3 11l9-8 9 8M5 10v10h14V10", dashboard: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z", input: "M12 5v14M5 12h14", import: "M12 3v12M7 10l5 5 5-5M4 20h16", results: "M4 20V10M10 20V4M16 20v-7M22 20H2", aiinterp: "M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z", morph: "M12 3a5 5 0 100 10 5 5 0 000-10zM8 21c0-3 2-5 4-5s4 2 4 5", aimorph: "M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M8 12h8M12 8v8", compare: "M4 17l5-6 4 4 7-9", records: "M5 4h14v16H5zM9 9h6M9 13h6", converter: "M7 7h13l-4-4M17 17H4l4 4", explain: "M4 5h16v11H9l-5 4z", train: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3", reports: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6", reflib: "M5 4h5v16H5zM12 6h3v14h-3zM17.5 5.5l3 .8-3.6 13.7-3-.8", formulas: "M4 6h16M8 6l-2 12M16 6l2 12M5 12h14", admin: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z", reference: "M4 5h16M4 12h16M4 19h10", manual: "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 4M12 17h.01", settings: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0", about: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7.5h.01" };
-  const NAV = [["Overview", ["home", "dashboard"]], ["Analyse", ["input", "import", "results", "compare", "trends", "records"]], ["AI & morphology", ["aiinterp", "morph", "aimorph", "models", "film", "fusion"]], ["Laboratory", ["qc", "clinqc", "analyzers", "verify", "converter", "dictionary", "labprofiles"]], ["Research", ["research", "readers", "experiments", "evidence", "sandbox", "train"]], ["Library & reports", ["explain", "reflib", "gallery", "formulas", "reports"]], ["Help & system", ["reference", "manual", "settings", "admin", "selftest", "about"]]];
-  const NAVLABEL = { clinqc: "ClinQC link", fusion: "Integrated view", trends: "Trends over time", film: "Blood film pipeline", readers: "Reader study", experiments: "Experiments & monitoring", models: "Trained models", home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
+  const NAV = [["Overview", ["home", "dashboard"]], ["Clinical intelligence", ["input", "import", "results", "fusion", "aiinterp", "explain", "compare", "trends", "records"]], ["Laboratory", ["morph", "aimorph", "film", "gallery", "qc", "clinqc", "analyzers", "verify", "converter", "dictionary", "labprofiles"]], ["AI & research", ["models", "benchmark", "train", "research", "readers", "experiments", "evidence", "sandbox"]], ["Reports", ["reports", "formulas", "reflib"]], ["Administration", ["admin", "settings", "reference", "manual", "selftest", "about"]]];
+  const NAVLABEL = { clinqc: "ClinQC link", fusion: "Integrated view", trends: "Trends over time", film: "Blood film pipeline", readers: "Reader study", experiments: "Experiments & monitoring", models: "Trained models", benchmark: "Model benchmark", home: "Home", dashboard: "Dashboard", input: "Patient & results", import: "Batch import", results: "Results", aiinterp: "AI interpretation", morph: "Manual morphology", aimorph: "AI morphology", compare: "Comparison", records: "Patients & records", converter: "Unit converter", qc: "Quality control", analyzers: "Analyzers", dictionary: "Test dictionary", gallery: "Image gallery", selftest: "Self-test", research: "Research centre", evidence: "Evidence & Knowledge", sandbox: "Engine Sandbox", verify: "Method verification", labprofiles: "Laboratory profiles", explain: "Clinical explanations", train: "ML engine & data", reflib: "Reference library", formulas: "Formula manager", admin: "Administration", reports: "Reports", reference: "Reference & glossary", manual: "Manual", settings: "Settings", about: "About" };
   /* sidebar: groups fold away so the list stays short; the group holding the open page opens itself; a filter box finds any page */
-  const navOpen = () => { try { return BTI.store.get("navOpen", "Analyse"); } catch (e) { return "Analyse"; } };
+  const navOpen = () => { try { return BTI.store.get("navOpen", "Clinical intelligence"); } catch (e) { return "Clinical intelligence"; } };
   const setOpen = g => { $$("#nav .nav-grp").forEach(x => { const shut = x.dataset.g !== g; x.classList.toggle("shut", shut); const h = x.querySelector(".nav-sep"); if (h) h.setAttribute("aria-expanded", String(!shut)); }); try { BTI.store.set("navOpen", g || ""); } catch (e) { /* not saved */ } };
   function navBtn(id) { const lbl = BTI.i18n ? BTI.i18n.t(NAVLABEL[id] || PAGES[id]) : (NAVLABEL[id] || PAGES[id]); return `<button data-page="${id}"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[id] || IC.about}"/></svg></i>${lbl}${id === "results" ? ' <span class="dot" id="navDot" hidden></span>' : ""}</button>`; }
   function buildNav() {
@@ -5896,7 +5923,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   const BTI = root.BTI, { esc, fmt } = BTI;
   const U = () => BTI.util, $ = (s, r) => (r || document).querySelector(s);
   const S = { src: "current", type: "combined", reviewer: "", note: "", status: "Draft" };
-  const TYPES = { cbc: "Complete blood count report", auto: "Automated interpretation report", ai: "AI interpretation report", manual: "Manual morphology report", aimorph: "AI morphology report", combined: "Combined haematology report", history: "Historical comparison report" };
+  const TYPES = { structured: "Structured report (nine sections)", cbc: "Complete blood count report", auto: "Automated interpretation report", ai: "AI interpretation report", manual: "Manual morphology report", aimorph: "AI morphology report", combined: "Combined haematology report", history: "Historical comparison report" };
   const PROV = { auto: "Generated automatically (formula / rule engines)", ai: "AI-generated — not clinically validated; requires professional review", manual: "Recorded manually by the user", reviewed: "Manually reviewed", input: "Entered or imported by the user" };
   const GENDER = g => g === "M" ? "Male" : g === "F" ? "Female" : "Not given";
   const dstr = ts => new Date(ts).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -5916,7 +5943,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     meta.push(["Sample date", d.sample_date || "—"], ["Laboratory", d.laboratory || "—"]);
     if (d.treatment) meta.push(["Clinical context", d.treatment]);
     { const rr = BTI.store.get("rulesReview", null); meta.push(["Rule review", rr ? "Signed off by " + rr.by + " (" + rr.date + ")" : "Not clinically reviewed"]); } if (src.rec) meta.push(["Record status", BTI.db.WF[BTI.db.wfStatus(src.rec)] + (BTI.db.wfStatus(src.rec) === "authorised" ? "" : " — not authorised; draft")]); const pr = f.profile; meta.push(["Reference profile", (pr.id ? BTI.PROFILES[pr.id] || pr.id : "No profile selected") + (pr.override ? " (manually selected: " + (pr.override.reason || "") + ")" : " (automatic)")]);
-    const want = k => type === "combined" || type === k;
+    const comb = type === "combined" || type === "structured", want = k => comb || type === k;
     if (want("cbc") || type === "auto") {
       const rows = [], calc = [];
       BTI.PARAMS.forEach(p => { const v = a.v[p.id]; if (v == null) return; const rg = a.rng[p.id], st = BTI.statusOf(p, v, rg), ent = d.entered && d.entered[p.key], ri = a.refInfo && a.refInfo[p.id];
@@ -5941,7 +5968,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       const am = BTI.getAIMorphRecord ? BTI.getAIMorphRecord() : null, ds = am && am.dets ? am.dets.filter(x => x.status !== "rejected") : [];
       sec.push(ds.length ? { h: "AI morphology", prov: PROV.ai + " Items are labelled with their human-verification status.", head: ["#", "Finding", "Confidence (model's own)", "Verification"], body: ds.map((x, i) => [i + 1, (BTI.MORPH_BY_ID[x.finding] || {}).label || x.finding, x.source === "human" ? "—" : Math.round(x.conf * 100) + "%", x.source === "human" ? "added by human" : x.status]) } : { h: "AI morphology", prov: PROV.ai, text: ["No AI morphology analysis is stored."] });
     }
-    if (type === "combined") {
+    if (comb) {
       const E = BTI.engines && src.last ? BTI.engines(src.last) : null;
       if (E) { const names = { formula: "Formula engine", rules: "Rule engine", table: "Supplied rule table", pattern: "Pattern engine", ai: "AI interpretation", ml: "Machine learning", manual: "Manual morphology", aimorph: "AI morphology" }; sec.push({ h: "Engines and what each raised (kept separate)", prov: PROV.auto, head: ["Engine", "Ran", "Concepts raised"], body: Object.keys(names).filter(k => E[k]).map(k => [names[k], E[k].ran ? "yes" : (E[k].note || "no"), Array.from(E[k].set).join(", ") || "—"]) }); }
     }
@@ -5955,13 +5982,37 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     sec.push({ h: "References and versions", prov: PROV.auto, bullets: [`Reference source(s): ${refsUsed.join(" · ") || "none (results not assessed)"}`, `Reference set: ${f.versions.referenceSet}; internal library ${f.versions.internalLibrary ? "on" : "off"}`, `Formulas: ${f.versions.formulas.join(", ")}`, `Rule table ${f.versions.supplied}; pattern engine ${f.versions.patterns}; application v${f.versions.app}`, `Analysis computed ${dstr(Date.parse(f.versions.at))}`] });
     const ap = review || (src.rec && src.rec.approved) || {};
     sec.push({ h: "Review and approval", prov: PROV.reviewed, bullets: [`Status: ${ap.status || "Draft — not reviewed"}`, `Reviewed by: ${ap.by || "—"}`, `Date: ${ap.at ? dstr(ap.at) : "—"}`, `Comment: ${ap.note || "—"}`, "Sections above are labelled as automatic, AI-generated or manually recorded. This report supports professional review; it is not a diagnosis."] });
+    if (type === "structured") return BTI.structureReport(sec, meta, src, review);
     return { title: TYPES[type], generated: new Date().toISOString(), meta, sections: sec, type };
+  };
+
+  /* Nine-section layout: 1 patient and sample, 2 results, 3 abnormal findings, 4 pattern analysis, 5 AI-assisted interpretation (with contradictions,
+     missing information and uncertainty), 6 morphology, 7 historical comparison, 8 additional investigations, 9 human review.
+     Each section keeps its provenance label (automatic, AI-generated, manual, reviewed). Nothing here is a diagnosis. */
+  const GROUP = { "Laboratory results": 2, "Calculated indices": 2, "Data-quality notes": 2, "Abnormal findings": 3, "Alerts and critical flags": 3, "Automated interpretation (rule-based)": 4, "Supplied rule-table findings": 4, "Pattern evidence (weight of evidence, not probability)": 4,
+    "AI interpretation": 5, "Engines and what each raised (kept separate)": 5, "Contradictions, uncertainty and missing information": 5, "Manual morphology": 6, "AI morphology": 6, "Historical comparison": 7, "Delta-check flags": 7, "Additional investigations to consider": 8, "References and versions": 9, "Review and approval": 9 };
+  const GTITLE = { 2: "Laboratory results", 3: "Abnormal findings", 4: "Pattern analysis", 5: "AI-assisted interpretation", 6: "Morphology", 7: "Historical comparison", 8: "Additional investigations", 9: "Human review" };
+  BTI.structureReport = function (sec, meta, src, review) {
+    const f = src.full, a = f.insight, d = f.data, low = [], high = [], un = [];
+    BTI.PARAMS.forEach(p => { const v = a.v[p.id]; if (v == null) return; const fl = a.flag[p.id], rg = a.rng[p.id]; if (!rg) { un.push(`${p.f} ${fmt(v)} ${p.u}`); return; } if (fl === "low") low.push(`${p.f} ${fmt(v)} ${p.u} (interval ${fmt(rg[0])}–${fmt(rg[1])})`); else if (fl === "high") high.push(`${p.f} ${fmt(v)} ${p.u} (interval ${fmt(rg[0])}–${fmt(rg[1])})`); });
+    sec.push({ h: "Abnormal findings", prov: PROV.auto, head: ["Group", "Results"], body: [["Low", low.join("; ") || "none"], ["High", high.join("; ") || "none"], ["Critical alerts", a.alerts.map(x => x.t).join("; ") || "none"], ["Not assessed (no reference interval)", un.join("; ") || "none"]] });
+    const E = BTI.engines && src.last ? BTI.engines(src.last) : null, F = E && BTI.fuse ? BTI.fuse(E, d) : null;
+    if (F) {
+      const bul = F.items.map(i => `${i.label}: ${i.status}${i.missing.length ? " Not testable without " + i.missing.join(", ") + "." : ""}`).concat(F.unresolved.map(u => "Unresolved: " + u));
+      sec.push({ h: "Contradictions, uncertainty and missing information", prov: PROV.auto + " This summarises what separate engines raised; agreement is not proof, and nothing is a diagnosis.", bullets: bul.length ? bul : ["No engine raised a pattern concept for these inputs."] });
+      const dis = BTI.discriminate ? BTI.discriminate(F, d) : [];
+      sec.push({ h: "Additional investigations to consider", prov: PROV.auto + " Teaching prompts from unreviewed rules; for a clinician to judge, not advice.", bullets: dis.length ? dis.map(x => `${x.labelA} vs ${x.labelB}: ${x.missing.length ? "not entered: " + x.missing.join(", ") : "all listed tests entered"}${x.other.length ? "; also useful: " + x.other.join("; ") : ""}. ${x.lean}`) : ["No competing explanations were raised, so no further tests are suggested by the rules."] });
+    } else sec.push({ h: "Additional investigations to consider", prov: PROV.auto, text: ["Not available: the engines' output is only built for the current analysis, not for a saved record opened from the list."] });
+    const gnum = s => GROUP[s.h] || 9, ordered = sec.map((s, i) => ({ s, i })).sort((x, y) => gnum(x.s) - gnum(y.s) || x.i - y.i).map(x => x.s);
+    ordered.forEach(s => { const g = gnum(s); s.h = g + ". " + (s.h === GTITLE[g] ? s.h : GTITLE[g] + " — " + s.h); });
+    const ap = review || (src.rec && src.rec.approved) || {};
+    return { title: TYPES.structured, generated: new Date().toISOString(), meta, metaTitle: "1. Patient and sample information", sections: ordered, type: "structured", status: ap.status || "Draft — not reviewed" };
   };
 
   /* ---------------- renderers ---------------- */
   const tbl = s => `<table><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.body.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   BTI.reportHTML = function (m, forPrint) {
-    return `<div class="rep"><h1>${esc(m.title)}</h1><div class="rep-meta">${m.meta.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` + m.sections.map(s => `<section><h2>${esc(s.h)}</h2><div class="prov">${esc(s.prov)}</div>${(s.text || []).map(t => `<p>${esc(t)}</p>`).join("")}${s.head ? tbl(s) : ""}${s.bullets ? `<ul>${s.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</section>`).join("") + `<div class="rep-foot">Generated ${esc(dstr(Date.parse(m.generated)))} by Blood Test Insight v${esc(BTI.VERSION)}. Educational decision support — not a diagnosis; requires professional review.</div></div>`;
+    return `<div class="rep"><h1>${esc(m.title)}</h1>${m.metaTitle ? `<h2>${esc(m.metaTitle)}</h2>` : ""}<div class="rep-meta">${m.meta.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` + m.sections.map(s => `<section><h2>${esc(s.h)}</h2><div class="prov">${esc(s.prov)}</div>${(s.text || []).map(t => `<p>${esc(t)}</p>`).join("")}${s.head ? tbl(s) : ""}${s.bullets ? `<ul>${s.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</section>`).join("") + `<div class="rep-foot">Generated ${esc(dstr(Date.parse(m.generated)))} by Blood Test Insight v${esc(BTI.VERSION)}. Educational decision support — not a diagnosis; requires professional review.</div></div>`;
   };
   const csvCell = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   BTI.reportCSV = m => m.meta.map(([k, v]) => csvCell(k) + "," + csvCell(v)).join("\n") + "\n" + m.sections.map(s => "\n" + csvCell(s.h) + "\n# " + csvCell(s.prov) + "\n" + (s.head ? s.head.map(csvCell).join(",") + "\n" + s.body.map(r => r.map(csvCell).join(",")).join("\n") : (s.text || []).concat(s.bullets || []).map(csvCell).join("\n"))).join("\n");
@@ -7823,6 +7874,59 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     });
   }
   if (typeof document !== "undefined" && BTI.registerPage) BTI.registerPage("models", "Trained models", page);
+  if (typeof module !== "undefined" && module.exports) module.exports = BTI;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Model benchmark: the five trained models side by side, internal against outside results, from the recorded evaluations.
+   Every number below is copied from docs/MODEL_EVALUATION.md, the model cards and ml-training/external_results/ (see `source`).
+   A model's own internal test is optimistic; the outside columns are single runs on one set each. Research only; not clinically validated. */
+(function (root) {
+  "use strict";
+  const BTI = (root.BTI = root.BTI || {});
+  const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /* acc = accuracy (percent); null = not run or not possible; "train" = the set was training data for that model */
+  BTI.MODEL_BENCHMARK = [
+    { id: "ku_wbc_classifier_v0.5.0", name: "WBC v0.5.0", data: "KU-Optofil + MLL23 + Park", internal: 91.58, macroF1: 0.804, acevedo: 86.34, acevedoMacro: 84.36, acevedoClean: false, mll23: "train", park: "train", eceInternal: 0.029, eceAcevedo: 0.010, ecePark: null,
+      note: "Acevedo informed this model's design, so its Acevedo figure is not a clean test. Bodzas test planned (BODZAS_PLAN.md), not yet run.", source: "ml-training/external_results/acevedo_v050_results.json; model card" },
+    { id: "ku_wbc_classifier_v0.4.0", name: "WBC v0.4.0", data: "KU-Optofil + MLL23", internal: 92.62, macroF1: 0.794, acevedo: 82.1, acevedoMacro: 79.5, acevedoClean: true, mll23: "train", park: 68.5, eceInternal: 0.018, eceAcevedo: 0.073, ecePark: 0.100,
+      note: "Park result is focus-dependent (31% to 69% across planes).", source: "docs/MODEL_EVALUATION.md; model card; saved per-image predictions" },
+    { id: "ku_wbc_classifier_v0.3.0", name: "WBC v0.3.0", data: "KU-Optofil", internal: 94.17, macroF1: 0.691, acevedo: 73.0, acevedoMacro: 71.8, acevedoClean: true, mll23: 41.3, park: 40.6, eceInternal: null, eceAcevedo: null, ecePark: 0.255,
+      note: "Highest internal accuracy of the four, lower than v0.2.0 on Acevedo.", source: "docs/MODEL_EVALUATION.md; model card" },
+    { id: "ku_wbc_classifier_v0.2.0", name: "WBC v0.2.0", data: "KU-Optofil", internal: 92.06, macroF1: 0.690, acevedo: 77.3, acevedoMacro: 74.4, acevedoClean: true, mll23: 37.2, park: null, eceInternal: null, eceAcevedo: null, ecePark: null,
+      note: "", source: "docs/MODEL_EVALUATION.md; model card" },
+    { id: "rbc_shape_classifier", name: "RBC shape", data: "Elsafty RBC", internal: 97.91, macroF1: 0.973, acevedo: null, acevedoMacro: null, acevedoClean: null, mll23: null, park: null, eceInternal: null, eceAcevedo: null, ecePark: null,
+      note: "Failed its outside test (RedTell): no discocyte called Rounded RBC; 2.1% of echinocytes called Burr Cell.", source: "model card; docs/MODEL_EVALUATION.md" }
+  ];
+  const nums = r => ["acevedo", "mll23", "park"].map(k => r[k]).filter(v => typeof v === "number");
+  /* difference between internal accuracy and the lowest outside accuracy, in percentage points */
+  BTI.benchmarkGap = function (r) { const o = nums(r); return o.length ? r.internal - Math.min.apply(null, o) : null; };
+  /* a model is only ranked on outside data it never trained on; "train" is excluded and a not-clean set is flagged */
+  BTI.benchmarkOutside = function (r) { return ["acevedo", "mll23", "park"].filter(k => typeof r[k] === "number").map(k => ({ set: k, acc: r[k], clean: k === "acevedo" ? r.acevedoClean !== false : true })); };
+
+  BTI.benchmarkSVG = function (rows) {
+    const R = rows.filter(r => r.id.indexOf("ku_wbc") === 0), W = 640, H = 40 + R.length * 46, L = 110, sx = v => L + (W - L - 30) * v / 100;
+    const cols = [["internal", "Internal", "#2f6fb3"], ["acevedo", "Acevedo (outside)", "#c4561f"], ["park", "Park (outside)", "#6b8e23"]];
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Internal and outside accuracy of the white cell models" font-family="Arial,Helvetica,sans-serif" font-size="11"><rect width="${W}" height="${H + 30}" fill="#fff"/>`;
+    [0, 25, 50, 75, 100].forEach(v => { s += `<line x1="${sx(v)}" y1="14" x2="${sx(v)}" y2="${H - 6}" stroke="#ddd"/><text x="${sx(v)}" y="${H + 8}" text-anchor="middle" fill="#555">${v}%</text>`; });
+    R.forEach((r, i) => {
+      const y = 22 + i * 46; s += `<text x="${L - 8}" y="${y + 20}" text-anchor="end" font-weight="bold">${esc(r.name)}</text>`;
+      cols.forEach(([k, lbl, c], j) => { const v = r[k]; if (typeof v !== "number") return; s += `<rect x="${L}" y="${y + j * 12}" width="${(sx(v) - L).toFixed(1)}" height="10" fill="${c}"/><text x="${(sx(v) + 4).toFixed(1)}" y="${y + j * 12 + 9}" fill="#333">${v.toFixed(1)}%${k === "acevedo" && r.acevedoClean === false ? " *" : ""}</text>`; });
+    });
+    s += cols.map(([k, l, c], j) => `<rect x="${L + j * 150}" y="${H + 14}" width="10" height="10" fill="${c}"/><text x="${L + j * 150 + 14}" y="${H + 23}" fill="#333">${l}</text>`).join("") + `</svg>`;
+    return s;
+  };
+
+  function page(el) {
+    const B = BTI.MODEL_BENCHMARK, f1 = v => v == null ? "n/a" : v.toFixed(1) + "%", cell = v => v === "train" ? "<i>trained on</i>" : f1(v), e3 = v => v == null ? "n/a" : v.toFixed(3);
+    el.innerHTML = `<div class="page-head"><div><h2>Model benchmark</h2><p class="mini">The trained models side by side: internal accuracy against accuracy on other laboratories' images.</p></div></div>
+      <div class="alert crit"><b>Research only. Not validated for clinical use.</b> Each outside figure is one run on one dataset. Intervals are in the model cards; Acevedo and MLL23 intervals are image-level and too narrow.</div>
+      <div class="card"><h3 class="card-title">Internal against outside accuracy (white cell models)</h3>${BTI.benchmarkSVG(B)}<p class="mini">* Acevedo is not a clean outside test for v0.5.0 because it informed that model's design. Internal accuracy came from each model's own held-out split and does not predict outside accuracy: the model with the highest internal score (v0.3.0) was not the best outside.</p></div>
+      <div class="card"><h3 class="card-title">All recorded results</h3><div class="table-wrap"><table><thead><tr><th>Model</th><th>Training data</th><th>Internal accuracy (macro-F1)</th><th>Acevedo</th><th>MLL23</th><th>Park</th><th>Gap: internal minus lowest outside</th><th>Calibration error: internal / Acevedo / Park</th></tr></thead><tbody>${B.map(r => { const g = BTI.benchmarkGap(r); return `<tr><td><b>${esc(r.name)}</b><div class="mini">${esc(r.note)}</div></td><td>${esc(r.data)}</td><td>${f1(r.internal)} (${r.macroF1.toFixed(3)})</td><td>${cell(r.acevedo)}${r.acevedoClean === false ? " *" : ""}</td><td>${cell(r.mll23)}</td><td>${cell(r.park)}</td><td>${g == null ? "n/a" : g.toFixed(1) + " points"}</td><td>${e3(r.eceInternal)} / ${e3(r.eceAcevedo)} / ${e3(r.ecePark)}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="mini">Sources: ${esc(Array.from(new Set(B.map(r => r.source))).join("; "))}. Values are fixed records of completed tests, not recomputed in the browser. Bodzas (disease-rich, another laboratory) is planned and not yet run.</p></div>`;
+  }
+  if (typeof document !== "undefined" && BTI.registerPage) BTI.registerPage("benchmark", "Model benchmark", page);
   if (typeof module !== "undefined" && module.exports) module.exports = BTI;
 })(typeof window !== "undefined" ? window : globalThis);
 

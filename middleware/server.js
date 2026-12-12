@@ -15,6 +15,7 @@ const BTI = require(path.join(__dirname, "..", "assets", "js", "core.js"));
 
 const PORT = +process.env.PORT || 8787, HOST = process.env.HOST || "127.0.0.1", TOKEN = process.env.AUTH_TOKEN || "", ALLOW = (process.env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean), RATE = +process.env.RATE_LIMIT || 60;
 const PROVIDER = process.env.PROVIDER || (process.env.ANTHROPIC_API_KEY ? "anthropic" : process.env.OPENAI_API_KEY ? "openai" : process.env.GEMINI_API_KEY ? "gemini" : "none");
+const UPSTREAM_MS = Math.max(1000, +process.env.UPSTREAM_TIMEOUT_MS || 60000); /* an AI provider that does not answer is cut off instead of holding the request open */
 const DEFAULT_MODEL = { anthropic: "claude-sonnet-5-5", openai: "gpt-4o", gemini: "gemini-2.0-flash" };
 
 const LOOP = /^(127\.\d+\.\d+\.\d+|localhost|::1|\[::1\])$/;
@@ -29,18 +30,18 @@ async function callModel(p) {
   const j = async r => { const t = await r.text(); let d; try { d = JSON.parse(t); } catch (e) { d = { raw: t }; } if (!r.ok) throw new Error(r.status + " " + (d.error && (d.error.message || d.error) || t).toString().slice(0, 300)); return d; };
   if (PROVIDER === "anthropic") {
     const m = msgs.map((x, i) => ({ role: x.role, content: i === 0 && imgs.length ? [...imgs.map(im => ({ type: "image", source: { type: "base64", media_type: im.mime, data: im.data } })), { type: "text", text: x.content }] : x.content }));
-    const d = await j(await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model, max_tokens: max, temperature: temp, system: p.system, messages: m }) }));
+    const d = await j(await fetch("https://api.anthropic.com/v1/messages", { signal: AbortSignal.timeout(UPSTREAM_MS), method: "POST", headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ model, max_tokens: max, temperature: temp, system: p.system, messages: m }) }));
     return (d.content || []).map(b => b.text || "").join("");
   }
   if (PROVIDER === "openai") {
     const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
     const m = [{ role: "system", content: p.system }].concat(msgs.map((x, i) => ({ role: x.role, content: i === 0 && imgs.length ? [{ type: "text", text: x.content }, ...imgs.map(im => ({ type: "image_url", image_url: { url: `data:${im.mime};base64,${im.data}` } }))] : x.content })));
-    const d = await j(await fetch(base + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (process.env.OPENAI_API_KEY || "") }, body: JSON.stringify({ model, messages: m, max_completion_tokens: max }) }));
+    const d = await j(await fetch(base + "/chat/completions", { signal: AbortSignal.timeout(UPSTREAM_MS), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + (process.env.OPENAI_API_KEY || "") }, body: JSON.stringify({ model, messages: m, max_completion_tokens: max }) }));
     return d.choices[0].message.content;
   }
   if (PROVIDER === "gemini") {
     const c = msgs.map((x, i) => ({ role: x.role === "assistant" ? "model" : "user", parts: i === 0 && imgs.length ? [...imgs.map(im => ({ inlineData: { mimeType: im.mime, data: im.data } })), { text: x.content }] : [{ text: x.content }] }));
-    const d = await j(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: p.system }] }, contents: c, generationConfig: { temperature: temp, maxOutputTokens: max } }) }));
+    const d = await j(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { signal: AbortSignal.timeout(UPSTREAM_MS), method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY }, body: JSON.stringify({ systemInstruction: { parts: [{ text: p.system }] }, contents: c, generationConfig: { temperature: temp, maxOutputTokens: max } }) }));
     return ((d.candidates || [])[0]?.content?.parts || []).map(x => x.text || "").join("");
   }
   throw new Error("No provider configured. Set ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY.");

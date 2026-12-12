@@ -6,7 +6,7 @@
   const BTI = root.BTI, { esc, fmt } = BTI;
   const U = () => BTI.util, $ = (s, r) => (r || document).querySelector(s);
   const S = { src: "current", type: "combined", reviewer: "", note: "", status: "Draft" };
-  const TYPES = { cbc: "Complete blood count report", auto: "Automated interpretation report", ai: "AI interpretation report", manual: "Manual morphology report", aimorph: "AI morphology report", combined: "Combined haematology report", history: "Historical comparison report" };
+  const TYPES = { structured: "Structured report (nine sections)", cbc: "Complete blood count report", auto: "Automated interpretation report", ai: "AI interpretation report", manual: "Manual morphology report", aimorph: "AI morphology report", combined: "Combined haematology report", history: "Historical comparison report" };
   const PROV = { auto: "Generated automatically (formula / rule engines)", ai: "AI-generated — not clinically validated; requires professional review", manual: "Recorded manually by the user", reviewed: "Manually reviewed", input: "Entered or imported by the user" };
   const GENDER = g => g === "M" ? "Male" : g === "F" ? "Female" : "Not given";
   const dstr = ts => new Date(ts).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -26,7 +26,7 @@
     meta.push(["Sample date", d.sample_date || "—"], ["Laboratory", d.laboratory || "—"]);
     if (d.treatment) meta.push(["Clinical context", d.treatment]);
     { const rr = BTI.store.get("rulesReview", null); meta.push(["Rule review", rr ? "Signed off by " + rr.by + " (" + rr.date + ")" : "Not clinically reviewed"]); } if (src.rec) meta.push(["Record status", BTI.db.WF[BTI.db.wfStatus(src.rec)] + (BTI.db.wfStatus(src.rec) === "authorised" ? "" : " — not authorised; draft")]); const pr = f.profile; meta.push(["Reference profile", (pr.id ? BTI.PROFILES[pr.id] || pr.id : "No profile selected") + (pr.override ? " (manually selected: " + (pr.override.reason || "") + ")" : " (automatic)")]);
-    const want = k => type === "combined" || type === k;
+    const comb = type === "combined" || type === "structured", want = k => comb || type === k;
     if (want("cbc") || type === "auto") {
       const rows = [], calc = [];
       BTI.PARAMS.forEach(p => { const v = a.v[p.id]; if (v == null) return; const rg = a.rng[p.id], st = BTI.statusOf(p, v, rg), ent = d.entered && d.entered[p.key], ri = a.refInfo && a.refInfo[p.id];
@@ -51,7 +51,7 @@
       const am = BTI.getAIMorphRecord ? BTI.getAIMorphRecord() : null, ds = am && am.dets ? am.dets.filter(x => x.status !== "rejected") : [];
       sec.push(ds.length ? { h: "AI morphology", prov: PROV.ai + " Items are labelled with their human-verification status.", head: ["#", "Finding", "Confidence (model's own)", "Verification"], body: ds.map((x, i) => [i + 1, (BTI.MORPH_BY_ID[x.finding] || {}).label || x.finding, x.source === "human" ? "—" : Math.round(x.conf * 100) + "%", x.source === "human" ? "added by human" : x.status]) } : { h: "AI morphology", prov: PROV.ai, text: ["No AI morphology analysis is stored."] });
     }
-    if (type === "combined") {
+    if (comb) {
       const E = BTI.engines && src.last ? BTI.engines(src.last) : null;
       if (E) { const names = { formula: "Formula engine", rules: "Rule engine", table: "Supplied rule table", pattern: "Pattern engine", ai: "AI interpretation", ml: "Machine learning", manual: "Manual morphology", aimorph: "AI morphology" }; sec.push({ h: "Engines and what each raised (kept separate)", prov: PROV.auto, head: ["Engine", "Ran", "Concepts raised"], body: Object.keys(names).filter(k => E[k]).map(k => [names[k], E[k].ran ? "yes" : (E[k].note || "no"), Array.from(E[k].set).join(", ") || "—"]) }); }
     }
@@ -65,13 +65,37 @@
     sec.push({ h: "References and versions", prov: PROV.auto, bullets: [`Reference source(s): ${refsUsed.join(" · ") || "none (results not assessed)"}`, `Reference set: ${f.versions.referenceSet}; internal library ${f.versions.internalLibrary ? "on" : "off"}`, `Formulas: ${f.versions.formulas.join(", ")}`, `Rule table ${f.versions.supplied}; pattern engine ${f.versions.patterns}; application v${f.versions.app}`, `Analysis computed ${dstr(Date.parse(f.versions.at))}`] });
     const ap = review || (src.rec && src.rec.approved) || {};
     sec.push({ h: "Review and approval", prov: PROV.reviewed, bullets: [`Status: ${ap.status || "Draft — not reviewed"}`, `Reviewed by: ${ap.by || "—"}`, `Date: ${ap.at ? dstr(ap.at) : "—"}`, `Comment: ${ap.note || "—"}`, "Sections above are labelled as automatic, AI-generated or manually recorded. This report supports professional review; it is not a diagnosis."] });
+    if (type === "structured") return BTI.structureReport(sec, meta, src, review);
     return { title: TYPES[type], generated: new Date().toISOString(), meta, sections: sec, type };
+  };
+
+  /* Nine-section layout: 1 patient and sample, 2 results, 3 abnormal findings, 4 pattern analysis, 5 AI-assisted interpretation (with contradictions,
+     missing information and uncertainty), 6 morphology, 7 historical comparison, 8 additional investigations, 9 human review.
+     Each section keeps its provenance label (automatic, AI-generated, manual, reviewed). Nothing here is a diagnosis. */
+  const GROUP = { "Laboratory results": 2, "Calculated indices": 2, "Data-quality notes": 2, "Abnormal findings": 3, "Alerts and critical flags": 3, "Automated interpretation (rule-based)": 4, "Supplied rule-table findings": 4, "Pattern evidence (weight of evidence, not probability)": 4,
+    "AI interpretation": 5, "Engines and what each raised (kept separate)": 5, "Contradictions, uncertainty and missing information": 5, "Manual morphology": 6, "AI morphology": 6, "Historical comparison": 7, "Delta-check flags": 7, "Additional investigations to consider": 8, "References and versions": 9, "Review and approval": 9 };
+  const GTITLE = { 2: "Laboratory results", 3: "Abnormal findings", 4: "Pattern analysis", 5: "AI-assisted interpretation", 6: "Morphology", 7: "Historical comparison", 8: "Additional investigations", 9: "Human review" };
+  BTI.structureReport = function (sec, meta, src, review) {
+    const f = src.full, a = f.insight, d = f.data, low = [], high = [], un = [];
+    BTI.PARAMS.forEach(p => { const v = a.v[p.id]; if (v == null) return; const fl = a.flag[p.id], rg = a.rng[p.id]; if (!rg) { un.push(`${p.f} ${fmt(v)} ${p.u}`); return; } if (fl === "low") low.push(`${p.f} ${fmt(v)} ${p.u} (interval ${fmt(rg[0])}–${fmt(rg[1])})`); else if (fl === "high") high.push(`${p.f} ${fmt(v)} ${p.u} (interval ${fmt(rg[0])}–${fmt(rg[1])})`); });
+    sec.push({ h: "Abnormal findings", prov: PROV.auto, head: ["Group", "Results"], body: [["Low", low.join("; ") || "none"], ["High", high.join("; ") || "none"], ["Critical alerts", a.alerts.map(x => x.t).join("; ") || "none"], ["Not assessed (no reference interval)", un.join("; ") || "none"]] });
+    const E = BTI.engines && src.last ? BTI.engines(src.last) : null, F = E && BTI.fuse ? BTI.fuse(E, d) : null;
+    if (F) {
+      const bul = F.items.map(i => `${i.label}: ${i.status}${i.missing.length ? " Not testable without " + i.missing.join(", ") + "." : ""}`).concat(F.unresolved.map(u => "Unresolved: " + u));
+      sec.push({ h: "Contradictions, uncertainty and missing information", prov: PROV.auto + " This summarises what separate engines raised; agreement is not proof, and nothing is a diagnosis.", bullets: bul.length ? bul : ["No engine raised a pattern concept for these inputs."] });
+      const dis = BTI.discriminate ? BTI.discriminate(F, d) : [];
+      sec.push({ h: "Additional investigations to consider", prov: PROV.auto + " Teaching prompts from unreviewed rules; for a clinician to judge, not advice.", bullets: dis.length ? dis.map(x => `${x.labelA} vs ${x.labelB}: ${x.missing.length ? "not entered: " + x.missing.join(", ") : "all listed tests entered"}${x.other.length ? "; also useful: " + x.other.join("; ") : ""}. ${x.lean}`) : ["No competing explanations were raised, so no further tests are suggested by the rules."] });
+    } else sec.push({ h: "Additional investigations to consider", prov: PROV.auto, text: ["Not available: the engines' output is only built for the current analysis, not for a saved record opened from the list."] });
+    const gnum = s => GROUP[s.h] || 9, ordered = sec.map((s, i) => ({ s, i })).sort((x, y) => gnum(x.s) - gnum(y.s) || x.i - y.i).map(x => x.s);
+    ordered.forEach(s => { const g = gnum(s); s.h = g + ". " + (s.h === GTITLE[g] ? s.h : GTITLE[g] + " — " + s.h); });
+    const ap = review || (src.rec && src.rec.approved) || {};
+    return { title: TYPES.structured, generated: new Date().toISOString(), meta, metaTitle: "1. Patient and sample information", sections: ordered, type: "structured", status: ap.status || "Draft — not reviewed" };
   };
 
   /* ---------------- renderers ---------------- */
   const tbl = s => `<table><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.body.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   BTI.reportHTML = function (m, forPrint) {
-    return `<div class="rep"><h1>${esc(m.title)}</h1><div class="rep-meta">${m.meta.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` + m.sections.map(s => `<section><h2>${esc(s.h)}</h2><div class="prov">${esc(s.prov)}</div>${(s.text || []).map(t => `<p>${esc(t)}</p>`).join("")}${s.head ? tbl(s) : ""}${s.bullets ? `<ul>${s.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</section>`).join("") + `<div class="rep-foot">Generated ${esc(dstr(Date.parse(m.generated)))} by Blood Test Insight v${esc(BTI.VERSION)}. Educational decision support — not a diagnosis; requires professional review.</div></div>`;
+    return `<div class="rep"><h1>${esc(m.title)}</h1>${m.metaTitle ? `<h2>${esc(m.metaTitle)}</h2>` : ""}<div class="rep-meta">${m.meta.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` + m.sections.map(s => `<section><h2>${esc(s.h)}</h2><div class="prov">${esc(s.prov)}</div>${(s.text || []).map(t => `<p>${esc(t)}</p>`).join("")}${s.head ? tbl(s) : ""}${s.bullets ? `<ul>${s.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</section>`).join("") + `<div class="rep-foot">Generated ${esc(dstr(Date.parse(m.generated)))} by Blood Test Insight v${esc(BTI.VERSION)}. Educational decision support — not a diagnosis; requires professional review.</div></div>`;
   };
   const csvCell = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   BTI.reportCSV = m => m.meta.map(([k, v]) => csvCell(k) + "," + csvCell(v)).join("\n") + "\n" + m.sections.map(s => "\n" + csvCell(s.h) + "\n# " + csvCell(s.prov) + "\n" + (s.head ? s.head.map(csvCell).join(",") + "\n" + s.body.map(r => r.map(csvCell).join(",")).join("\n") : (s.text || []).concat(s.bullets || []).map(csvCell).join("\n"))).join("\n");

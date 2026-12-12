@@ -15,6 +15,33 @@
     middleware: { label: "My middleware (recommended for production)", model: "", needsKey: false, vision: true }
   };
 
+  /* ---- one place for provider policy: pinned default models, timeout, retries, and a simple health record ----
+     Only transient failures are retried (timeout, network error, HTTP 408/429/5xx). A key or request error (4xx) is returned at once so a bad key is never hammered. */
+  BTI.AI_POLICY = { timeoutMs: 60000, retries: 2, backoffMs: 800, maxBackoffMs: 10000, retryStatus: [408, 429, 500, 502, 503, 504] };
+  BTI.AI_DEFAULT_MODELS = { anthropic: PROVIDERS.anthropic.model, openai: PROVIDERS.openai.model, gemini: PROVIDERS.gemini.model };
+  BTI.aiHealth = { log: {}, note(provider, ok, ms, kind) { const h = this.log[provider] = this.log[provider] || { ok: 0, fail: 0, lastMs: null, lastError: null, lastAt: null }; if (ok) h.ok++; else { h.fail++; h.lastError = kind || "error"; } h.lastMs = ms; h.lastAt = Date.now(); return h; } };
+  BTI.fetchWithPolicy = async function (url, init, opts) {
+    const o = Object.assign({}, BTI.AI_POLICY, opts || {}); if (!o.provider) o.provider = /anthropic\.com/.test(url) ? "anthropic" : /googleapis\.com/.test(url) ? "gemini" : /openai\.com/.test(url) ? "openai" : "other";
+    const doFetch = o.fetchImpl || (typeof fetch !== "undefined" ? fetch : null), sleep = o.sleep || (ms => new Promise(r => setTimeout(r, ms)));
+    if (!doFetch) throw Object.assign(new Error("No network available."), { kind: "network", attempts: 0 });
+    let last = null;
+    for (let attempt = 0; attempt <= o.retries; attempt++) {
+      const t0 = Date.now(), ctl = typeof AbortController !== "undefined" ? new AbortController() : null, timer = ctl ? setTimeout(() => ctl.abort(), o.timeoutMs) : null;
+      try {
+        const res = await doFetch(url, Object.assign({}, init, ctl ? { signal: ctl.signal } : {})); if (timer) clearTimeout(timer);
+        if (o.retryStatus.indexOf(res.status) < 0) { if (o.provider) BTI.aiHealth.note(o.provider, res.ok, Date.now() - t0, res.ok ? null : "http " + res.status); return res; }
+        last = { res, kind: "http", status: res.status };
+        if (attempt < o.retries) { const ra = res.headers && res.headers.get ? +res.headers.get("retry-after") : 0; await sleep(Math.min(o.maxBackoffMs, ra > 0 ? ra * 1000 : o.backoffMs * Math.pow(2, attempt))); }
+      } catch (e) {
+        if (timer) clearTimeout(timer); const kind = e && e.name === "AbortError" ? "timeout" : "network"; last = { err: e, kind };
+        if (attempt < o.retries) await sleep(Math.min(o.maxBackoffMs, o.backoffMs * Math.pow(2, attempt)));
+      }
+    }
+    if (o.provider) BTI.aiHealth.note(o.provider, false, null, last.kind + (last.status ? " " + last.status : ""));
+    if (last.res) return last.res;
+    throw Object.assign(new Error(last.kind === "timeout" ? `The AI provider did not answer within ${Math.round(o.timeoutMs / 1000)} s (tried ${o.retries + 1} times).` : "Could not reach the AI provider (network error). " + ((last.err && last.err.message) || "")), { kind: last.kind, attempts: o.retries + 1 });
+  };
+
   /* concept vocabulary shared with the engine-comparison matrix: the model ends with a CONCEPTS: line using these ids */
   const CONCEPTS = ["anaemia", "microcytosis", "macrocytosis", "hypochromia", "anisocytosis", "erythrocytosis", "neutrophilia", "neutropenia", "lymphocytosis", "lymphopenia", "eosinophilia", "leucopenia", "leucocytosis", "thrombocytosis", "thrombocytopenia", "pancytopenia", "bicytopenia", "iron_deficiency", "thalassaemia_trait", "megaloblastic", "haemolysis", "infection_inflammation", "target_cells", "schistocytes", "spherocytes", "sickle", "nrbc", "blasts", "toxic_changes", "left_shift", "reactive_lymphocytes", "polychromasia", "rouleaux", "platelet_clumps", "malaria"];
   const SYSTEM = [
@@ -138,7 +165,7 @@
       if (pv === "anthropic") {
         if (!key) throw new Error("Add your Anthropic API key in Settings → AI.");
         const messages = history.map((m, i) => ({ role: m.role, content: i === 0 && (imgs.length || pdfs.length) ? [...pdfs.map(f => ({ type: "document", source: { type: "base64", media_type: "application/pdf", data: f.data } })), ...imgs.map(im => ({ type: "image", source: { type: "base64", media_type: im.mime, data: im.data } })), { type: "text", text: m.content }] : m.content }));
-        res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: maxTokens, temperature: temp, system, messages }) });
+        res = await BTI.fetchWithPolicy("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: maxTokens, temperature: temp, system, messages }) });
         data = await parse(res);
         return (data.content || []).map(b => b.text || "").join("");
       }
@@ -148,14 +175,14 @@
         const messages = [{ role: "system", content: system }].concat(history.map((m, i) => ({ role: m.role, content: i === 0 && (imgs.length || pdfs.length) ? [{ type: "text", text: m.content }, ...imgs.map(im => ({ type: "image_url", image_url: { url: `data:${im.mime};base64,${im.data}` } })), ...pdfs.map(f => ({ type: "file", file: { filename: f.name || "report.pdf", file_data: `data:application/pdf;base64,${f.data}` } }))] : m.content })));
         const body = pv === "openai" ? { model, messages, max_completion_tokens: maxTokens } : { model, messages, max_tokens: maxTokens, temperature: temp };
         const headers = { "content-type": "application/json" }; if (key) headers.authorization = "Bearer " + key;
-        res = await fetch(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) });
+        res = await BTI.fetchWithPolicy(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) }, { provider: pv });
         data = await parse(res);
         return data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
       }
       if (pv === "gemini") {
         if (!key) throw new Error("Add your Gemini API key in Settings → AI.");
         const contents = history.map((m, i) => ({ role: m.role === "assistant" ? "model" : "user", parts: i === 0 && (imgs.length || pdfs.length) ? [...imgs.map(im => ({ inlineData: { mimeType: im.mime, data: im.data } })), ...pdfs.map(f => ({ inlineData: { mimeType: "application/pdf", data: f.data } })), { text: m.content }] : [{ text: m.content }] }));
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: temp, maxOutputTokens: maxTokens }, safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(category => ({ category, threshold: "BLOCK_NONE" })) }) });
+        res = await BTI.fetchWithPolicy(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: temp, maxOutputTokens: maxTokens }, safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(category => ({ category, threshold: "BLOCK_NONE" })) }) });
         data = await parse(res);
         const c = data.candidates && data.candidates[0], txt = c && c.content ? (c.content.parts || []).map(p => p.text || "").join("") : "";
         if (!txt) {
@@ -167,7 +194,7 @@
       if (pv === "middleware") {
         const mw = s.middleware; if (!mw.url) throw new Error("Set the middleware URL in Settings → Middleware.");
         const headers = { "content-type": "application/json" }; const auth = BTI.secrets.get("mw-auth") || mw.authValue; if (mw.authHeader && auth) headers[mw.authHeader] = auth;
-        res = await fetch(mw.url, { method: "POST", headers, body: JSON.stringify({ app: "blood-test-ai", version: BTI.VERSION, task: opts.task || "explain", system, messages: history, images: imgs, model: model || undefined, temperature: temp, maxTokens, context: opts.context || null }) });
+        res = await BTI.fetchWithPolicy(mw.url, { method: "POST", headers, body: JSON.stringify({ app: "blood-test-ai", version: BTI.VERSION, task: opts.task || "explain", system, messages: history, images: imgs, model: model || undefined, temperature: temp, maxTokens, context: opts.context || null }) });
         data = await parse(res);
         return data.text || data.content || data.output || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
       }
