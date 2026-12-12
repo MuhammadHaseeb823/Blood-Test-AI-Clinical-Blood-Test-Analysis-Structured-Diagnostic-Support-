@@ -38,6 +38,11 @@ Otherwise the result is reported as "not shown to be better" and v0.4.0 stays li
 ## Also reported (no pass bar)
 Per-group and per-folder sensitivity with Wilson intervals; raw 13-class accuracy; confusion table (true group x predicted class); share of normal-cell images (all folders except myeloblast and lymphoblast) called blast; blast sensitivity; referral at the fixed 0.70 threshold (kept share, kept accuracy, wrong answers kept); expected calibration error (10 bins) and area under the risk-coverage curve; comparison with the internal numbers.
 
+## Secondary analysis: does a temperature fitted on internal data transfer? (added 12 Dec 2026, before any Bodzas image was opened)
+Temperature scaling divides the model's log-probabilities by a number T before the softmax. It never changes which class is the top answer, so accuracy and the primary rule are untouched; it only changes the stated confidence. T was fitted once, by minimising log-loss on each model's **own internal test predictions** (v0.5.0: 8,565 cells, T = 1.38, log-loss 0.278 to 0.257; v0.4.0: 7,219 cells, T = 1.25, 0.235 to 0.227) and is fixed in `test_bodzas.py`. The internal test split is therefore no longer untouched for calibration figures (internal accuracy figures are unaffected). T is never refitted on Bodzas.
+Reported for each model on Bodzas, before and after scaling: mean confidence, expected calibration error (10 bins), area under the risk-coverage curve, and the result at the fixed 0.70 threshold (kept share, kept accuracy, wrong answers kept).
+Stated expectation and how it is judged: scaling is expected to lower the calibration error on Bodzas but not to remove it, because a single number fitted on in-distribution data cannot undo a change of laboratory. It counts as "helped" if the calibration error on Bodzas is lower after scaling for v0.5.0 with a non-overlapping image-level bootstrap interval; otherwise it is reported as not helping. No further recalibration is tried on Bodzas.
+
 ## Procedure
 One run, no tuning, no threshold changes, no re-run with different settings. A second run is allowed only if the first crashed before writing results (the script resumes from a cache and gives identical output). `--smoke N` writes files with a `smoke_` prefix and is never reported.
 

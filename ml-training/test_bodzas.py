@@ -6,7 +6,7 @@
   python test_bodzas.py --data PATH --discover          # prints folder names and counts only; opens no image
 
 PLAN: BODZAS_PLAN.md (fixed 12 Dec 2026 before any Bodzas image was opened). One run, no tuning. Research only; not clinically validated.
-Writes bodzas_results.json, bodzas_predictions.csv, bodzas_confusion.csv (a few MB). Send those three files back."""
+Writes bodzas_results.json, bodzas_predictions.csv, bodzas_confusion.csv and bodzas_probabilities.npz (a few MB in all). Send those four files back."""
 import argparse, csv, hashlib, io, json, math, sys, zipfile
 from pathlib import Path
 import numpy as np
@@ -16,6 +16,8 @@ CLASSES = ["band_neutrophil", "basophil", "blast", "eosinophil", "erythroblast",
 MODELS = {"v0.5.0": ("ku_wbc_classifier_v0.5.0", "bf176503c05195e14a57eac362bd95f0f6bdc5ce7e481f0a59a363f4f6ba9bbf"),
           "v0.4.0": ("ku_wbc_classifier_v0.4.0", "416b1d55f571fb7307042f9cd79c92bb26239d035ecf873dcdfc4c1c030c1019")}
 THRESHOLD = 0.70
+# Temperatures fixed 12 Dec 2026 (BODZAS_PLAN.md, secondary analysis), fitted by minimising log-loss on each model's own internal test predictions; never refitted.
+TEMPERATURE = {"v0.5.0": 1.38, "v0.4.0": 1.25}
 GROUPS = {"neutrophil": ["segmented_neutrophil", "band_neutrophil"], "eosinophil": ["eosinophil"], "basophil": ["basophil"],
           "lymphocyte": ["lymphocyte", "reactive_lymphocyte"], "monocyte": ["monocyte"], "erythroblast": ["erythroblast"], "blast": ["blast"]}
 BLAST_FOLDERS = ("myelo", "lymphoblast")
@@ -138,6 +140,9 @@ def main():
         perf = {}
         for f in sorted(set(fold)):
             idx = [i for i, t in enumerate(fold) if t == f]; perf[f] = dict(n=len(idx), sensitivity=round(float(ok[m][idx].mean()), 4))
+        lg = np.log(np.clip(P[m], 1e-12, 1)) / TEMPERATURE[m]; lg -= lg.max(1, keepdims=True); Pt = np.exp(lg) / np.exp(lg).sum(1, keepdims=True); ct = Pt.max(1); kt = ct >= THRESHOLD
+        scaled = dict(temperature=TEMPERATURE[m], mean_confidence=round(float(ct.mean()), 4), ece_10bins=round(ece(ct, ok[m]), 4), aurc=round(aurc(ct, ok[m]), 4),
+                      referral=dict(threshold=THRESHOLD, kept_share=round(float(kt.mean()), 4), kept_accuracy=round(float(ok[m][kt].mean()), 4) if kt.any() else None, wrong_but_kept=int((~ok[m] & kt).sum())))
         keep = conf[m] >= THRESHOLD; normal = np.array([f not in ("myeloblast", "lymphoblast") for f in fold])
         called_blast = np.array([CLASSES[t] == "blast" for t in top[m]]); lo, hi = wilson(int(ok[m].sum()), len(items))
         res[m] = dict(raw_accuracy=round(float(ok[m].mean()), 4), ci95_image_level=[round(lo, 4), round(hi, 4)],
@@ -146,7 +151,7 @@ def main():
                       share=round(float((called_blast & normal).sum() / max(1, normal.sum())), 4)),
                       referral=dict(threshold=THRESHOLD, kept_share=round(float(keep.mean()), 4), kept_accuracy=round(float(ok[m][keep].mean()), 4) if keep.any() else None,
                                     wrong_but_kept=int((~ok[m] & keep).sum())),
-                      mean_confidence=round(float(conf[m].mean()), 4), ece_10bins=round(ece(conf[m], ok[m]), 4), aurc=round(aurc(conf[m], ok[m]), 4))
+                      mean_confidence=round(float(conf[m].mean()), 4), ece_10bins=round(ece(conf[m], ok[m]), 4), aurc=round(aurc(conf[m], ok[m]), 4), temperature_scaled=scaled)
     N, R = "v0.5.0", "v0.4.0"; b = int((ok[N] & ~ok[R]).sum()); c = int((~ok[N] & ok[R]).sum())
     res["paired_v050_vs_v040"] = dict(only_v050_right=b, only_v040_right=c, mcnemar_exact_p=round(mcnemar_exact(b, c), 6))
     rng = np.random.default_rng(0); gi = [np.array([i for i, t in enumerate(grp) if t == g]) for g in names if any(t == g for t in grp)]
@@ -159,13 +164,14 @@ def main():
     with open(out / f"{pre}bodzas_predictions.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["image", "folder", "true_group", "v0.5.0_top_class", "v0.5.0_max_prob", "v0.4.0_top_class", "v0.4.0_max_prob"])
         for k, it in enumerate(items): w.writerow([Path(it[1]).name, src.folder(it), grp[k], CLASSES[top[N][k]], round(float(conf[N][k]), 4), CLASSES[top[R][k]], round(float(conf[R][k]), 4)])
+    np.savez_compressed(out / f"{pre}bodzas_probabilities.npz", images=np.array([Path(it[1]).name for it in items]), classes=np.array(CLASSES), folders=np.array([src.folder(it) for it in items]), **{m.replace(".", "_"): P[m].astype(np.float32) for m in MODELS})
     with open(out / f"{pre}bodzas_confusion.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["model", "true_group"] + CLASSES)
         for m in (N, R):
             for g in names:
                 idx = [i for i, t in enumerate(grp) if t == g]; w.writerow([m, g] + [int((top[m][idx] == j).sum()) for j in range(len(CLASSES))])
     print(json.dumps({k: res[k] for k in (N, R, "paired_v050_vs_v040", "macro_sens_difference", "rule_outcome")}, indent=2))
-    print(f"\nDone. Send me these 3 files from {out}: {pre}bodzas_results.json, {pre}bodzas_predictions.csv, {pre}bodzas_confusion.csv")
+    print(f"\nDone. Send me these 4 files from {out}: {pre}bodzas_results.json, {pre}bodzas_predictions.csv, {pre}bodzas_confusion.csv, {pre}bodzas_probabilities.npz")
 
 
 if __name__ == "__main__":
