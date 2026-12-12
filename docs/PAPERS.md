@@ -4,7 +4,7 @@ The number of realistic papers (4-6 now, 7-8 over time) is an estimate from a re
 
 | # | Working title | Question | In the repo now | Missing | Guideline | Readiness |
 |---|---|---|---|---|---|---|
-| 1 | Blood Test Insight: a modular multi-engine haematology research platform | Can separate engines be integrated reproducibly without hiding disagreement? | Architecture, 194 checks, fusion, audit | Independent review; user evaluation | none specific (software paper) | Closest |
+| 1 | Blood Test Insight: a modular multi-engine haematology research platform | Can separate engines be integrated reproducibly without hiding disagreement? | Architecture, 210 checks, fusion, audit | Independent review; user evaluation | none specific (software paper) | Closest |
 | 2 | WBC classification with patient-level splits: does higher accuracy mean better rare-class results? | Accuracy vs macro-F1 vs rare classes | Two models, cards, v0.3.0 comparison, Acevedo test of v0.2.0 | External test of v0.3.0; per-image predictions for paired analysis; expert labels | TRIPOD+AI / CLAIM 2024 | Needs external test |
 | 3 | RBC shape classification and why internal accuracy is not enough | Does a slide-split model transfer? | 97.9% internal; RedTell failure | A stained outside set; multi-expert labels | CLAIM 2024 | Needs external test (negative result is publishable) |
 | 4 | Explainable multi-engine interpretation | Does evidence-line fusion improve traceability? | Fusion engine | Blinded expert evaluation set | STARD-AI / DECIDE-AI | Needs new data |
