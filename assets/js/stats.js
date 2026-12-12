@@ -98,6 +98,14 @@
 
   /* reference change value (two-sided, z = 1.96): the change between two results that exceeds analytical + within-person biological noise */
   S.rcv = function (cvAnalytical, cvWithinPerson, z) { return (z || 1.96) * Math.SQRT2 * Math.sqrt(cvAnalytical * cvAnalytical + cvWithinPerson * cvWithinPerson); };
+  /* Tabular CUSUM for a shift in the mean of a series. Baseline mean = mean of the first `n0` points; `sd` is the expected scatter (e.g. from the
+     within-person variation). k = 0.5 SD allowance, h = 4 SD decision limit (the usual defaults). Returns the first index where a shift is signalled, else null. */
+  S.cusumShift = function (values, sd, n0, k, h) {
+    n0 = n0 || 3; k = k == null ? 0.5 : k; h = h == null ? 4 : h; if (!(sd > 0) || values.length <= n0) return null;
+    const base = values.slice(0, n0).reduce((a, b) => a + b, 0) / n0; let hi = 0, lo = 0;
+    for (let i = n0; i < values.length; i++) { const z = (values[i] - base) / sd; hi = Math.max(0, hi + z - k); lo = Math.max(0, lo - z - k); if (hi > h) return { index: i, direction: "up", baseline: base }; if (lo > h) return { index: i, direction: "down", baseline: base }; }
+    return null;
+  };
   /* Direction-specific (log-normal) reference change values in percent: a rise needs to be bigger than a fall, because a fall of x% is
      reversed by a rise of more than x%. up > 0 > down. Method: Fokkema et al., Clin Chem 2006;52:1602 (author to verify the citation). */
   S.rcvLog = function (cvAnalytical, cvWithinPerson, z) {

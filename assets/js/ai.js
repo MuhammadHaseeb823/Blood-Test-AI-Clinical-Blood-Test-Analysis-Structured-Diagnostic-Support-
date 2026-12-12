@@ -20,6 +20,13 @@
   BTI.AI_POLICY = { timeoutMs: 60000, retries: 2, backoffMs: 800, maxBackoffMs: 10000, retryStatus: [408, 429, 500, 502, 503, 504] };
   BTI.AI_DEFAULT_MODELS = { anthropic: PROVIDERS.anthropic.model, openai: PROVIDERS.openai.model, gemini: PROVIDERS.gemini.model };
   BTI.aiHealth = { log: {}, note(provider, ok, ms, kind) { const h = this.log[provider] = this.log[provider] || { ok: 0, fail: 0, lastMs: null, lastError: null, lastAt: null }; if (ok) h.ok++; else { h.fail++; h.lastError = kind || "error"; } h.lastMs = ms; h.lastAt = Date.now(); return h; } };
+  /* Token counts reported by the provider (no prices: they change, so cost is for the user to work out). Kept in memory for this session only. */
+  BTI.aiHealth.usage = {};
+  BTI.aiHealth.addUsage = function (provider, d) {
+    const u = d && (d.usage || d.usageMetadata); if (!u) return null;
+    const i = u.input_tokens != null ? u.input_tokens : u.prompt_tokens != null ? u.prompt_tokens : u.promptTokenCount, o = u.output_tokens != null ? u.output_tokens : u.completion_tokens != null ? u.completion_tokens : u.candidatesTokenCount;
+    if (!(i >= 0) && !(o >= 0)) return null; const t = this.usage[provider] = this.usage[provider] || { calls: 0, input: 0, output: 0 }; t.calls++; t.input += i || 0; t.output += o || 0; return t;
+  };
   BTI.fetchWithPolicy = async function (url, init, opts) {
     const o = Object.assign({}, BTI.AI_POLICY, opts || {}); if (!o.provider) o.provider = /anthropic\.com/.test(url) ? "anthropic" : /googleapis\.com/.test(url) ? "gemini" : /openai\.com/.test(url) ? "openai" : "other";
     const doFetch = o.fetchImpl || (typeof fetch !== "undefined" ? fetch : null), sleep = o.sleep || (ms => new Promise(r => setTimeout(r, ms)));
@@ -166,7 +173,7 @@
         if (!key) throw new Error("Add your Anthropic API key in Settings → AI.");
         const messages = history.map((m, i) => ({ role: m.role, content: i === 0 && (imgs.length || pdfs.length) ? [...pdfs.map(f => ({ type: "document", source: { type: "base64", media_type: "application/pdf", data: f.data } })), ...imgs.map(im => ({ type: "image", source: { type: "base64", media_type: im.mime, data: im.data } })), { type: "text", text: m.content }] : m.content }));
         res = await BTI.fetchWithPolicy("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: maxTokens, temperature: temp, system, messages }) });
-        data = await parse(res);
+        data = await parse(res); BTI.aiHealth.addUsage(pv, data);
         return (data.content || []).map(b => b.text || "").join("");
       }
       if (pv === "openai" || pv === "compat") {
@@ -176,14 +183,14 @@
         const body = pv === "openai" ? { model, messages, max_completion_tokens: maxTokens } : { model, messages, max_tokens: maxTokens, temperature: temp };
         const headers = { "content-type": "application/json" }; if (key) headers.authorization = "Bearer " + key;
         res = await BTI.fetchWithPolicy(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body) }, { provider: pv });
-        data = await parse(res);
+        data = await parse(res); BTI.aiHealth.addUsage(pv, data);
         return data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
       }
       if (pv === "gemini") {
         if (!key) throw new Error("Add your Gemini API key in Settings → AI.");
         const contents = history.map((m, i) => ({ role: m.role === "assistant" ? "model" : "user", parts: i === 0 && (imgs.length || pdfs.length) ? [...imgs.map(im => ({ inlineData: { mimeType: im.mime, data: im.data } })), ...pdfs.map(f => ({ inlineData: { mimeType: "application/pdf", data: f.data } })), { text: m.content }] : [{ text: m.content }] }));
         res = await BTI.fetchWithPolicy(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: temp, maxOutputTokens: maxTokens }, safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(category => ({ category, threshold: "BLOCK_NONE" })) }) });
-        data = await parse(res);
+        data = await parse(res); BTI.aiHealth.addUsage(pv, data);
         const c = data.candidates && data.candidates[0], txt = c && c.content ? (c.content.parts || []).map(p => p.text || "").join("") : "";
         if (!txt) {
           const why = (data.promptFeedback && data.promptFeedback.blockReason) || (c && c.finishReason) || "no text returned";
@@ -195,7 +202,7 @@
         const mw = s.middleware; if (!mw.url) throw new Error("Set the middleware URL in Settings → Middleware.");
         const headers = { "content-type": "application/json" }; const auth = BTI.secrets.get("mw-auth") || mw.authValue; if (mw.authHeader && auth) headers[mw.authHeader] = auth;
         res = await BTI.fetchWithPolicy(mw.url, { method: "POST", headers, body: JSON.stringify({ app: "blood-test-ai", version: BTI.VERSION, task: opts.task || "explain", system, messages: history, images: imgs, model: model || undefined, temperature: temp, maxTokens, context: opts.context || null }) });
-        data = await parse(res);
+        data = await parse(res); BTI.aiHealth.addUsage(pv, data);
         return data.text || data.content || data.output || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data);
       }
       throw new Error("Unknown provider");

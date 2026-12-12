@@ -1,0 +1,294 @@
+{
+ "as_of": "2026-12-12",
+ "evidence_key": {
+  "S": "software verified by automated tests",
+  "I": "internal test on the model's own data",
+  "E": "outside test on another dataset",
+  "I+E": "internal and outside tests",
+  "I; failed E": "internal test; outside test failed",
+  "-": "none",
+  "clinical validation": "none for any item"
+ },
+ "features": [
+  {
+   "area": "Analysis",
+   "feature": "CBC and biochemistry analysis",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/insight.js; assets/js/units.js",
+   "note": "Reference intervals are illustrative."
+  },
+  {
+   "area": "Analysis",
+   "feature": "Formula engine (21 formulas)",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/formulas.js",
+   "note": "Every formula is UNREVIEWED in docs/CLINICAL_RULE_EVIDENCE_REGISTER.csv."
+  },
+  {
+   "area": "Analysis",
+   "feature": "Supplied rule table (29 rules)",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/rules-supplied.js",
+   "note": "UNREVIEWED; no clinical review done."
+  },
+  {
+   "area": "Analysis",
+   "feature": "Reference intervals",
+   "status": "implemented-illustrative",
+   "evidence": "S",
+   "files": "assets/js/refs.js",
+   "note": "Illustrative only; a laboratory must verify its own."
+  },
+  {
+   "area": "Analysis",
+   "feature": "Evidence fusion and disagreement reporting",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/fusion.js",
+   "note": "Compares what separate engines raised; agreement is not proof."
+  },
+  {
+   "area": "Analysis",
+   "feature": "Competing-explanation prompts (DIS-01 to DIS-05)",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/fusion.js",
+   "note": "Teaching prompts, unreviewed, not decision rules."
+  },
+  {
+   "area": "Analysis",
+   "feature": "Uncertainty and abstention",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/uncertainty.js",
+   "note": "Not validated."
+  },
+  {
+   "area": "AI",
+   "feature": "AI interpretation through a provider you choose",
+   "status": "implemented-research",
+   "evidence": "S",
+   "files": "assets/js/ai.js",
+   "note": "Needs your own key; no accuracy evaluation of the AI text."
+  },
+  {
+   "area": "AI",
+   "feature": "Provider policy: timeout, retries, health, token counts",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/ai.js; middleware/server.js",
+   "note": "Token counts only; no prices; kept for the session."
+  },
+  {
+   "area": "Image models",
+   "feature": "White cell classifiers v0.2.0 to v0.5.0 (13 classes)",
+   "status": "implemented-research",
+   "evidence": "I+E",
+   "files": "models/; docs/MODEL_EVALUATION.md",
+   "note": "Outside tests on 2 to 3 open sets; no clinical validation. Bodzas clean test planned, not run."
+  },
+  {
+   "area": "Image models",
+   "feature": "Red cell shape model (7 classes)",
+   "status": "implemented-research",
+   "evidence": "I; failed E",
+   "files": "models/rbc_shape_classifier/",
+   "note": "Failed its outside test on RedTell."
+  },
+  {
+   "area": "Image models",
+   "feature": "Cell isolation from blood-film photos",
+   "status": "implemented-classical",
+   "evidence": "S",
+   "files": "assets/js/images.js",
+   "note": "Thresholding and connected components, not a trained detector."
+  },
+  {
+   "area": "Image models",
+   "feature": "Platelet count or platelet morphology model",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "",
+   "note": "Only 'giant platelet' and 'platelet cluster' exist as WBC-model classes; platelets are excluded from scoring."
+  },
+  {
+   "area": "Image models",
+   "feature": "Red cell classes such as spherocyte, schistocyte, target cell, sickle cell, acanthocyte",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "",
+   "note": "The RBC model has 7 other classes (angled, borderline ovalocyte, burr, fragmented, ovalocyte, rounded, teardrop)."
+  },
+  {
+   "area": "Image models",
+   "feature": "Trained cell detector (YOLO)",
+   "status": "needs-outside-input",
+   "evidence": "-",
+   "files": "ml-training/train_detector.py",
+   "note": "Script only; needs an annotated, licensed dataset."
+  },
+  {
+   "area": "Image models",
+   "feature": "Parasite (malaria), reticulocyte, inclusion or crystal models",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "",
+   "note": ""
+  },
+  {
+   "area": "Image models",
+   "feature": "Disease-level diagnosis from images",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "",
+   "note": "No model does this; none is intended to."
+  },
+  {
+   "area": "Morphology",
+   "feature": "Manual morphology protocol and image review",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/morph-ui.js; assets/js/morph-data.js",
+   "note": "Human-entered; AI suggestions are candidates for review."
+  },
+  {
+   "area": "Longitudinal",
+   "feature": "Trends, reference change values (symmetric and direction-aware), CUSUM shift",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/trend.js; assets/js/stats.js",
+   "note": "Biological-variation values are illustrative defaults."
+  },
+  {
+   "area": "Laboratory",
+   "feature": "Levey-Jennings and Westgard rules",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/lab-ops.js",
+   "note": "Needs real-world verification."
+  },
+  {
+   "area": "Laboratory",
+   "feature": "QC failure investigation prompts",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/lab-ops.js",
+   "note": "Areas to check, never a cause; unreviewed."
+  },
+  {
+   "area": "Laboratory",
+   "feature": "Method comparison (Bland-Altman, bias, correlation)",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/verify.js",
+   "note": ""
+  },
+  {
+   "area": "Laboratory",
+   "feature": "Lot-to-lot comparison",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "",
+   "note": "Would need a lot field on every QC point."
+  },
+  {
+   "area": "Laboratory",
+   "feature": "Import: CSV, HL7 and FHIR files",
+   "status": "partial",
+   "evidence": "S",
+   "files": "assets/js/importer.js; assets/js/import-ui.js",
+   "note": "Files only."
+  },
+  {
+   "area": "Laboratory",
+   "feature": "Live analyzer links (TCP, serial, ASTM)",
+   "status": "needs-outside-input",
+   "evidence": "-",
+   "files": "",
+   "note": "Needs a gateway or backend; the app is static."
+  },
+  {
+   "area": "Reports",
+   "feature": "Nine-section structured report with provenance labels",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/reports.js",
+   "note": "Exports to PDF, Word, Excel, CSV, JSON."
+  },
+  {
+   "area": "Reports",
+   "feature": "Model benchmark page",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/benchmark.js",
+   "note": "Fixed records of completed tests."
+  },
+  {
+   "area": "Platform",
+   "feature": "Navigation in six sections",
+   "status": "implemented",
+   "evidence": "S",
+   "files": "assets/js/app.js",
+   "note": ""
+  },
+  {
+   "area": "Platform",
+   "feature": "Accounts and roles",
+   "status": "implemented-client-side",
+   "evidence": "S",
+   "files": "assets/js/admin.js",
+   "note": "Enforced in the browser only; not secure for patient data."
+  },
+  {
+   "area": "Platform",
+   "feature": "Secure server database for patient data",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "",
+   "note": "Records live in browser storage. Not for patient care."
+  },
+  {
+   "area": "Platform",
+   "feature": "Literature retrieval and guideline lookup",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "assets/js/retrieval.js",
+   "note": "Search is over local knowledge cards only."
+  },
+  {
+   "area": "Platform",
+   "feature": "Voice data entry",
+   "status": "not-built",
+   "evidence": "-",
+   "files": "",
+   "note": ""
+  },
+  {
+   "area": "Platform",
+   "feature": "Interface languages",
+   "status": "partial",
+   "evidence": "S",
+   "files": "assets/js/i18n.js",
+   "note": "Partly translated; not every page."
+  },
+  {
+   "area": "Validation",
+   "feature": "Clinical validation",
+   "status": "not-done",
+   "evidence": "-",
+   "files": "VALIDATION.md",
+   "note": "No model or rule has been compared with a laboratory's routine results or outcomes."
+  },
+  {
+   "area": "Validation",
+   "feature": "Expert review of rules, intervals and thresholds",
+   "status": "not-done",
+   "evidence": "-",
+   "files": "docs/CLINICAL_RULE_EVIDENCE_REGISTER.csv",
+   "note": "All 58 register rows are UNREVIEWED."
+  }
+ ]
+}

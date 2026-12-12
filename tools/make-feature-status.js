@@ -1,0 +1,7 @@
+/* Renders docs/FEATURE_STATUS.md from docs/feature-status.json (the one place that says what exists). Run: node tools/make-feature-status.js */
+const fs = require("fs"), path = require("path"), d = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "docs", "feature-status.json"), "utf8"));
+const order = ["implemented", "implemented-classical", "implemented-client-side", "implemented-illustrative", "implemented-research", "partial", "needs-outside-input", "not-built", "not-done"];
+let md = `# Feature status register\n\nOne list of what exists, what is only research, and what does not exist. As of ${d.as_of}. Edit \`docs/feature-status.json\` and run \`node tools/make-feature-status.js\`; a test checks that every file named here exists.\n\n**Nothing in this application is clinically validated and it is not for patient care.**\n\nEvidence key: ` + Object.entries(d.evidence_key).map(([k, v]) => `\`${k}\` = ${v}`).join("; ") + ".\n";
+const areas = Array.from(new Set(d.features.map(f => f.area)));
+areas.forEach(a => { md += `\n## ${a}\n\n| Feature | Status | Evidence | Where | Note |\n| --- | --- | --- | --- | --- |\n`; d.features.filter(f => f.area === a).sort((x, y) => order.indexOf(x.status) - order.indexOf(y.status)).forEach(f => { md += `| ${f.feature} | ${f.status} | ${f.evidence} | ${f.files ? "\`" + f.files.split("; ").join("\`, \`") + "\`" : ""} | ${f.note} |\n`; }); });
+fs.writeFileSync(path.join(__dirname, "..", "docs", "FEATURE_STATUS.md"), md); console.log("features:", d.features.length);

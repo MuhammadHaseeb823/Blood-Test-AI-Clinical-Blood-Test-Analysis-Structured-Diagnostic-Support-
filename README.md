@@ -4,6 +4,8 @@
 
 Modular haematology reasoning and teaching platform: a static front end (GitHub Pages) with an optional Node middleware. **For education and research only. Not a medical device, not clinically validated, not a diagnosis. Use synthetic or properly de-identified, openly licensed data in any public deployment.** See [VALIDATION.md](VALIDATION.md) for exactly what has and has not been tested.
 
+**What exists and what does not:** see [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md), the single status register (implemented, research-only, not built, not done).
+
 ## Documentation
 Science and safety documents are in [`docs/`](docs/) (evidence levels, model evaluation, statistical plan, risk file, expert review pack, paper outlines).
 
