@@ -30,3 +30,6 @@ Figshare now blocks scripted downloads (HTTP 202 empty challenge page / 403; sho
 - Erythroblast 61.4% (34.5%), immature granulocytes 75.1% (70.4%), neutrophil 96.3% (93.8%), lymphocyte 90.4% (88.2%); monocyte 73.2% (75.5%) and basophil 94.4% (94.7%) not improved. Referral 0.70 keeps 81.2% at 93.4%; 786 wrong answers still pass (v0.4.0: 67.9% at 90.1%, 988).
 - Internal weak classes: band neutrophil sensitivity 0.55, reactive lymphocyte precision 0.21 (188 lymphocytes called reactive), metamyelocyte precision 0.48.
 - **Not known:** blast over-calling and focus sensitivity on Park (no outside Park test remains), any other microscope or laboratory. Because the single outside test is not clean and image-level, v0.5.0 is recorded as "rule met on Acevedo" and shown first in the app as the newest research model, not as validated.
+
+## Bodzas plan (12 Dec 2026)
+The Bodzas outside test of v0.5.0 is planned in `BODZAS_PLAN.md` (committed before any Bodzas image was opened) and run by `test_bodzas.py` on a local computer. This supersedes the 11 Dec amendment only if the test is actually run; until then Acevedo remains the only outside result.
