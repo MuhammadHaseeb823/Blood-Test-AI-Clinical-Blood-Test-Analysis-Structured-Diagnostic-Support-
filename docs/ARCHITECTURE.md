@@ -26,7 +26,7 @@ flowchart LR
 1. **Core** (`core.js`, `units.js`, `refs.js`): parameter model, units (incompatible conversions refused), reference intervals with provenance, local storage, audit log.
 2. **Engines** (`formulas.js`, `interp.js`, `rules-supplied.js`, `insight.js`, `ai.js`, `ml.js`, `morph-*.js`): independent of each other.
 3. **Comparison and fusion** (`compare.js`, `fusion.js`, `trend.js`, `retrieval.js`, `uncertainty.js`, `explain.js`): combine outputs without hiding disagreement.
-4. **Imaging** (`pipeline.js`, `models-ui.js`, `models-data.js`): image quality, threshold cell finder, per-cell classification with three ONNX models run by onnxruntime-web in the browser. The model file is checked against the SHA-256 in its model card before use.
+4. **Imaging** (`pipeline.js`, `models-ui.js`, `models-data.js`): image quality, threshold cell finder, per-cell classification with five ONNX models run by onnxruntime-web in the browser. The model file is checked against the SHA-256 in its model card before use.
 5. **Research tools** (`research.js`, `stats.js`, `readers.js`, `experiments.js`): dataset register, statistics, reader-agreement study, experiment log, monitoring, figure export.
 6. **Laboratory operations** (`lab-ops.js`, `lab.js`, `verify.js`, `db.js`): QC (Levey-Jennings, Westgard), method verification, profiles, records with a two-person workflow.
 7. **Middleware** (`middleware/server.js`, `middleware/accounts.js`): AI proxy with shared-token mode or account mode (per-person logins, roles, hash-chained audit log). See `SECURITY.md`.
@@ -35,7 +35,7 @@ flowchart LR
 Patient records and settings live in the browser's local storage. That is not a secure clinical record system. Images used with the models stay on the device. The optional middleware is the only server component.
 
 ## Quality
-`npm test` runs the core self-tests (99), module tests (49), account tests (35) and middleware tests (11). All use synthetic data. They verify the code does what it states, not that the clinical content is right (see `EVIDENCE_LEVELS.md`).
+`npm test` runs the core self-tests (99), module tests (65), account tests (35) and middleware tests (11). All use synthetic data. They verify the code does what it states, not that the clinical content is right (see `EVIDENCE_LEVELS.md`).
 
 ## Modules added in the master-plan phases 2-4
 | Module | Purpose |
