@@ -7065,7 +7065,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
    ]
   },
   "referral": "Referral threshold 0.70, fixed in the plan (not tuned). On the outside Acevedo set it keeps 81.2% of images at 93.4% accuracy; 786 wrong answers still pass.",
-  "outside": "Acevedo outside test (12 Dec 2026, raw 13-class scoring, same 14,744 images as v0.4.0): 86.3% vs 82.1% for v0.4.0; macro sensitivity 0.844 vs 0.795; the rule fixed in advance was met (McNemar p<0.000001). Erythroblasts 61.4% (v0.4.0 34.5%), immature granulocytes 75.1%, monocytes 73.2%. NOT a clean test: Acevedo informed the design, and Park is now training data, so no other outside test exists (the planned Bodzas test could not be run). Not a clinical validation.",
+  "outside": "Acevedo outside test (12 Dec 2026, raw 13-class scoring, same 14,744 images as v0.4.0): 86.3% vs 82.1% for v0.4.0; macro sensitivity 0.844 vs 0.795 (difference +4.8 points, image-level interval +4.2 to +5.5); the rule fixed in advance was met (McNemar p<0.000001). Erythroblasts 61.4% (v0.4.0 34.5%), immature granulocytes 75.1%, monocytes 73.2%. NOT a clean test: Acevedo informed the design, and Park is now training data, so no other outside test exists (the planned Bodzas test could not be run). Not a clinical validation.",
   "limits": [
    "Trained on KU-Optofil, MLL23 and Park (three sources). Other microscopes, stains and laboratories are untested.",
    "Only one outside test exists (Acevedo, 12 Dec 2026): raw 86.3% (v0.4.0 82.1%). It is not a clean test (Acevedo was used to judge v0.3.0 and v0.4.0 before v0.5.0 was designed). Park is now training data, so v0.5.0 has no Park outside test; the planned Bodzas test could not be done.",

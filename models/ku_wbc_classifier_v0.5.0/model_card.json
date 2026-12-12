@@ -286,7 +286,7 @@
     "dataset": "Acevedo PBC (CellaVision DM96, Hospital Clinic Barcelona), CC BY 4.0, never used in training of this model",
     "date": "2026-12-12",
     "n_images": 14744,
-    "plan": "ml-training/V050_PLAN.md as amended 11 Dec 2026 (before this result existed): Bodzas could not be downloaded (figshare blocks scripted downloads), so Acevedo is the only outside test of v0.5.0; same rule as v0.4.0: macro-sensitivity above v0.4.0 and exact McNemar p<0.05. One run, no tuning.",
+    "plan": "ml-training/V050_PLAN.md as amended 11 Dec 2026 (before this result existed): Bodzas could not be downloaded (figshare blocks scripted downloads), so Acevedo is the only outside test of v0.5.0; same rule as v0.4.0: macro-sensitivity above v0.4.0 and exact McNemar p<0.05. One run, no tuning. Complete rule (macro-sensitivity higher, McNemar p<0.05, interval of the difference excludes 0) evaluated at image level.",
     "note": "RAW 13-class scoring as for v0.4.0 (a cell is right if the top class lies inside the true group; platelets excluded). Acevedo was already used to test v0.3.0 and v0.4.0 and v0.5.0 was designed after seeing those results, so this is NOT a clean, unseen test.",
     "overall_accuracy_on_groups": 0.8634,
     "overall_ci95_image_level": [
@@ -318,8 +318,7 @@
       "accuracy_difference_ci95_approx_points": [
         3.77,
         4.8
-      ],
-      "difference_note": "Approximate normal interval from the discordant pairs, for accuracy, not macro-sensitivity; the macro-sensitivity interval was not computed (per-image predictions were not available when this record was written)."
+      ]
     },
     "v0_4_0_same_images": {
       "raw_accuracy": 0.8205,
@@ -335,6 +334,14 @@
       }
     },
     "caveat": "Single external dataset from one laboratory, normal cells only; image-level intervals only; Acevedo informed the design (see note); KU, MLL23 and Park are training data, so there is no other outside test; Bodzas not yet used. Not a clinical validation.",
-    "outcome": "Rule met on the single available outside set: raw accuracy 86.3% vs 82.1% for v0.4.0 on the same 14,744 images, macro sensitivity 0.844 vs 0.795, McNemar p<0.000001. Gains: erythroblast 61.4% (34.5%), ig 75.1% (70.4%), neutrophil 96.3% (93.8%), lymphocyte 90.4% (88.2%). Monocyte 73.2% (75.5%) and basophil 94.4% (94.7%) did not improve (intervals overlap). Still poor: erythroblast 61.4%, monocyte 73.2%, ig 75.1%. At threshold 0.70 it keeps 81.2% at 93.4% accuracy and 786 wrong answers still pass."
+    "outcome": "Full rule met on the single available outside set (macro-sensitivity +4.8 points, image-level interval +4.2 to +5.5, no patient IDs): raw accuracy 86.3% vs 82.1% for v0.4.0 on the same 14,744 images, macro sensitivity 0.844 vs 0.795, McNemar p<0.000001. Gains: erythroblast 61.4% (34.5%), ig 75.1% (70.4%), neutrophil 96.3% (93.8%), lymphocyte 90.4% (88.2%). Monocyte 73.2% (75.5%) and basophil 94.4% (94.7%) did not improve (intervals overlap). Still poor: erythroblast 61.4%, monocyte 73.2%, ig 75.1%. At threshold 0.70 it keeps 81.2% at 93.4% accuracy and 786 wrong answers still pass.",
+    "macro_sens_difference_vs_v0_4_0": {
+      "point_points": 4.84,
+      "ci95_image_level_points": [
+        4.24,
+        5.45
+      ],
+      "method": "paired bootstrap, images resampled within group, 2000 draws, seed 0 (re-run of the same test on 12 Dec 2026 that also saved per-image predictions); no patient IDs, so optimistic"
+    }
   }
 }

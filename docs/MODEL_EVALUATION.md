@@ -271,7 +271,7 @@ Outside test (Acevedo PBC, another scanner; classes compared in groups):
 
 Overall accuracy on groups 86.3% over 14,744 images. At threshold 0.7: keeps 81.2% at 93.4%; 786 of 2014 wrong answers still pass. Single external dataset from one laboratory, normal cells only; image-level intervals only; Acevedo informed the design (see note); KU, MLL23 and Park are training data, so there is no other outside test; Bodzas not yet used. Not a clinical validation.
 
-Result: **Rule met on the single available outside set: raw accuracy 86.3% vs 82.1% for v0.4.0 on the same 14,744 images, macro sensitivity 0.844 vs 0.795, McNemar p<0.000001. Gains: erythroblast 61.4% (34.5%), ig 75.1% (70.4%), neutrophil 96.3% (93.8%), lymphocyte 90.4% (88.2%). Monocyte 73.2% (75.5%) and basophil 94.4% (94.7%) did not improve (intervals overlap). Still poor: erythroblast 61.4%, monocyte 73.2%, ig 75.1%. At threshold 0.70 it keeps 81.2% at 93.4% accuracy and 786 wrong answers still pass.**
+Result: **Full rule met on the single available outside set (macro-sensitivity +4.8 points, image-level interval +4.2 to +5.5, no patient IDs): raw accuracy 86.3% vs 82.1% for v0.4.0 on the same 14,744 images, macro sensitivity 0.844 vs 0.795, McNemar p<0.000001. Gains: erythroblast 61.4% (34.5%), ig 75.1% (70.4%), neutrophil 96.3% (93.8%), lymphocyte 90.4% (88.2%). Monocyte 73.2% (75.5%) and basophil 94.4% (94.7%) did not improve (intervals overlap). Still poor: erythroblast 61.4%, monocyte 73.2%, ig 75.1%. At threshold 0.70 it keeps 81.2% at 93.4% accuracy and 786 wrong answers still pass.**
 
 Known limits recorded in the card:
 
