@@ -1,0 +1,42 @@
+# Red cell model v0.2.0 plan (fixed 13 Dec 2026, before any Tyas or Chula image was opened)
+
+**Aim.** Find out, honestly, whether red cell classes that the first red cell model could not cover (spherocyte, target cell, stomatocyte, hypochromic, acanthocyte, pencil cell) can be learned from open data and whether they transfer between laboratories. A positive answer is NOT expected. A negative answer is reported in full.
+
+## Sources and their status (see `dataset_register.csv`)
+| Source | Classes used | Licence / ethics | Patients |
+|---|---|---|---|
+| Elsafty RBCs (figshare 25599981), existing slide-split manifest | normal (rounded), ovalocyte, teardrop, burr cell, fragmented (schistocyte) | CC BY 4.0; IRB ZU-IRB#:11225-24-10-2023, written consent | 25 patients, split by slide |
+| Tyas RBCdataset (Mendeley 10.17632/rfdz6wfzn4.1) | normal, ovalocyte (elliptocyte folder), teardrop, acanthocyte, stomatocyte, target cell, spherocyte, hypochromic, pencil cell | CC BY 4.0 (record page); ethics NOT stated | 4 thalassaemia patients + 1 healthy smear |
+| Chula-RBC-12 (Zenodo 5656057 / GitHub Chula-PIC-Lab) | normal, spherocyte, target cell, stomatocyte, ovalocyte (incl. elliptocyte), teardrop, burr cell, schistocyte (fragmented), hypochromic | MIT text in the repository, Zenodo "Other (Open)"; ethics NOT stated | unknown; 706 smear images |
+
+Owner decision (13 Dec 2026): Tyas and Chula are used as research data with citation, the MIT notice kept, no images redistributed, and the missing ethics statements disclosed in every output. The owner works on this privately, not as part of an NHS role, and uses no NHS data.
+Not used: macrocyte and microcyte (size depends on magnification), uncategorised, angled cells (artefact class), borderline ovalocytes (subjective), overlapping cells, ThalassemiaPBS and Zenodo 14936017 (licence or provenance not cleared), Wikimedia Commons.
+
+## Merged class list (11)
+normal, ovalocyte, teardrop, burr_cell, schistocyte_fragment (from Elsafty and Chula) and spherocyte, target_cell, stomatocyte, hypochromic, acanthocyte, pencil_cell (from Tyas and Chula only, or Tyas only: acanthocyte, pencil_cell).
+
+## Known threats, stated in advance
+1. **Slide colour shortcut (Chula).** The Chula paper says each cell type was collected on its own slides with its own colour cast. A model can learn colour, not shape. Check: a colour-only classifier (mean and standard deviation of R, G, B per crop) is trained and tested on the same split. If it clearly beats the majority-class baseline, colour confounds the labels and results for those classes are marked "possibly colour-driven".
+2. **Few patients (Tyas).** With 5 patients a file-level split puts the same patient in train and test, so internal results are optimistic.
+3. **Disease context.** Tyas spherocytes and target cells come from thalassaemia smears, not hereditary spherocytosis or haemolysis.
+4. **Point labels (Chula).** Cells are cropped 80 x 80 pixels around the labelled point, resized to 96 x 96. Crops near the border are skipped.
+
+## Tests (single run each, seed 42, no tuning)
+- **Cross-source transfer (primary).** Train on one source, test on the other, for classes present in both: Chula to Tyas and Tyas to Chula (spherocyte, target cell, stomatocyte, hypochromic, normal, ovalocyte, teardrop). Elsafty-trained and Elsafty-tested runs cover the five Elsafty classes.
+- **Leave-one-source-out.** Train on two sources, test on the third (three runs). Report per-class sensitivity with Wilson 95% intervals (image level, optimistic).
+- **Final model.** Train on all three sources with the splits below. Its internal accuracy is reported only as optimistic and never as the headline.
+
+**Primary rule for spherocyte and target cell.** A class counts as "transfers between laboratories" only if, in BOTH directions (Chula to Tyas and Tyas to Chula), sensitivity is at least 0.60 and the lower Wilson bound is above 0.50. Otherwise it is reported as "does not transfer" and the app lists the class as not covered.
+**Colour check.** Reported next to every Chula result (see threat 1).
+
+## Splits and caps
+Elsafty: existing slide-level split. Chula: grouped by source smear image, 80/10/10 with seed 0. Tyas: no patient IDs, so grouped by file name, 80/10/10 with seed 0 (optimistic). At most 2,000 crops per class per source, chosen with seed 0 from sorted names. Duplicates removed by SHA-256.
+
+## Procedure
+1. `python build_rbc_manifest.py --discover ...` lists the folders and class names found; if any folder matches no rule the script stops and prints it. The mapping is amended, before any image is scored, only from folder names.
+2. `python build_rbc_manifest.py ...` writes `manifest_rbc_all.csv` and the three leave-one-source-out manifests.
+3. Train each with `train_classifier.py --manifest ... --size 96` (EfficientNet-B0, ImageNet weights, class-weighted loss).
+4. `python rbc_transfer_report.py ...` writes the per-class tables and the colour check.
+
+## Limits (stated in advance)
+No clinical validation. Labels are the dataset authors'. At most five patients cover spherocytes and target cells in Tyas and an unknown number in Chula. Intervals are image level and too narrow. Any positive result is a research result only; none of it is shown in the app as a validated finding. If the primary rule fails (expected), the result is recorded as a negative finding.
