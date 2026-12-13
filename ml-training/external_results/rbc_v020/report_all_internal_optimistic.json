@@ -1,0 +1,197 @@
+{
+  "pred": "/kaggle/working/runs/all/predictions_test.csv",
+  "n": 1999,
+  "accuracy": 0.8889,
+  "per_class": {
+    "acanthocyte": {
+      "n": 46,
+      "sensitivity": 0.9783,
+      "wilson95": [
+        0.8866,
+        0.9962
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          1
+        ]
+      ]
+    },
+    "burr_cell": {
+      "n": 35,
+      "sensitivity": 0.6286,
+      "wilson95": [
+        0.4634,
+        0.7683
+      ],
+      "most_common_wrong": [
+        [
+          "normal",
+          6
+        ],
+        [
+          "hypochromic",
+          3
+        ]
+      ]
+    },
+    "hypochromic": {
+      "n": 150,
+      "sensitivity": 0.8933,
+      "wilson95": [
+        0.8338,
+        0.9333
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          6
+        ],
+        [
+          "target_cell",
+          4
+        ]
+      ]
+    },
+    "normal": {
+      "n": 381,
+      "sensitivity": 0.7874,
+      "wilson95": [
+        0.7436,
+        0.8255
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          21
+        ],
+        [
+          "hypochromic",
+          20
+        ]
+      ]
+    },
+    "ovalocyte": {
+      "n": 216,
+      "sensitivity": 0.875,
+      "wilson95": [
+        0.8242,
+        0.9127
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          9
+        ],
+        [
+          "normal",
+          9
+        ]
+      ]
+    },
+    "pencil_cell": {
+      "n": 4,
+      "sensitivity": 1.0,
+      "wilson95": [
+        0.5101,
+        1.0
+      ],
+      "most_common_wrong": []
+    },
+    "schistocyte_fragment": {
+      "n": 116,
+      "sensitivity": 0.8879,
+      "wilson95": [
+        0.8177,
+        0.9333
+      ],
+      "most_common_wrong": [
+        [
+          "teardrop",
+          6
+        ],
+        [
+          "ovalocyte",
+          3
+        ]
+      ]
+    },
+    "spherocyte": {
+      "n": 264,
+      "sensitivity": 0.9773,
+      "wilson95": [
+        0.9513,
+        0.9895
+      ],
+      "most_common_wrong": [
+        [
+          "normal",
+          3
+        ],
+        [
+          "schistocyte_fragment",
+          2
+        ]
+      ]
+    },
+    "stomatocyte": {
+      "n": 288,
+      "sensitivity": 0.875,
+      "wilson95": [
+        0.8318,
+        0.9083
+      ],
+      "most_common_wrong": [
+        [
+          "hypochromic",
+          18
+        ],
+        [
+          "normal",
+          8
+        ]
+      ]
+    },
+    "target_cell": {
+      "n": 283,
+      "sensitivity": 0.9258,
+      "wilson95": [
+        0.8892,
+        0.951
+      ],
+      "most_common_wrong": [
+        [
+          "hypochromic",
+          9
+        ],
+        [
+          "schistocyte_fragment",
+          6
+        ]
+      ]
+    },
+    "teardrop": {
+      "n": 216,
+      "sensitivity": 0.963,
+      "wilson95": [
+        0.9286,
+        0.9811
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          4
+        ],
+        [
+          "schistocyte_fragment",
+          2
+        ]
+      ]
+    }
+  },
+  "rule_this_direction": {
+    "spherocyte": true,
+    "target_cell": true
+  },
+  "note": "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell."
+}

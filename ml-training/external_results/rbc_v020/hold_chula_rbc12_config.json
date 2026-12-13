@@ -1,0 +1,90 @@
+{
+  "manifest": "/kaggle/working/manifest_hold_chula_rbc12.csv",
+  "out": "/kaggle/working/runs/hold_chula_rbc12",
+  "epochs": 15,
+  "batch": 32,
+  "lr": 0.0001,
+  "size": 96,
+  "patience": 4,
+  "seed": 42,
+  "exclude_blurred": false,
+  "resume": false,
+  "stop_after": 0,
+  "strong_aug": false,
+  "classes": [
+    "acanthocyte",
+    "burr_cell",
+    "hypochromic",
+    "normal",
+    "ovalocyte",
+    "pencil_cell",
+    "schistocyte_fragment",
+    "spherocyte",
+    "stomatocyte",
+    "target_cell",
+    "teardrop"
+  ],
+  "device": "cuda",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.4135329346907766,
+      "val_loss": 0.637361675097849,
+      "val_acc": 0.8498220640569395
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5411894003493688,
+      "val_loss": 0.3679164486105332,
+      "val_acc": 0.896085409252669
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3969107287198008,
+      "val_loss": 0.3038880341789052,
+      "val_acc": 0.899644128113879
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3172288163118647,
+      "val_loss": 0.2360065451508315,
+      "val_acc": 0.9231316725978648
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.294281938994253,
+      "val_loss": 0.1945980189958077,
+      "val_acc": 0.9338078291814946
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.25093318354523875,
+      "val_loss": 0.23392215095380872,
+      "val_acc": 0.9288256227758007
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2547734429580219,
+      "val_loss": 0.2639472788763216,
+      "val_acc": 0.9081850533807829
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2559705545561412,
+      "val_loss": 0.21518993710973083,
+      "val_acc": 0.9245551601423487
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.21829756195650332,
+      "val_loss": 0.2160600132325472,
+      "val_acc": 0.9231316725978648
+    }
+  ],
+  "manifest_sha256": "3a040640a6b3eead710ae537837d78a4a52c77724eaafc3cd7933b18c7c54a9e",
+  "n": {
+    "train": 5624,
+    "val": 1405,
+    "test": 11934
+  }
+}

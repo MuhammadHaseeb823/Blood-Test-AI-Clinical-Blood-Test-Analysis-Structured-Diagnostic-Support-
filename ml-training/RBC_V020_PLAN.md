@@ -46,3 +46,25 @@ The Tyas download is nine zips, one per class: "1 Elliptocyte 1211", "2 pencil 2
 
 ## Amendment 2, 13 Dec 2026 (before any model was trained): phase 1 uses Tyas and Chula only
 The Elsafty slide-split manifest from the first red cell run is not on the owner's PC, so phase 1 runs the primary question (spherocyte and target cell transfer) with the two sources that have those classes. Runs: train on Tyas and test on Chula; train on Chula and test on Tyas; train on both (optimistic internal check, not the headline). In the hold-out manifests the only test rows are the held-out source; the other source is split 90/10 into train and validation by group. The Elsafty runs are a later phase 2 and do not change the primary rule. Settings for every run: EfficientNet-B0, ImageNet weights, 96 x 96 input, 15 epochs at most, early stop patience 4, seed 42, class-weighted loss, plain augmentation.
+
+---
+
+## RESULT (13 Dec 2026, phase 1, single run, seed 42, plan not changed after seeing results)
+
+Primary rule (spherocyte and target_cell must each reach sensitivity >= 0.60 with Wilson lower bound > 0.50 in BOTH directions): **NOT MET. Neither class transfers.**
+
+| Direction | Train on | Test on (held out) | n | Accuracy | Spherocyte | Target cell |
+|---|---|---|---|---|---|---|
+| A | Tyas | Chula | 11,934 | 0.7% | 0.000 (0/2000) | 0.0045 |
+| B | Chula | Tyas | 7,029 | 34.2% | 0.000 (0/559) | 0.596 (95% CI 0.562-0.628) |
+
+- Direction A: almost every Chula cell was called pencil_cell (the rarest Tyas class). Normal cells: 0.1% correct.
+- Direction B: spherocyte 0/559 (called burr_cell or ovalocyte); target cell 0.596, just under the 0.60 line and the interval lower bound is above 0.50, but the rule needs both directions, and direction A failed. Normal cells were called ovalocyte (1% correct).
+- "All sources mixed" 90/10 split: 88.9% accuracy, spherocyte 0.977, target cell 0.926. **This is a same-source split and is optimistic (leakage); it is not evidence of transfer.** It is the exact pattern this project warns about (internal high, outside near zero).
+- Colour-only baseline (mean/std RGB, logistic regression): Chula 40.9% (majority class 19.1%), Tyas 42.8% (majority 26.7%). Colour alone carries real signal, about twice the majority share, so a slide-colour shortcut cannot be ruled out. (The script label "does not separate strongly" is mild; the regression did not fully converge.)
+
+Disclosed defects (not used to change the result):
+1. In direction A, training data (Tyas) had no burr_cell or schistocyte_fragment, so those class weights divided by zero (warning in console). Direction A also cannot score those two classes. This does not explain the near-zero scores on normal, spherocyte and target cell.
+2. One seed, one run. No re-tuning was done or is planned to try to pass the rule.
+
+Decision: spherocyte and target-cell classification is **not** offered as a model. No weights from this experiment are released. The morphology paper stays on hold, or becomes a short negative-result report. Files: `external_results/rbc_v020/`.

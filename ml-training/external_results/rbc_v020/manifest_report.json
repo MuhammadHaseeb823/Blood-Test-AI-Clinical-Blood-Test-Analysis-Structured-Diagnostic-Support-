@@ -1,0 +1,90 @@
+{
+  "all": {
+    "tyas_rbc": {
+      "acanthocyte": 354,
+      "hypochromic": 222,
+      "normal": 1426,
+      "ovalocyte": 1211,
+      "pencil_cell": 24,
+      "spherocyte": 562,
+      "stomatocyte": 382,
+      "target_cell": 851,
+      "teardrop": 2000
+    },
+    "chula_rbc12": {
+      "burr_cell": 642,
+      "hypochromic": 888,
+      "normal": 2000,
+      "ovalocyte": 1749,
+      "schistocyte_fragment": 766,
+      "spherocyte": 2000,
+      "stomatocyte": 1628,
+      "target_cell": 2000,
+      "teardrop": 261
+    }
+  },
+  "hold_tyas_rbc": {
+    "train": {
+      "burr_cell": 508,
+      "hypochromic": 700,
+      "normal": 1622,
+      "ovalocyte": 1464,
+      "schistocyte_fragment": 647,
+      "spherocyte": 1625,
+      "stomatocyte": 1188,
+      "target_cell": 1645,
+      "teardrop": 214
+    },
+    "test": {
+      "acanthocyte": 354,
+      "hypochromic": 222,
+      "normal": 1426,
+      "ovalocyte": 1211,
+      "pencil_cell": 24,
+      "spherocyte": 559,
+      "stomatocyte": 382,
+      "target_cell": 851,
+      "teardrop": 2000
+    },
+    "untestable_classes": [
+      "burr_cell",
+      "schistocyte_fragment"
+    ],
+    "unlearnable_classes": [
+      "acanthocyte",
+      "pencil_cell"
+    ]
+  },
+  "hold_chula_rbc12": {
+    "train": {
+      "acanthocyte": 287,
+      "hypochromic": 176,
+      "normal": 1137,
+      "ovalocyte": 969,
+      "pencil_cell": 19,
+      "spherocyte": 443,
+      "stomatocyte": 299,
+      "target_cell": 692,
+      "teardrop": 1602
+    },
+    "test": {
+      "burr_cell": 642,
+      "hypochromic": 888,
+      "normal": 2000,
+      "ovalocyte": 1749,
+      "schistocyte_fragment": 766,
+      "spherocyte": 2000,
+      "stomatocyte": 1628,
+      "target_cell": 2000,
+      "teardrop": 261
+    },
+    "untestable_classes": [
+      "acanthocyte",
+      "pencil_cell"
+    ],
+    "unlearnable_classes": [
+      "burr_cell",
+      "schistocyte_fragment"
+    ]
+  }
+}

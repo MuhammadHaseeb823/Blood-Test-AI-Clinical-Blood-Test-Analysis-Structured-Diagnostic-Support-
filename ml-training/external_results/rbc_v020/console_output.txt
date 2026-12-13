@@ -1,0 +1,671 @@
+/kaggle/working/repo/ml-training
+pack: /kaggle/input/datasets/muhammadhaseebtariq/rbc-pack/rbc_pack
+hold_chula_rbc12 rows: 18963
+
+===== train hold_chula_rbc12 =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/train_classifier.py --manifest /kaggle/working/manifest_hold_chula_rbc12.csv --out /kaggle/working/runs/hold_chula_rbc12 --epochs 15 --size 96 --patience 4 --seed 42
+Downloading: "https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth" to /root/.cache/torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth
+100%|███████████████████████████████████████| 20.5M/20.5M [00:00<00:00, 136MB/s]
+/kaggle/working/repo/ml-training/train_classifier.py:89: RuntimeWarning: divide by zero encountered in divide
+  weights = torch.tensor(counts.sum() / (len(classes) * counts), dtype=torch.float32, device=device)
+{'epoch': 1, 'train_loss': 1.4135329346907766, 'val_loss': 0.637361675097849, 'val_acc': 0.8498220640569395} 234s
+{'epoch': 2, 'train_loss': 0.5411894003493688, 'val_loss': 0.3679164486105332, 'val_acc': 0.896085409252669} 12s
+{'epoch': 3, 'train_loss': 0.3969107287198008, 'val_loss': 0.3038880341789052, 'val_acc': 0.899644128113879} 12s
+{'epoch': 4, 'train_loss': 0.3172288163118647, 'val_loss': 0.2360065451508315, 'val_acc': 0.9231316725978648} 12s
+{'epoch': 5, 'train_loss': 0.294281938994253, 'val_loss': 0.1945980189958077, 'val_acc': 0.9338078291814946} 12s
+{'epoch': 6, 'train_loss': 0.25093318354523875, 'val_loss': 0.23392215095380872, 'val_acc': 0.9288256227758007} 12s
+{'epoch': 7, 'train_loss': 0.2547734429580219, 'val_loss': 0.2639472788763216, 'val_acc': 0.9081850533807829} 12s
+{'epoch': 8, 'train_loss': 0.2559705545561412, 'val_loss': 0.21518993710973083, 'val_acc': 0.9245551601423487} 12s
+{'epoch': 9, 'train_loss': 0.21829756195650332, 'val_loss': 0.2160600132325472, 'val_acc': 0.9231316725978648} 12s
+early stop
+done. Next: python evaluate.py /kaggle/working/runs/hold_chula_rbc12/predictions_test.csv
+
+===== report hold_chula_rbc12 =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/rbc_transfer_report.py --pred /kaggle/working/runs/hold_chula_rbc12/predictions_test.csv --out /kaggle/working/rbc_results/report_hold_chula_rbc12.json
+{
+  "pred": "/kaggle/working/runs/hold_chula_rbc12/predictions_test.csv",
+  "n": 11934,
+  "accuracy": 0.007,
+  "per_class": {
+    "burr_cell": {
+      "n": 642,
+      "sensitivity": 0.0,
+      "wilson95": [
+        0.0,
+        0.0059
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          457
+        ],
+        [
+          "acanthocyte",
+          79
+        ]
+      ]
+    },
+    "hypochromic": {
+      "n": 888,
+      "sensitivity": 0.0,
+      "wilson95": [
+        0.0,
+        0.0043
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          699
+        ],
+        [
+          "acanthocyte",
+          93
+        ]
+      ]
+    },
+    "normal": {
+      "n": 2000,
+      "sensitivity": 0.001,
+      "wilson95": [
+        0.0003,
+        0.0036
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          1492
+        ],
+        [
+          "teardrop",
+          248
+        ]
+      ]
+    },
+    "ovalocyte": {
+      "n": 1749,
+      "sensitivity": 0.0234,
+      "wilson95": [
+        0.0173,
+        0.0316
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          1513
+        ],
+        [
+          "teardrop",
+          113
+        ]
+      ]
+    },
+    "schistocyte_fragment": {
+      "n": 766,
+      "sensitivity": 0.0,
+      "wilson95": [
+        0.0,
+        0.005
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          666
+        ],
+        [
+          "teardrop",
+          64
+        ]
+      ]
+    },
+    "spherocyte": {
+      "n": 2000,
+      "sensitivity": 0.0,
+      "wilson95": [
+        0.0,
+        0.0019
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          1436
+        ],
+        [
+          "acanthocyte",
+          347
+        ]
+      ]
+    },
+    "stomatocyte": {
+      "n": 1628,
+      "sensitivity": 0.0006,
+      "wilson95": [
+        0.0001,
+        0.0035
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          1102
+        ],
+        [
+          "acanthocyte",
+          280
+        ]
+      ]
+    },
+    "target_cell": {
+      "n": 2000,
+      "sensitivity": 0.0045,
+      "wilson95": [
+        0.0024,
+        0.0085
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          1615
+        ],
+        [
+          "acanthocyte",
+          172
+        ]
+      ]
+    },
+    "teardrop": {
+      "n": 261,
+      "sensitivity": 0.1188,
+      "wilson95": [
+        0.0849,
+        0.1637
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          222
+        ],
+        [
+          "acanthocyte",
+          7
+        ]
+      ]
+    }
+  },
+  "rule_this_direction": {
+    "spherocyte": false,
+    "target_cell": false
+  },
+  "note": "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell."
+}
+hold_tyas_rbc rows: 18963
+
+===== train hold_tyas_rbc =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/train_classifier.py --manifest /kaggle/working/manifest_hold_tyas_rbc.csv --out /kaggle/working/runs/hold_tyas_rbc --epochs 15 --size 96 --patience 4 --seed 42
+/kaggle/working/repo/ml-training/train_classifier.py:89: RuntimeWarning: divide by zero encountered in divide
+  weights = torch.tensor(counts.sum() / (len(classes) * counts), dtype=torch.float32, device=device)
+{'epoch': 1, 'train_loss': 1.5245291922413124, 'val_loss': 0.8260884856623034, 'val_acc': 0.7582938388625592} 25s
+{'epoch': 2, 'train_loss': 0.7581357713000132, 'val_loss': 0.5388323443298554, 'val_acc': 0.8397242567858682} 24s
+{'epoch': 3, 'train_loss': 0.6220843595439334, 'val_loss': 0.46846061562320784, 'val_acc': 0.8522188711762172} 24s
+{'epoch': 4, 'train_loss': 0.532775492168956, 'val_loss': 0.4118562750598574, 'val_acc': 0.8690219732873762} 24s
+{'epoch': 5, 'train_loss': 0.4879891360747285, 'val_loss': 0.3719015847193378, 'val_acc': 0.8767772511848341} 24s
+{'epoch': 6, 'train_loss': 0.4635798980725192, 'val_loss': 0.39093427933376956, 'val_acc': 0.8707453683757002} 24s
+{'epoch': 7, 'train_loss': 0.4178128266116279, 'val_loss': 0.3750869639471449, 'val_acc': 0.8703145196036192} 24s
+{'epoch': 8, 'train_loss': 0.3860855852913983, 'val_loss': 0.37309224299447696, 'val_acc': 0.8664368806548901} 24s
+{'epoch': 9, 'train_loss': 0.3636728228890138, 'val_loss': 0.35028684945622174, 'val_acc': 0.8806548901335631} 24s
+{'epoch': 10, 'train_loss': 0.3478576532452384, 'val_loss': 0.3378724428868818, 'val_acc': 0.8853942266264541} 24s
+{'epoch': 11, 'train_loss': 0.332363636805192, 'val_loss': 0.3469436419826805, 'val_acc': 0.8797931925894011} 24s
+{'epoch': 12, 'train_loss': 0.32217391487414443, 'val_loss': 0.3398918560844513, 'val_acc': 0.8858250753985352} 24s
+{'epoch': 13, 'train_loss': 0.3045922160260228, 'val_loss': 0.356188730708693, 'val_acc': 0.8853942266264541} 24s
+{'epoch': 14, 'train_loss': 0.2921460053680914, 'val_loss': 0.32787280709822597, 'val_acc': 0.8905644118914261} 24s
+{'epoch': 15, 'train_loss': 0.2781087657229208, 'val_loss': 0.3198492740413743, 'val_acc': 0.8944420508401552} 24s
+done. Next: python evaluate.py /kaggle/working/runs/hold_tyas_rbc/predictions_test.csv
+
+===== report hold_tyas_rbc =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/rbc_transfer_report.py --pred /kaggle/working/runs/hold_tyas_rbc/predictions_test.csv --out /kaggle/working/rbc_results/report_hold_tyas_rbc.json
+{
+  "pred": "/kaggle/working/runs/hold_tyas_rbc/predictions_test.csv",
+  "n": 7029,
+  "accuracy": 0.342,
+  "per_class": {
+    "acanthocyte": {
+      "n": 354,
+      "sensitivity": 0.0,
+      "wilson95": [
+        0.0,
+        0.0107
+      ],
+      "most_common_wrong": [
+        [
+          "burr_cell",
+          342
+        ],
+        [
+          "ovalocyte",
+          10
+        ]
+      ]
+    },
+    "hypochromic": {
+      "n": 222,
+      "sensitivity": 0.3559,
+      "wilson95": [
+        0.2958,
+        0.4208
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          88
+        ],
+        [
+          "burr_cell",
+          51
+        ]
+      ]
+    },
+    "normal": {
+      "n": 1426,
+      "sensitivity": 0.0105,
+      "wilson95": [
+        0.0064,
+        0.0173
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          1131
+        ],
+        [
+          "hypochromic",
+          215
+        ]
+      ]
+    },
+    "ovalocyte": {
+      "n": 1211,
+      "sensitivity": 0.8002,
+      "wilson95": [
+        0.7767,
+        0.8217
+      ],
+      "most_common_wrong": [
+        [
+          "burr_cell",
+          205
+        ],
+        [
+          "hypochromic",
+          17
+        ]
+      ]
+    },
+    "pencil_cell": {
+      "n": 24,
+      "sensitivity": 0.0,
+      "wilson95": [
+        0.0,
+        0.138
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          15
+        ],
+        [
+          "burr_cell",
+          6
+        ]
+      ]
+    },
+    "spherocyte": {
+      "n": 559,
+      "sensitivity": 0.0,
+      "wilson95": [
+        0.0,
+        0.0068
+      ],
+      "most_common_wrong": [
+        [
+          "burr_cell",
+          294
+        ],
+        [
+          "ovalocyte",
+          260
+        ]
+      ]
+    },
+    "stomatocyte": {
+      "n": 382,
+      "sensitivity": 0.0026,
+      "wilson95": [
+        0.0005,
+        0.0147
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          278
+        ],
+        [
+          "target_cell",
+          65
+        ]
+      ]
+    },
+    "target_cell": {
+      "n": 851,
+      "sensitivity": 0.5958,
+      "wilson95": [
+        0.5624,
+        0.6282
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          193
+        ],
+        [
+          "burr_cell",
+          135
+        ]
+      ]
+    },
+    "teardrop": {
+      "n": 2000,
+      "sensitivity": 0.4165,
+      "wilson95": [
+        0.3951,
+        0.4382
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          781
+        ],
+        [
+          "burr_cell",
+          200
+        ]
+      ]
+    }
+  },
+  "rule_this_direction": {
+    "spherocyte": false,
+    "target_cell": false
+  },
+  "note": "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell."
+}
+all rows: 18963
+
+===== train all =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/train_classifier.py --manifest /kaggle/working/manifest_all.csv --out /kaggle/working/runs/all --epochs 15 --size 96 --patience 4 --seed 42
+{'epoch': 1, 'train_loss': 1.2390648278374532, 'val_loss': 0.6339840603723882, 'val_acc': 0.808569838619922} 34s
+{'epoch': 2, 'train_loss': 0.5930356744873568, 'val_loss': 0.4632707399730226, 'val_acc': 0.8514190317195326} 35s
+{'epoch': 3, 'train_loss': 0.4647264468250965, 'val_loss': 0.37135604267725364, 'val_acc': 0.8937117417918754} 33s
+{'epoch': 4, 'train_loss': 0.4340387527976612, 'val_loss': 0.3231922005306832, 'val_acc': 0.8981636060100167} 34s
+{'epoch': 5, 'train_loss': 0.3930377014408227, 'val_loss': 0.3180922650932669, 'val_acc': 0.894268224819143} 34s
+{'epoch': 6, 'train_loss': 0.3631384029788962, 'val_loss': 0.2732266559326191, 'val_acc': 0.9137451307735114} 34s
+{'epoch': 7, 'train_loss': 0.32312366702392026, 'val_loss': 0.26892777214331565, 'val_acc': 0.9120756816917084} 33s
+{'epoch': 8, 'train_loss': 0.352570535235975, 'val_loss': 0.254061390209941, 'val_acc': 0.9126321647189761} 33s
+{'epoch': 9, 'train_loss': 0.289353568459843, 'val_loss': 0.2666453933244821, 'val_acc': 0.910962715637173} 33s
+{'epoch': 10, 'train_loss': 0.276481251930557, 'val_loss': 0.2612798591753345, 'val_acc': 0.9176405119643851} 33s
+{'epoch': 11, 'train_loss': 0.2580140096338625, 'val_loss': 0.24179585607236267, 'val_acc': 0.9232053422370617} 34s
+{'epoch': 12, 'train_loss': 0.2663886019461564, 'val_loss': 0.25328518585423726, 'val_acc': 0.9143016138007791} 33s
+{'epoch': 13, 'train_loss': 0.271098554417321, 'val_loss': 0.259870579732612, 'val_acc': 0.9126321647189761} 33s
+{'epoch': 14, 'train_loss': 0.2494663297353882, 'val_loss': 0.22792069780607654, 'val_acc': 0.9248747913188647} 33s
+{'epoch': 15, 'train_loss': 0.22624594258862807, 'val_loss': 0.2470210288538824, 'val_acc': 0.9181969949916527} 33s
+done. Next: python evaluate.py /kaggle/working/runs/all/predictions_test.csv
+
+===== report all =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/rbc_transfer_report.py --pred /kaggle/working/runs/all/predictions_test.csv --out /kaggle/working/rbc_results/report_all_internal_optimistic.json
+{
+  "pred": "/kaggle/working/runs/all/predictions_test.csv",
+  "n": 1999,
+  "accuracy": 0.8889,
+  "per_class": {
+    "acanthocyte": {
+      "n": 46,
+      "sensitivity": 0.9783,
+      "wilson95": [
+        0.8866,
+        0.9962
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          1
+        ]
+      ]
+    },
+    "burr_cell": {
+      "n": 35,
+      "sensitivity": 0.6286,
+      "wilson95": [
+        0.4634,
+        0.7683
+      ],
+      "most_common_wrong": [
+        [
+          "normal",
+          6
+        ],
+        [
+          "hypochromic",
+          3
+        ]
+      ]
+    },
+    "hypochromic": {
+      "n": 150,
+      "sensitivity": 0.8933,
+      "wilson95": [
+        0.8338,
+        0.9333
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          6
+        ],
+        [
+          "target_cell",
+          4
+        ]
+      ]
+    },
+    "normal": {
+      "n": 381,
+      "sensitivity": 0.7874,
+      "wilson95": [
+        0.7436,
+        0.8255
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          21
+        ],
+        [
+          "hypochromic",
+          20
+        ]
+      ]
+    },
+    "ovalocyte": {
+      "n": 216,
+      "sensitivity": 0.875,
+      "wilson95": [
+        0.8242,
+        0.9127
+      ],
+      "most_common_wrong": [
+        [
+          "pencil_cell",
+          9
+        ],
+        [
+          "normal",
+          9
+        ]
+      ]
+    },
+    "pencil_cell": {
+      "n": 4,
+      "sensitivity": 1.0,
+      "wilson95": [
+        0.5101,
+        1.0
+      ],
+      "most_common_wrong": []
+    },
+    "schistocyte_fragment": {
+      "n": 116,
+      "sensitivity": 0.8879,
+      "wilson95": [
+        0.8177,
+        0.9333
+      ],
+      "most_common_wrong": [
+        [
+          "teardrop",
+          6
+        ],
+        [
+          "ovalocyte",
+          3
+        ]
+      ]
+    },
+    "spherocyte": {
+      "n": 264,
+      "sensitivity": 0.9773,
+      "wilson95": [
+        0.9513,
+        0.9895
+      ],
+      "most_common_wrong": [
+        [
+          "normal",
+          3
+        ],
+        [
+          "schistocyte_fragment",
+          2
+        ]
+      ]
+    },
+    "stomatocyte": {
+      "n": 288,
+      "sensitivity": 0.875,
+      "wilson95": [
+        0.8318,
+        0.9083
+      ],
+      "most_common_wrong": [
+        [
+          "hypochromic",
+          18
+        ],
+        [
+          "normal",
+          8
+        ]
+      ]
+    },
+    "target_cell": {
+      "n": 283,
+      "sensitivity": 0.9258,
+      "wilson95": [
+        0.8892,
+        0.951
+      ],
+      "most_common_wrong": [
+        [
+          "hypochromic",
+          9
+        ],
+        [
+          "schistocyte_fragment",
+          6
+        ]
+      ]
+    },
+    "teardrop": {
+      "n": 216,
+      "sensitivity": 0.963,
+      "wilson95": [
+        0.9286,
+        0.9811
+      ],
+      "most_common_wrong": [
+        [
+          "ovalocyte",
+          4
+        ],
+        [
+          "schistocyte_fragment",
+          2
+        ]
+      ]
+    }
+  },
+  "rule_this_direction": {
+    "spherocyte": true,
+    "target_cell": true
+  },
+  "note": "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell."
+}
+
+===== colour-only check on chula_rbc12 =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/rbc_transfer_report.py --manifest /kaggle/working/manifest_all.csv --colour-source chula_rbc12 --out /kaggle/working/rbc_results/colour_chula_rbc12.json
+/usr/local/lib/python3.13/dist-packages/sklearn/linear_model/_logistic.py:465: ConvergenceWarning: lbfgs failed to converge (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT.
+
+Increase the number of iterations (max_iter) or scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+{
+  "pred": "",
+  "n": 0,
+  "accuracy": null,
+  "per_class": {},
+  "rule_this_direction": {},
+  "note": "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell.",
+  "colour_only_baseline": {
+    "source": "chula_rbc12",
+    "accuracy": 0.409,
+    "majority_class_share": 0.1914,
+    "classes": 9,
+    "verdict": "colour alone does not separate the classes strongly"
+  }
+}
+
+===== colour-only check on tyas_rbc =====
+/usr/bin/python3 /kaggle/working/repo/ml-training/rbc_transfer_report.py --manifest /kaggle/working/manifest_all.csv --colour-source tyas_rbc --out /kaggle/working/rbc_results/colour_tyas_rbc.json
+/usr/local/lib/python3.13/dist-packages/sklearn/linear_model/_logistic.py:465: ConvergenceWarning: lbfgs failed to converge (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT.
+
+Increase the number of iterations (max_iter) or scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+{
+  "pred": "",
+  "n": 0,
+  "accuracy": null,
+  "per_class": {},
+  "rule_this_direction": {},
+  "note": "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell.",
+  "colour_only_baseline": {
+    "source": "tyas_rbc",
+    "accuracy": 0.4282,
+    "majority_class_share": 0.2674,
+    "classes": 9,
+    "verdict": "colour alone does not separate the classes strongly"
+  }
+}
+
+DONE. Download rbc_results_zip.zip from the Output panel and send it back.
