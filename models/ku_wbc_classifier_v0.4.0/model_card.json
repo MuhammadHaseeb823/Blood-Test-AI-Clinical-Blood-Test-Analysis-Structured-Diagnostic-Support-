@@ -269,7 +269,7 @@
   "known_limits": [
     "Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.",
     "Outside tests: Acevedo raw 82.1% (v0.3.0 73.0%); Park 68.5% (v0.3.0 40.6%). On Acevedo erythroblasts 34.5% and immature granulocytes 70.4%.",
-    "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source.",
+    "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source. Bodzas (13 Dec 2026, clean): 82.9%, macro-sensitivity 0.877; higher than v0.5.0 (78.6%, 0.838).",
     "Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.",
     "Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.",
     "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.",
@@ -373,5 +373,53 @@
       "best": "Blasts 94.1% (v0.3.0 31.5%), platelet clusters 97.8%, eosinophils 87.6%, segmented neutrophils 83.8% (42.3%).",
       "caveat": "One source (one 50x set-up, one hospital); cell mix set by a per-class cap, not by prevalence; slide-resampled intervals (211 slides; the paper reports 72 patients, so intervals may still be slightly narrow); cell-level Wilson intervals are too narrow; single fixed focal plane; labels from an expert-review process with no inter-observer figure here. Not a clinical validation. Research only."
     }
-  ]
+  ],
+  "external_validation_bodzas": {
+    "dataset": "Bodzas et al. 2023 white cell set (Ostrava, 1200x1200 crops, 78 patients, CC0), never used in training of any version",
+    "date": "2026-12-13",
+    "n_images": 16027,
+    "plan": "ml-training/BODZAS_PLAN.md, committed 12 Dec 2026 before any Bodzas image was opened; one run, no tuning",
+    "note": "Clean outside test for both v0.4.0 and v0.5.0. Raw 13-class scoring over 7 groups (accepted groups as in the plan). No per-image patient IDs, so intervals are image-level and too narrow. 1,200 px crops are shrunk to 224 px, which may lower every score. 7 of 13 classes are testable. Not a clinical validation.",
+    "overall_accuracy_on_groups": 0.8286,
+    "overall_ci95_image_level": [
+      0.8227,
+      0.8344
+    ],
+    "macro_mean_sensitivity": 0.8771,
+    "sensitivity_by_group": {
+      "neutrophil": 0.9603,
+      "eosinophil": 0.9754,
+      "basophil": 0.9961,
+      "lymphocyte": 0.806,
+      "monocyte": 0.7123,
+      "erythroblast": 0.9627,
+      "blast": 0.727
+    },
+    "normal_cells_called_blast": {
+      "n": 10936,
+      "called_blast": 74,
+      "share": 0.0068
+    },
+    "referral_at_threshold": {
+      "threshold": 0.7,
+      "kept_share": 0.7431,
+      "kept_accuracy": 0.9165,
+      "wrong_but_kept": 995
+    },
+    "ece_10bins": 0.0235,
+    "aurc": 0.0534,
+    "temperature_scaled_fixed_in_advance": {
+      "temperature": 1.25,
+      "mean_confidence": 0.7796,
+      "ece_10bins": 0.0514,
+      "aurc": 0.0536,
+      "referral": {
+        "threshold": 0.7,
+        "kept_share": 0.6675,
+        "kept_accuracy": 0.934,
+        "wrong_but_kept": 706
+      }
+    },
+    "outcome": "Pre-registered rule for v0.5.0 over v0.4.0 NOT met: v0.5.0 78.6% vs v0.4.0 82.9%; macro-sensitivity 0.838 vs 0.877 (difference -0.039, image-level interval -0.045 to -0.034). The Acevedo gain did not replicate. v0.5.0 gives fewer false blast calls on normal cells (0.11% vs 0.68%) but is worse on monocytes, blasts and eosinophils."
+  }
 }

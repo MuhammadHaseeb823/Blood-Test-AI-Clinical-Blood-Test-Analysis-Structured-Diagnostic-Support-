@@ -7189,16 +7189,17 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
    ]
   },
   "referral": "Referral threshold 0.70, fixed in the plan (not tuned). On the outside Acevedo set it keeps 81.2% of images at 93.4% accuracy; 786 wrong answers still pass.",
-  "outside": "Acevedo outside test (12 Dec 2026, raw 13-class scoring, same 14,744 images as v0.4.0): 86.3% vs 82.1% for v0.4.0; macro sensitivity 0.844 vs 0.795 (difference +4.8 points, image-level interval +4.2 to +5.5); the rule fixed in advance was met (McNemar p<0.000001). Erythroblasts 61.4% (v0.4.0 34.5%), immature granulocytes 75.1%, monocytes 73.2%. NOT a clean test: Acevedo informed the design, and Park is now training data, so no other outside test exists (the planned Bodzas test could not be run). Not a clinical validation.",
+  "outside": "Acevedo outside test (12 Dec 2026, raw 13-class scoring, same 14,744 images as v0.4.0): 86.3% vs 82.1% for v0.4.0; macro sensitivity 0.844 vs 0.795 (difference +4.8 points, image-level interval +4.2 to +5.5); the rule fixed in advance was met (McNemar p<0.000001). Erythroblasts 61.4% (v0.4.0 34.5%), immature granulocytes 75.1%, monocytes 73.2%. NOT a clean test: Acevedo informed the design. Bodzas clean outside test (13 Dec 2026, 16,027 images, plan fixed beforehand): v0.5.0 78.6% vs v0.4.0 82.9%; macro sensitivity 0.838 vs 0.877 (difference -3.9 points, image-level interval -4.5 to -3.4); the rule was NOT met, so v0.5.0 is not shown better. Monocytes 54.6% (v0.4.0 71.2%), blasts 64.4% (72.7%); normal cells called blast 0.11% (0.68%). Not a clinical validation.",
   "limits": [
    "Trained on KU-Optofil, MLL23 and Park (three sources). Other microscopes, stains and laboratories are untested.",
-   "Only one outside test exists (Acevedo, 12 Dec 2026): raw 86.3% (v0.4.0 82.1%). It is not a clean test (Acevedo was used to judge v0.3.0 and v0.4.0 before v0.5.0 was designed). Park is now training data, so v0.5.0 has no Park outside test; the planned Bodzas test could not be done.",
+   "Outside tests: Acevedo raw 86.3% (v0.4.0 82.1%; not a clean test, it informed the design) and Bodzas 78.6% (v0.4.0 82.9%; clean test, 13 Dec 2026, pre-registered rule NOT met). v0.5.0 is not shown better than v0.4.0. Park is training data, so there is no Park outside test.",
    "On Acevedo erythroblasts 61.4%, monocytes 73.2%, immature granulocytes 75.1%.",
    "Internal test accuracy (91.6%, n 8,565) mixes slide-split (Park, KU patients) and image-split (MLL23) data; the MLL23 part is optimistic.",
    "Weak internal classes: band neutrophil sensitivity 0.55 (55 called metamyelocyte), reactive lymphocyte precision 0.21 (188 lymphocytes called reactive), metamyelocyte precision 0.48, platelet cluster F1 0.60.",
    "Whether the Park-trained model still over-calls blasts or is still focus-sensitive was not re-measured (no Park outside test remains).",
    "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 786 wrong answers still pass.",
-   "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis."
+   "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis.",
+   "Bodzas: monocytes 54.6%, blasts 64.4% (1,153 blasts called reactive lymphocyte), eosinophils 90.4%; a temperature of 1.38 lowered its calibration error there (0.053 to 0.012)."
   ],
   "onnx_sha256": "bf176503c05195e14a57eac362bd95f0f6bdc5ce7e481f0a59a363f4f6ba9bbf",
   "onnx_bytes": 16086809
@@ -7346,11 +7347,11 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
    ]
   },
   "referral": "Referral threshold 0.70, fixed in the plan (not tuned). On the outside Acevedo set it keeps 67.9% of images at 90.1% accuracy; 988 wrong answers still pass.",
-  "outside": "Acevedo outside test (8 Dec 2026, never used in training, raw 13-class scoring): 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (passed the rule fixed in advance). Erythroblasts only 34.5%, immature granulocytes 70.4%. Park outside test (9 Dec 2026, CC0): 68.5% (v0.3.0 40.6%), band neutrophils 32.9%, strongly focus-dependent. Normal cells in Acevedo, one set-up in Park; not a clinical validation.",
+  "outside": "Acevedo outside test (8 Dec 2026, never used in training, raw 13-class scoring): 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (passed the rule fixed in advance). Erythroblasts only 34.5%, immature granulocytes 70.4%. Park outside test (9 Dec 2026, CC0): 68.5% (v0.3.0 40.6%), band neutrophils 32.9%, strongly focus-dependent. Bodzas clean outside test (13 Dec 2026): 82.9%, macro sensitivity 0.877, higher than v0.5.0 (78.6%, 0.838); 0.68% of normal cells called blast. Normal cells in Acevedo, one set-up in Park; not a clinical validation.",
   "limits": [
    "Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.",
    "Outside tests: Acevedo raw 82.1% (v0.3.0 73.0%); Park 68.5% (v0.3.0 40.6%). On Acevedo erythroblasts 34.5% and immature granulocytes 70.4%.",
-   "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source.",
+   "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source. Bodzas (13 Dec 2026, clean): 82.9%, macro-sensitivity 0.877; higher than v0.5.0 (78.6%, 0.838).",
    "Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.",
    "Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.",
    "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.",
@@ -7927,10 +7928,10 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   /* acc = accuracy (percent); null = not run or not possible; "train" = the set was training data for that model */
   BTI.MODEL_BENCHMARK = [
-    { id: "ku_wbc_classifier_v0.5.0", name: "WBC v0.5.0", data: "KU-Optofil + MLL23 + Park", internal: 91.58, macroF1: 0.804, acevedo: 86.34, acevedoMacro: 84.36, acevedoClean: false, mll23: "train", park: "train", eceInternal: 0.029, eceAcevedo: 0.010, ecePark: null,
-      note: "Acevedo informed this model's design, so its Acevedo figure is not a clean test. Bodzas test planned (BODZAS_PLAN.md), not yet run.", source: "ml-training/external_results/acevedo_v050_results.json; model card" },
-    { id: "ku_wbc_classifier_v0.4.0", name: "WBC v0.4.0", data: "KU-Optofil + MLL23", internal: 92.62, macroF1: 0.794, acevedo: 82.1, acevedoMacro: 79.5, acevedoClean: true, mll23: "train", park: 68.5, eceInternal: 0.018, eceAcevedo: 0.073, ecePark: 0.100,
-      note: "Park result is focus-dependent (31% to 69% across planes).", source: "docs/MODEL_EVALUATION.md; model card; saved per-image predictions" },
+    { id: "ku_wbc_classifier_v0.5.0", name: "WBC v0.5.0", data: "KU-Optofil + MLL23 + Park", internal: 91.58, macroF1: 0.804, acevedo: 86.34, acevedoMacro: 84.36, acevedoClean: false, bodzas: 78.64, bodzasMacro: 83.77, eceBodzas: 0.053, mll23: "train", park: "train", eceInternal: 0.029, eceAcevedo: 0.010, ecePark: null,
+      note: "Acevedo informed this model's design, so its Acevedo figure is not a clean test. On the clean Bodzas test it was WORSE than v0.4.0 (macro-sensitivity 0.838 vs 0.877); the pre-registered rule was not met. Fewer normal cells called blast (0.11% vs 0.68%).", source: "ml-training/external_results/acevedo_v050_results.json and bodzas_results.json; model card" },
+    { id: "ku_wbc_classifier_v0.4.0", name: "WBC v0.4.0", data: "KU-Optofil + MLL23", internal: 92.62, macroF1: 0.794, acevedo: 82.1, acevedoMacro: 79.5, acevedoClean: true, bodzas: 82.86, bodzasMacro: 87.71, eceBodzas: 0.024, mll23: "train", park: 68.5, eceInternal: 0.018, eceAcevedo: 0.073, ecePark: 0.100,
+      note: "Park result is focus-dependent (31% to 69% across planes). Higher than v0.5.0 on the clean Bodzas test.", source: "docs/MODEL_EVALUATION.md; ml-training/external_results/bodzas_results.json; model card; saved per-image predictions" },
     { id: "ku_wbc_classifier_v0.3.0", name: "WBC v0.3.0", data: "KU-Optofil", internal: 94.17, macroF1: 0.691, acevedo: 73.0, acevedoMacro: 71.8, acevedoClean: true, mll23: 41.3, park: 40.6, eceInternal: null, eceAcevedo: null, ecePark: 0.255,
       note: "Highest internal accuracy of the four, lower than v0.2.0 on Acevedo.", source: "docs/MODEL_EVALUATION.md; model card" },
     { id: "ku_wbc_classifier_v0.2.0", name: "WBC v0.2.0", data: "KU-Optofil", internal: 92.06, macroF1: 0.690, acevedo: 77.3, acevedoMacro: 74.4, acevedoClean: true, mll23: 37.2, park: null, eceInternal: null, eceAcevedo: null, ecePark: null,
@@ -7938,19 +7939,19 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     { id: "rbc_shape_classifier", name: "RBC shape", data: "Elsafty RBC", internal: 97.91, macroF1: 0.973, acevedo: null, acevedoMacro: null, acevedoClean: null, mll23: null, park: null, eceInternal: null, eceAcevedo: null, ecePark: null,
       note: "Failed its outside test (RedTell): no discocyte called Rounded RBC; 2.1% of echinocytes called Burr Cell.", source: "model card; docs/MODEL_EVALUATION.md" }
   ];
-  const nums = r => ["acevedo", "mll23", "park"].map(k => r[k]).filter(v => typeof v === "number");
+  const nums = r => ["acevedo", "bodzas", "mll23", "park"].map(k => r[k]).filter(v => typeof v === "number");
   /* difference between internal accuracy and the lowest outside accuracy, in percentage points */
   BTI.benchmarkGap = function (r) { const o = nums(r); return o.length ? r.internal - Math.min.apply(null, o) : null; };
   /* a model is only ranked on outside data it never trained on; "train" is excluded and a not-clean set is flagged */
-  BTI.benchmarkOutside = function (r) { return ["acevedo", "mll23", "park"].filter(k => typeof r[k] === "number").map(k => ({ set: k, acc: r[k], clean: k === "acevedo" ? r.acevedoClean !== false : true })); };
+  BTI.benchmarkOutside = function (r) { return ["acevedo", "bodzas", "mll23", "park"].filter(k => typeof r[k] === "number").map(k => ({ set: k, acc: r[k], clean: k === "acevedo" ? r.acevedoClean !== false : true })); };
 
   BTI.benchmarkSVG = function (rows) {
-    const R = rows.filter(r => r.id.indexOf("ku_wbc") === 0), W = 640, H = 40 + R.length * 46, L = 110, sx = v => L + (W - L - 30) * v / 100;
-    const cols = [["internal", "Internal", "#2f6fb3"], ["acevedo", "Acevedo (outside)", "#c4561f"], ["park", "Park (outside)", "#6b8e23"]];
+    const R = rows.filter(r => r.id.indexOf("ku_wbc") === 0), W = 640, H = 40 + R.length * 58, L = 110, sx = v => L + (W - L - 30) * v / 100;
+    const cols = [["internal", "Internal", "#2f6fb3"], ["acevedo", "Acevedo (outside)", "#c4561f"], ["bodzas", "Bodzas (clean outside)", "#7b4fa0"], ["park", "Park (outside)", "#6b8e23"]];
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Internal and outside accuracy of the white cell models" font-family="Arial,Helvetica,sans-serif" font-size="11"><rect width="${W}" height="${H + 30}" fill="#fff"/>`;
     [0, 25, 50, 75, 100].forEach(v => { s += `<line x1="${sx(v)}" y1="14" x2="${sx(v)}" y2="${H - 6}" stroke="#ddd"/><text x="${sx(v)}" y="${H + 8}" text-anchor="middle" fill="#555">${v}%</text>`; });
     R.forEach((r, i) => {
-      const y = 22 + i * 46; s += `<text x="${L - 8}" y="${y + 20}" text-anchor="end" font-weight="bold">${esc(r.name)}</text>`;
+      const y = 22 + i * 58; s += `<text x="${L - 8}" y="${y + 20}" text-anchor="end" font-weight="bold">${esc(r.name)}</text>`;
       cols.forEach(([k, lbl, c], j) => { const v = r[k]; if (typeof v !== "number") return; s += `<rect x="${L}" y="${y + j * 12}" width="${(sx(v) - L).toFixed(1)}" height="10" fill="${c}"/><text x="${(sx(v) + 4).toFixed(1)}" y="${y + j * 12 + 9}" fill="#333">${v.toFixed(1)}%${k === "acevedo" && r.acevedoClean === false ? " *" : ""}</text>`; });
     });
     s += cols.map(([k, l, c], j) => `<rect x="${L + j * 150}" y="${H + 14}" width="10" height="10" fill="${c}"/><text x="${L + j * 150 + 14}" y="${H + 23}" fill="#333">${l}</text>`).join("") + `</svg>`;
@@ -7962,8 +7963,8 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     el.innerHTML = `<div class="page-head"><div><h2>Model benchmark</h2><p class="mini">The trained models side by side: internal accuracy against accuracy on other laboratories' images.</p></div></div>
       <div class="alert crit"><b>Research only. Not validated for clinical use.</b> Each outside figure is one run on one dataset. Intervals are in the model cards; Acevedo and MLL23 intervals are image-level and too narrow.</div>
       <div class="card"><h3 class="card-title">Internal against outside accuracy (white cell models)</h3>${BTI.benchmarkSVG(B)}<p class="mini">* Acevedo is not a clean outside test for v0.5.0 because it informed that model's design. Internal accuracy came from each model's own held-out split and does not predict outside accuracy: the model with the highest internal score (v0.3.0) was not the best outside.</p></div>
-      <div class="card"><h3 class="card-title">All recorded results</h3><div class="table-wrap"><table><thead><tr><th>Model</th><th>Training data</th><th>Internal accuracy (macro-F1)</th><th>Acevedo</th><th>MLL23</th><th>Park</th><th>Gap: internal minus lowest outside</th><th>Calibration error: internal / Acevedo / Park</th></tr></thead><tbody>${B.map(r => { const g = BTI.benchmarkGap(r); return `<tr><td><b>${esc(r.name)}</b><div class="mini">${esc(r.note)}</div></td><td>${esc(r.data)}</td><td>${f1(r.internal)} (${r.macroF1.toFixed(3)})</td><td>${cell(r.acevedo)}${r.acevedoClean === false ? " *" : ""}</td><td>${cell(r.mll23)}</td><td>${cell(r.park)}</td><td>${g == null ? "n/a" : g.toFixed(1) + " points"}</td><td>${e3(r.eceInternal)} / ${e3(r.eceAcevedo)} / ${e3(r.ecePark)}</td></tr>`; }).join("")}</tbody></table></div>
-      <p class="mini">Sources: ${esc(Array.from(new Set(B.map(r => r.source))).join("; "))}. Values are fixed records of completed tests, not recomputed in the browser. Bodzas (disease-rich, another laboratory) is planned and not yet run.</p></div>`;
+      <div class="card"><h3 class="card-title">All recorded results</h3><div class="table-wrap"><table><thead><tr><th>Model</th><th>Training data</th><th>Internal accuracy (macro-F1)</th><th>Acevedo</th><th>Bodzas (clean)</th><th>MLL23</th><th>Park</th><th>Gap: internal minus lowest outside</th><th>Calibration error: internal / Acevedo / Bodzas / Park</th></tr></thead><tbody>${B.map(r => { const g = BTI.benchmarkGap(r); return `<tr><td><b>${esc(r.name)}</b><div class="mini">${esc(r.note)}</div></td><td>${esc(r.data)}</td><td>${f1(r.internal)} (${r.macroF1.toFixed(3)})</td><td>${cell(r.acevedo)}${r.acevedoClean === false ? " *" : ""}</td><td>${cell(r.bodzas == null ? null : r.bodzas)}</td><td>${cell(r.mll23)}</td><td>${cell(r.park)}</td><td>${g == null ? "n/a" : g.toFixed(1) + " points"}</td><td>${e3(r.eceInternal)} / ${e3(r.eceAcevedo)} / ${e3(r.eceBodzas)} / ${e3(r.ecePark)}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="mini">Sources: ${esc(Array.from(new Set(B.map(r => r.source))).join("; "))}. Values are fixed records of completed tests, not recomputed in the browser. Bodzas (13 Dec 2026) is the first clean outside test of v0.5.0; image-level intervals only.</p></div>`;
   }
   if (typeof document !== "undefined" && BTI.registerPage) BTI.registerPage("benchmark", "Model benchmark", page);
   if (typeof module !== "undefined" && module.exports) module.exports = BTI;

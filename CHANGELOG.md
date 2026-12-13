@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased (2026-12-13)
+- **Bodzas clean outside test (run once, plan fixed 12 Dec):** WBC v0.5.0 78.6% vs v0.4.0 82.9% on 16,027 images; macro-sensitivity 0.838 vs 0.877 (difference -3.9 points, image-level interval -4.5 to -3.4). The pre-registered rule was NOT met: v0.5.0 is not shown better than v0.4.0 and the Acevedo gain did not replicate. v0.5.0 keeps fewer false blast calls on normal cells (0.11% vs 0.68%). Fixed temperatures helped v0.5.0's calibration (ECE 0.053 to 0.012) and hurt v0.4.0's (0.024 to 0.051). Result files in `ml-training/external_results/bodzas_*`; model cards, benchmark page and docs updated.
+
 ## Unreleased (2026-12-12)
 - **Direction-aware reference change values:** `BTI.stats.rcvLog` (log-normal method; a fall of x% needs a smaller threshold than a rise) and, in the Trends page, a rise/fall limit beside the symmetric reference change value. The biological-variation inputs are still illustrative defaults to be replaced with the laboratory's own. Citation (Fokkema et al., Clin Chem 2006) to be verified by the author.
 - **Competing explanations (Integrated view):** `BTI.discriminate` lists, for each raised concept that has a standard competing explanation, which tests the app already holds, which are missing, what else would help that the app cannot take as input, and how results lean. Five teaching-pattern rows (DIS-01 to DIS-05); each is in the evidence register as UNREVIEWED (register now 56 rows). Not decision rules and not evaluated against outcomes.
@@ -11,7 +14,7 @@
 - **QC failure investigation prompts** (`assets/js/qc-rules.js`): when a Westgard rule fires, the QC page lists areas to check (random-error or systematic-error prompts). Never a cause; two rows added to the evidence register as UNREVIEWED.
 - **Sustained-shift detection (CUSUM)** on patient trends (6 or more results), using the within-person variation as the expected scatter; shown on the Trends page.
 - **AI token counts** per provider for the session (Anthropic, OpenAI, Gemini response shapes); no prices.
-- **Tests:** 29 new module checks (239 in all: 99 + 94 + 35 + 11), and the browser page test passes for 39 pages. Bodzas outside-test plan and script added to `ml-training/` (plan committed before any Bodzas image was opened).
+- **Tests:** 30 new module checks (240 in all: 99 + 95 + 35 + 11), and the browser page test passes for 39 pages. Bodzas outside-test plan and script added to `ml-training/` (plan committed before any Bodzas image was opened).
 
 ## 3.11.0 (2026-12-06)
 Master-plan release: evidence fusion, uncertainty, trends, blood-film pipeline, reader study, experiment tools; three research-only image models. Research use only; not clinically validated.

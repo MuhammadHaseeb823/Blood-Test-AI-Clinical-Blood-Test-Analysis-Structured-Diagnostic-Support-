@@ -48,3 +48,29 @@ One run, no tuning, no threshold changes, no re-run with different settings. A s
 
 ## Limits (stated in advance)
 No clinical validation; labels are the dataset authors' (blast lineage by flow cytometry); one laboratory, one microscope/camera; image-level intervals unless patient IDs exist; 9 folders cover only 7 groups of the model's 13 classes (no myelocyte, metamyelocyte, giant platelet, platelet cluster test); crops are much larger than the training images so scale may matter; the same cells appear in no other test we ran.
+
+## RESULT (13 Dec 2026; run once by the owner on a Windows PC, exactly as planned, no tuning)
+Files: `external_results/bodzas_results.json`, `bodzas_confusion.csv`, `bodzas_predictions.csv`, `bodzas_probabilities.npz`, `bodzas_console_output.txt`. All 16,027 images scored; both model SHA-256 checks passed. Figures re-derived independently from the probabilities and predictions files and they match.
+
+**Primary rule: NOT met. v0.5.0 is not shown better than v0.4.0; it is worse on this set.**
+| | v0.4.0 | v0.5.0 |
+|---|---|---|
+| Raw 13-class accuracy | 82.86% (82.27-83.44) | 78.64% (78.0-79.27) |
+| Macro-sensitivity, 7 groups | 0.8771 | 0.8377 |
+
+Only v0.5.0 right: 847; only v0.4.0 right: 1,523; exact McNemar p < 1e-6. Macro-sensitivity difference (v0.5.0 minus v0.4.0) -0.0394, image-level paired-bootstrap 95% interval -0.0446 to -0.0342.
+
+Per-group sensitivity (v0.5.0 / v0.4.0): neutrophil 98.2 / 96.0; eosinophil 90.4 / 97.5; basophil 99.6 / 99.6; lymphocyte 83.6 / 80.6; monocyte 54.6 / 71.2; erythroblast 95.7 / 96.3; blast 64.4 / 72.7 (n 5,091). Neutrophil bands (n 99): 99.0 / 97.0.
+Normal cells called blast (n 10,936): v0.5.0 12 (0.11%), v0.4.0 74 (0.68%). Main confusions: v0.5.0 called 1,153 blasts reactive lymphocyte (v0.4.0: 295) and 690 monocytes metamyelocyte (v0.4.0: 225); v0.4.0 called 647 blasts myelocyte (v0.5.0: 18).
+Referral at 0.70 (unscaled): v0.5.0 keeps 75.8% at 87.7% accuracy (1,490 wrong kept); v0.4.0 keeps 74.3% at 91.7% (995 wrong kept).
+
+**Secondary analysis (fixed temperatures): transfer is not reliable.**
+| | before | after | difference (95% interval) |
+|---|---|---|---|
+| v0.5.0 (T 1.38) expected calibration error | 0.0531 | 0.0118 | -0.0479 to -0.0313: helped, plan criterion met |
+| v0.4.0 (T 1.25) expected calibration error | 0.0235 | 0.0514 | +0.023 to +0.0314: made it worse |
+
+A temperature fitted on internal data helped the more over-confident model and hurt the one that was already calibrated.
+
+**Reading.** The Acevedo gain for v0.5.0 (+4.8 points) did not carry over to the first clean test. Acevedo was not clean for v0.5.0, since it informed the design. Neither version is better overall: v0.5.0 gives far fewer false blast calls and better neutrophil/lymphocyte sensitivity; v0.4.0 is better on monocytes, blasts and eosinophils. v0.5.0 is therefore not recommended over v0.4.0 on this evidence.
+**Limits that still apply:** image-level intervals (no patient IDs, so too narrow); 1,200 px crops shrunk to 224 px (a scale mismatch that may lower every score); 7 of 13 classes tested; band n 99; labels are the dataset authors'; one laboratory; no clinical validation.

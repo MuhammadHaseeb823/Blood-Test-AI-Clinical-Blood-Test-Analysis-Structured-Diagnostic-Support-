@@ -30,7 +30,7 @@ Evidence key: `S` = software verified by automated tests; `I` = internal test on
 | Feature | Status | Evidence | Where | Note |
 | --- | --- | --- | --- | --- |
 | Cell isolation from blood-film photos | implemented-classical | S | `assets/js/images.js` | Thresholding and connected components, not a trained detector. |
-| White cell classifiers v0.2.0 to v0.5.0 (13 classes) | implemented-research | I+E | `models/`, `docs/MODEL_EVALUATION.md` | Outside tests on 2 to 3 open sets; no clinical validation. Bodzas clean test planned, not run. |
+| White cell classifiers v0.2.0 to v0.5.0 (13 classes) | implemented-research | I+E | `models/`, `docs/MODEL_EVALUATION.md` | Outside tests on 2 to 3 open sets; no clinical validation. Bodzas clean outside test run 13 Dec 2026: v0.5.0 not shown better than v0.4.0 (78.6% vs 82.9%). |
 | Red cell shape model (7 classes) | implemented-research | I; failed E | `models/rbc_shape_classifier/` | Failed its outside test on RedTell. |
 | Trained cell detector (YOLO) | needs-outside-input | - | `ml-training/train_detector.py` | Script only; needs an annotated, licensed dataset. |
 | Platelet count or platelet morphology model | not-built | - |  | Only 'giant platelet' and 'platelet cluster' exist as WBC-model classes; platelets are excluded from scoring. |

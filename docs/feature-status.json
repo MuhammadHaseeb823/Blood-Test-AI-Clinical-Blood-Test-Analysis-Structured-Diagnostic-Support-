@@ -88,7 +88,7 @@
    "status": "implemented-research",
    "evidence": "I+E",
    "files": "models/; docs/MODEL_EVALUATION.md",
-   "note": "Outside tests on 2 to 3 open sets; no clinical validation. Bodzas clean test planned, not run."
+   "note": "Outside tests on 2 to 3 open sets; no clinical validation. Bodzas clean outside test run 13 Dec 2026: v0.5.0 not shown better than v0.4.0 (78.6% vs 82.9%)."
   },
   {
    "area": "Image models",

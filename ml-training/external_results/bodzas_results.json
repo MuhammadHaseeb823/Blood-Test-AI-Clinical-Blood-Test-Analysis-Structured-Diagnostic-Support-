@@ -1,0 +1,294 @@
+{
+  "n": 16027,
+  "plan": "BODZAS_PLAN.md",
+  "smoke": false,
+  "folders": {
+    "Basophile": 1023,
+    "Eosinophile": 1017,
+    "Lymphoblast": 2557,
+    "Lymphocyte": 3046,
+    "Monocyte": 2040,
+    "Myeloblast": 2534,
+    "Neutrophile Band": 99,
+    "Neutrophile Segment": 3201,
+    "Normoblast": 510
+  },
+  "model_sha256": {
+    "v0.5.0": "bf176503c05195e14a57eac362bd95f0f6bdc5ce7e481f0a59a363f4f6ba9bbf",
+    "v0.4.0": "416b1d55f571fb7307042f9cd79c92bb26239d035ecf873dcdfc4c1c030c1019"
+  },
+  "v0.5.0": {
+    "raw_accuracy": 0.7864,
+    "ci95_image_level": [
+      0.78,
+      0.7927
+    ],
+    "macro_sensitivity": 0.8377,
+    "per_group": {
+      "neutrophil": {
+        "n": 3300,
+        "sensitivity": 0.9824,
+        "ci95": [
+          0.9773,
+          0.9864
+        ]
+      },
+      "eosinophil": {
+        "n": 1017,
+        "sensitivity": 0.9036,
+        "ci95": [
+          0.884,
+          0.9203
+        ]
+      },
+      "basophil": {
+        "n": 1023,
+        "sensitivity": 0.9961,
+        "ci95": [
+          0.99,
+          0.9985
+        ]
+      },
+      "lymphocyte": {
+        "n": 3046,
+        "sensitivity": 0.8359,
+        "ci95": [
+          0.8223,
+          0.8486
+        ]
+      },
+      "monocyte": {
+        "n": 2040,
+        "sensitivity": 0.5456,
+        "ci95": [
+          0.5239,
+          0.5671
+        ]
+      },
+      "erythroblast": {
+        "n": 510,
+        "sensitivity": 0.9569,
+        "ci95": [
+          0.9356,
+          0.9713
+        ]
+      },
+      "blast": {
+        "n": 5091,
+        "sensitivity": 0.6437,
+        "ci95": [
+          0.6304,
+          0.6567
+        ]
+      }
+    },
+    "per_folder": {
+      "basophil": {
+        "n": 1023,
+        "sensitivity": 0.9961
+      },
+      "eosinophil": {
+        "n": 1017,
+        "sensitivity": 0.9036
+      },
+      "lymphoblast": {
+        "n": 2557,
+        "sensitivity": 0.7419
+      },
+      "lymphocyte": {
+        "n": 3046,
+        "sensitivity": 0.8359
+      },
+      "monocyte": {
+        "n": 2040,
+        "sensitivity": 0.5456
+      },
+      "myeloblast": {
+        "n": 2534,
+        "sensitivity": 0.5446
+      },
+      "neutrophil_bands": {
+        "n": 99,
+        "sensitivity": 0.9899
+      },
+      "neutrophil_segments": {
+        "n": 3201,
+        "sensitivity": 0.9822
+      },
+      "normoblast": {
+        "n": 510,
+        "sensitivity": 0.9569
+      }
+    },
+    "normal_cells_called_blast": {
+      "n": 10936,
+      "called_blast": 12,
+      "share": 0.0011
+    },
+    "referral": {
+      "threshold": 0.7,
+      "kept_share": 0.7577,
+      "kept_accuracy": 0.8773,
+      "wrong_but_kept": 1490
+    },
+    "mean_confidence": 0.8394,
+    "ece_10bins": 0.0531,
+    "aurc": 0.0651,
+    "temperature_scaled": {
+      "temperature": 1.38,
+      "mean_confidence": 0.7771,
+      "ece_10bins": 0.0118,
+      "aurc": 0.0634,
+      "referral": {
+        "threshold": 0.7,
+        "kept_share": 0.6517,
+        "kept_accuracy": 0.9166,
+        "wrong_but_kept": 871
+      }
+    }
+  },
+  "v0.4.0": {
+    "raw_accuracy": 0.8286,
+    "ci95_image_level": [
+      0.8227,
+      0.8344
+    ],
+    "macro_sensitivity": 0.8771,
+    "per_group": {
+      "neutrophil": {
+        "n": 3300,
+        "sensitivity": 0.9603,
+        "ci95": [
+          0.9531,
+          0.9664
+        ]
+      },
+      "eosinophil": {
+        "n": 1017,
+        "sensitivity": 0.9754,
+        "ci95": [
+          0.964,
+          0.9833
+        ]
+      },
+      "basophil": {
+        "n": 1023,
+        "sensitivity": 0.9961,
+        "ci95": [
+          0.99,
+          0.9985
+        ]
+      },
+      "lymphocyte": {
+        "n": 3046,
+        "sensitivity": 0.806,
+        "ci95": [
+          0.7915,
+          0.8196
+        ]
+      },
+      "monocyte": {
+        "n": 2040,
+        "sensitivity": 0.7123,
+        "ci95": [
+          0.6922,
+          0.7315
+        ]
+      },
+      "erythroblast": {
+        "n": 510,
+        "sensitivity": 0.9627,
+        "ci95": [
+          0.9425,
+          0.976
+        ]
+      },
+      "blast": {
+        "n": 5091,
+        "sensitivity": 0.727,
+        "ci95": [
+          0.7146,
+          0.739
+        ]
+      }
+    },
+    "per_folder": {
+      "basophil": {
+        "n": 1023,
+        "sensitivity": 0.9961
+      },
+      "eosinophil": {
+        "n": 1017,
+        "sensitivity": 0.9754
+      },
+      "lymphoblast": {
+        "n": 2557,
+        "sensitivity": 0.8013
+      },
+      "lymphocyte": {
+        "n": 3046,
+        "sensitivity": 0.806
+      },
+      "monocyte": {
+        "n": 2040,
+        "sensitivity": 0.7123
+      },
+      "myeloblast": {
+        "n": 2534,
+        "sensitivity": 0.6519
+      },
+      "neutrophil_bands": {
+        "n": 99,
+        "sensitivity": 0.9697
+      },
+      "neutrophil_segments": {
+        "n": 3201,
+        "sensitivity": 0.96
+      },
+      "normoblast": {
+        "n": 510,
+        "sensitivity": 0.9627
+      }
+    },
+    "normal_cells_called_blast": {
+      "n": 10936,
+      "called_blast": 74,
+      "share": 0.0068
+    },
+    "referral": {
+      "threshold": 0.7,
+      "kept_share": 0.7431,
+      "kept_accuracy": 0.9165,
+      "wrong_but_kept": 995
+    },
+    "mean_confidence": 0.8272,
+    "ece_10bins": 0.0235,
+    "aurc": 0.0534,
+    "temperature_scaled": {
+      "temperature": 1.25,
+      "mean_confidence": 0.7796,
+      "ece_10bins": 0.0514,
+      "aurc": 0.0536,
+      "referral": {
+        "threshold": 0.7,
+        "kept_share": 0.6675,
+        "kept_accuracy": 0.934,
+        "wrong_but_kept": 706
+      }
+    }
+  },
+  "paired_v050_vs_v040": {
+    "only_v050_right": 847,
+    "only_v040_right": 1523,
+    "mcnemar_exact_p": 0.0
+  },
+  "macro_sens_difference": {
+    "point": -0.0394,
+    "ci95_image_level": [
+      -0.0446,
+      -0.0342
+    ],
+    "method": "paired bootstrap, images resampled within group, 2000 draws, seed 0"
+  },
+  "rule_outcome": "NOT shown to be better (at least one part of the rule not met)"
+}

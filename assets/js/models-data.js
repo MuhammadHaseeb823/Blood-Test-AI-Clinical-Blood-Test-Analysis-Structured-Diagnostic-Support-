@@ -143,16 +143,17 @@
    ]
   },
   "referral": "Referral threshold 0.70, fixed in the plan (not tuned). On the outside Acevedo set it keeps 81.2% of images at 93.4% accuracy; 786 wrong answers still pass.",
-  "outside": "Acevedo outside test (12 Dec 2026, raw 13-class scoring, same 14,744 images as v0.4.0): 86.3% vs 82.1% for v0.4.0; macro sensitivity 0.844 vs 0.795 (difference +4.8 points, image-level interval +4.2 to +5.5); the rule fixed in advance was met (McNemar p<0.000001). Erythroblasts 61.4% (v0.4.0 34.5%), immature granulocytes 75.1%, monocytes 73.2%. NOT a clean test: Acevedo informed the design, and Park is now training data, so no other outside test exists (the planned Bodzas test could not be run). Not a clinical validation.",
+  "outside": "Acevedo outside test (12 Dec 2026, raw 13-class scoring, same 14,744 images as v0.4.0): 86.3% vs 82.1% for v0.4.0; macro sensitivity 0.844 vs 0.795 (difference +4.8 points, image-level interval +4.2 to +5.5); the rule fixed in advance was met (McNemar p<0.000001). Erythroblasts 61.4% (v0.4.0 34.5%), immature granulocytes 75.1%, monocytes 73.2%. NOT a clean test: Acevedo informed the design. Bodzas clean outside test (13 Dec 2026, 16,027 images, plan fixed beforehand): v0.5.0 78.6% vs v0.4.0 82.9%; macro sensitivity 0.838 vs 0.877 (difference -3.9 points, image-level interval -4.5 to -3.4); the rule was NOT met, so v0.5.0 is not shown better. Monocytes 54.6% (v0.4.0 71.2%), blasts 64.4% (72.7%); normal cells called blast 0.11% (0.68%). Not a clinical validation.",
   "limits": [
    "Trained on KU-Optofil, MLL23 and Park (three sources). Other microscopes, stains and laboratories are untested.",
-   "Only one outside test exists (Acevedo, 12 Dec 2026): raw 86.3% (v0.4.0 82.1%). It is not a clean test (Acevedo was used to judge v0.3.0 and v0.4.0 before v0.5.0 was designed). Park is now training data, so v0.5.0 has no Park outside test; the planned Bodzas test could not be done.",
+   "Outside tests: Acevedo raw 86.3% (v0.4.0 82.1%; not a clean test, it informed the design) and Bodzas 78.6% (v0.4.0 82.9%; clean test, 13 Dec 2026, pre-registered rule NOT met). v0.5.0 is not shown better than v0.4.0. Park is training data, so there is no Park outside test.",
    "On Acevedo erythroblasts 61.4%, monocytes 73.2%, immature granulocytes 75.1%.",
    "Internal test accuracy (91.6%, n 8,565) mixes slide-split (Park, KU patients) and image-split (MLL23) data; the MLL23 part is optimistic.",
    "Weak internal classes: band neutrophil sensitivity 0.55 (55 called metamyelocyte), reactive lymphocyte precision 0.21 (188 lymphocytes called reactive), metamyelocyte precision 0.48, platelet cluster F1 0.60.",
    "Whether the Park-trained model still over-calls blasts or is still focus-sensitive was not re-measured (no Park outside test remains).",
    "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 786 wrong answers still pass.",
-   "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis."
+   "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis.",
+   "Bodzas: monocytes 54.6%, blasts 64.4% (1,153 blasts called reactive lymphocyte), eosinophils 90.4%; a temperature of 1.38 lowered its calibration error there (0.053 to 0.012)."
   ],
   "onnx_sha256": "bf176503c05195e14a57eac362bd95f0f6bdc5ce7e481f0a59a363f4f6ba9bbf",
   "onnx_bytes": 16086809
@@ -300,11 +301,11 @@
    ]
   },
   "referral": "Referral threshold 0.70, fixed in the plan (not tuned). On the outside Acevedo set it keeps 67.9% of images at 90.1% accuracy; 988 wrong answers still pass.",
-  "outside": "Acevedo outside test (8 Dec 2026, never used in training, raw 13-class scoring): 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (passed the rule fixed in advance). Erythroblasts only 34.5%, immature granulocytes 70.4%. Park outside test (9 Dec 2026, CC0): 68.5% (v0.3.0 40.6%), band neutrophils 32.9%, strongly focus-dependent. Normal cells in Acevedo, one set-up in Park; not a clinical validation.",
+  "outside": "Acevedo outside test (8 Dec 2026, never used in training, raw 13-class scoring): 82.1% vs 73.0% for v0.3.0 on the same 14,744 images (passed the rule fixed in advance). Erythroblasts only 34.5%, immature granulocytes 70.4%. Park outside test (9 Dec 2026, CC0): 68.5% (v0.3.0 40.6%), band neutrophils 32.9%, strongly focus-dependent. Bodzas clean outside test (13 Dec 2026): 82.9%, macro sensitivity 0.877, higher than v0.5.0 (78.6%, 0.838); 0.68% of normal cells called blast. Normal cells in Acevedo, one set-up in Park; not a clinical validation.",
   "limits": [
    "Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.",
    "Outside tests: Acevedo raw 82.1% (v0.3.0 73.0%); Park 68.5% (v0.3.0 40.6%). On Acevedo erythroblasts 34.5% and immature granulocytes 70.4%.",
-   "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source.",
+   "MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source. Bodzas (13 Dec 2026, clean): 82.9%, macro-sensitivity 0.877; higher than v0.5.0 (78.6%, 0.838).",
    "Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.",
    "Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.",
    "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.",

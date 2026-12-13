@@ -274,13 +274,14 @@
   },
   "known_limits": [
     "Trained on KU-Optofil, MLL23 and Park (three sources). Other microscopes, stains and laboratories are untested.",
-    "Only one outside test exists (Acevedo, 12 Dec 2026): raw 86.3% (v0.4.0 82.1%). It is not a clean test (Acevedo was used to judge v0.3.0 and v0.4.0 before v0.5.0 was designed). Park is now training data, so v0.5.0 has no Park outside test; the planned Bodzas test could not be done.",
+    "Outside tests: Acevedo raw 86.3% (v0.4.0 82.1%; not a clean test, it informed the design) and Bodzas 78.6% (v0.4.0 82.9%; clean test, 13 Dec 2026, pre-registered rule NOT met). v0.5.0 is not shown better than v0.4.0. Park is training data, so there is no Park outside test.",
     "On Acevedo erythroblasts 61.4%, monocytes 73.2%, immature granulocytes 75.1%.",
     "Internal test accuracy (91.6%, n 8,565) mixes slide-split (Park, KU patients) and image-split (MLL23) data; the MLL23 part is optimistic.",
     "Weak internal classes: band neutrophil sensitivity 0.55 (55 called metamyelocyte), reactive lymphocyte precision 0.21 (188 lymphocytes called reactive), metamyelocyte precision 0.48, platelet cluster F1 0.60.",
     "Whether the Park-trained model still over-calls blasts or is still focus-sensitive was not re-measured (no Park outside test remains).",
     "Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 786 wrong answers still pass.",
-    "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis."
+    "Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis.",
+    "Bodzas: monocytes 54.6%, blasts 64.4% (1,153 blasts called reactive lymphocyte), eosinophils 90.4%; a temperature of 1.38 lowered its calibration error there (0.053 to 0.012)."
   ],
   "external_validation": {
     "dataset": "Acevedo PBC (CellaVision DM96, Hospital Clinic Barcelona), CC BY 4.0, never used in training of this model",
@@ -343,5 +344,53 @@
       ],
       "method": "paired bootstrap, images resampled within group, 2000 draws, seed 0 (re-run of the same test on 12 Dec 2026 that also saved per-image predictions); no patient IDs, so optimistic"
     }
+  },
+  "external_validation_bodzas": {
+    "dataset": "Bodzas et al. 2023 white cell set (Ostrava, 1200x1200 crops, 78 patients, CC0), never used in training of any version",
+    "date": "2026-12-13",
+    "n_images": 16027,
+    "plan": "ml-training/BODZAS_PLAN.md, committed 12 Dec 2026 before any Bodzas image was opened; one run, no tuning",
+    "note": "Clean outside test for both v0.4.0 and v0.5.0. Raw 13-class scoring over 7 groups (accepted groups as in the plan). No per-image patient IDs, so intervals are image-level and too narrow. 1,200 px crops are shrunk to 224 px, which may lower every score. 7 of 13 classes are testable. Not a clinical validation.",
+    "overall_accuracy_on_groups": 0.7864,
+    "overall_ci95_image_level": [
+      0.78,
+      0.7927
+    ],
+    "macro_mean_sensitivity": 0.8377,
+    "sensitivity_by_group": {
+      "neutrophil": 0.9824,
+      "eosinophil": 0.9036,
+      "basophil": 0.9961,
+      "lymphocyte": 0.8359,
+      "monocyte": 0.5456,
+      "erythroblast": 0.9569,
+      "blast": 0.6437
+    },
+    "normal_cells_called_blast": {
+      "n": 10936,
+      "called_blast": 12,
+      "share": 0.0011
+    },
+    "referral_at_threshold": {
+      "threshold": 0.7,
+      "kept_share": 0.7577,
+      "kept_accuracy": 0.8773,
+      "wrong_but_kept": 1490
+    },
+    "ece_10bins": 0.0531,
+    "aurc": 0.0651,
+    "temperature_scaled_fixed_in_advance": {
+      "temperature": 1.38,
+      "mean_confidence": 0.7771,
+      "ece_10bins": 0.0118,
+      "aurc": 0.0634,
+      "referral": {
+        "threshold": 0.7,
+        "kept_share": 0.6517,
+        "kept_accuracy": 0.9166,
+        "wrong_but_kept": 871
+      }
+    },
+    "outcome": "Pre-registered rule for v0.5.0 over v0.4.0 NOT met: v0.5.0 78.6% vs v0.4.0 82.9%; macro-sensitivity 0.838 vs 0.877 (difference -0.039, image-level interval -0.045 to -0.034). The Acevedo gain did not replicate. v0.5.0 gives fewer false blast calls on normal cells (0.11% vs 0.68%) but is worse on monocytes, blasts and eosinophils."
   }
 }

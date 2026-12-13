@@ -221,7 +221,7 @@ Known limits recorded in the card:
 
 - Trained on KU-Optofil plus MLL23 (two sources). Other microscopes, stains and laboratories are untested.
 - Outside tests: Acevedo raw 82.1% (v0.3.0 73.0%); Park 68.5% (v0.3.0 40.6%). On Acevedo erythroblasts 34.5% and immature granulocytes 70.4%.
-- MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source.
+- MLL23 is no longer an outside test for this model (it was used in training). Two outside tests so far (Acevedo, Park), each a single source. Bodzas (13 Dec 2026, clean): 82.9%, macro-sensitivity 0.877; higher than v0.5.0 (78.6%, 0.838).
 - Internal test accuracy (92.6%) is optimistic: MLL23 images were split by image, not by patient.
 - Weak internal classes: band neutrophil F1 0.48, reactive lymphocyte 0.36 (170 lymphocytes called reactive), metamyelocyte 0.53, platelet cluster 0.65.
 - Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 988 wrong answers still pass.
@@ -276,13 +276,14 @@ Result: **Full rule met on the single available outside set (macro-sensitivity +
 Known limits recorded in the card:
 
 - Trained on KU-Optofil, MLL23 and Park (three sources). Other microscopes, stains and laboratories are untested.
-- Only one outside test exists (Acevedo, 12 Dec 2026): raw 86.3% (v0.4.0 82.1%). It is not a clean test (Acevedo was used to judge v0.3.0 and v0.4.0 before v0.5.0 was designed). Park is now training data, so v0.5.0 has no Park outside test; the planned Bodzas test could not be done.
+- Outside tests: Acevedo raw 86.3% (v0.4.0 82.1%; not a clean test, it informed the design) and Bodzas 78.6% (v0.4.0 82.9%; clean test, 13 Dec 2026, pre-registered rule NOT met). v0.5.0 is not shown better than v0.4.0. Park is training data, so there is no Park outside test.
 - On Acevedo erythroblasts 61.4%, monocytes 73.2%, immature granulocytes 75.1%.
 - Internal test accuracy (91.6%, n 8,565) mixes slide-split (Park, KU patients) and image-split (MLL23) data; the MLL23 part is optimistic.
 - Weak internal classes: band neutrophil sensitivity 0.55 (55 called metamyelocyte), reactive lymphocyte precision 0.21 (188 lymphocytes called reactive), metamyelocyte precision 0.48, platelet cluster F1 0.60.
 - Whether the Park-trained model still over-calls blasts or is still focus-sensitive was not re-measured (no Park outside test remains).
 - Referral threshold 0.70 was fixed in advance, not tuned; on Acevedo 786 wrong answers still pass.
 - Promyelocytes and atypical lymphocytes are not classes. Research only; not validated for clinical use; not for diagnosis.
+- Bodzas: monocytes 54.6%, blasts 64.4% (1,153 blasts called reactive lymphocyte), eosinophils 90.4%; a temperature of 1.38 lowered its calibration error there (0.053 to 0.012).
 
 ## rbc_shape_classifier v0.1.0
 
