@@ -7,6 +7,7 @@
 --elsafty-manifest : the slide-level manifest made earlier for the red cell model v0.1.0 (columns path,label,group,split,...)
 --tyas  : folder of the unzipped Tyas RBCdataset (one sub-folder per class, any depth)
 --chula : folder of the unzipped Chula-RBC-12 dataset (a 'Dataset' folder of images and a 'Label' folder of .txt files: x y class per line)
+Writes everything the Kaggle run needs into one folder ('rbc_pack': crops plus manifests, paths relative to it). --elsafty-manifest is optional: without it the two-source experiment (Tyas and Chula) is built.
 Stops and prints the folder names if one matches no rule (no guessing). The Chula point labels are cropped 80 x 80 around the point."""
 import argparse, csv, hashlib, io, random, re, sys
 from collections import Counter, defaultdict
@@ -105,7 +106,7 @@ def load_chula(root, work, discover):
                 continue
             if x - half < 0 or y - half < 0 or x + half > im.size[0] or y + half > im.size[1]: skipped += 1; continue
             crop = im.crop((x - half, y - half, x + half, y + half)); dest = Path(work) / "chula" / CHULA[c] / f"{lp.stem}_{i}.png"
-            dest.parent.mkdir(parents=True, exist_ok=True); crop.save(dest)
+            if not discover: dest.parent.mkdir(parents=True, exist_ok=True); crop.save(dest)
             out.append(dict(path=str(dest), dataset="chula_rbc12", label=CHULA[c], group="chula:" + lp.stem, sha256=hashlib.sha256(crop.tobytes()).hexdigest(),
                             width=CROP, height=CROP, sharpness="", blurred=0, licence="MIT text in repository (Chula PIC Lab 2021); ethics not stated", split=""))
     if bad: sys.exit(f"Chula class numbers with no rule: {dict(bad)}")
@@ -120,14 +121,19 @@ def write(path, rows):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--elsafty-manifest", default=""); ap.add_argument("--tyas", required=True); ap.add_argument("--chula", required=True)
-    ap.add_argument("--work", default="rbc_cells"); ap.add_argument("--out-dir", default="rbc_manifests"); ap.add_argument("--discover", action="store_true")
+    ap.add_argument("--work", default="rbc_pack/cells"); ap.add_argument("--out-dir", default="rbc_pack/manifests"); ap.add_argument("--discover", action="store_true")
     a = ap.parse_args(); rng = random.Random(0)
-    if not a.elsafty_manifest and not a.discover: sys.exit("--elsafty-manifest is required unless you only run --discover")
     els = load_elsafty(a.elsafty_manifest, a.discover) if a.elsafty_manifest else []
     tyas, chula = load_tyas(a.tyas, a.work, a.discover), load_chula(a.chula, a.work, a.discover)
     if a.discover: print("counts: elsafty", len(els), "tyas", len(tyas), "chula", len(chula)); return
     for rows in (tyas, chula): split_by_group(rows, rng)
-    src = {"elsafty_rbc": cap(els, rng), "tyas_rbc": cap(tyas, rng), "chula_rbc12": cap(chula, rng)}
+    src = {"tyas_rbc": cap(tyas, rng), "chula_rbc12": cap(chula, rng)}
+    if els: src = {"elsafty_rbc": cap(els, rng), **src}
+    pack = Path(a.out_dir).resolve().parent
+    for v in src.values():
+        for r in v:
+            try: r["path"] = Path(r["path"]).resolve().relative_to(pack).as_posix()
+            except ValueError: pass   # Elsafty paths stay as they are (they live outside the pack)
     out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True); rep = {}
     def dedup(rows):
         seen, u = set(), []
@@ -140,6 +146,8 @@ def main():
     for held in src:
         rows = [dict(r) for k, v in src.items() for r in v]; rows = dedup(rows)
         rest = [r for r in rows if r["dataset"] != held]; split_by_group(rest, random.Random(1))
+        for r in rest:
+            if r["split"] == "test": r["split"] = "val"   # the only test rows in a hold-out manifest are the held-out source
         for r in rows:
             if r["dataset"] == held: r["split"] = "test"
         write(out / f"manifest_rbc_hold_{held}.csv", rows)

@@ -14,15 +14,16 @@ def wilson(k, n, z=1.96):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--pred", required=True); ap.add_argument("--manifest"); ap.add_argument("--out", default="rbc_report.json")
+    ap = argparse.ArgumentParser(); ap.add_argument("--pred", default=""); ap.add_argument("--manifest"); ap.add_argument("--out", default="rbc_report.json")
     ap.add_argument("--colour-source", default="", help="dataset id whose colour-only baseline to compute, e.g. chula_rbc12")
-    a = ap.parse_args(); rows = list(csv.DictReader(open(a.pred, newline=""))); cols = [c for c in rows[0] if c.startswith("pred_")]
+    a = ap.parse_args()
+    rows = list(csv.DictReader(open(a.pred, newline=""))) if a.pred else []; cols = [c for c in rows[0] if c.startswith("pred_")] if rows else []
     hit, tot, conf = Counter(), Counter(), defaultdict(Counter)
     for r in rows:
         p = max(cols, key=lambda c: float(r[c]))[5:]; tot[r["true"]] += 1; conf[r["true"]][p] += 1
         if p == r["true"]: hit[r["true"]] += 1
     per = {c: dict(n=tot[c], sensitivity=round(hit[c] / tot[c], 4), wilson95=wilson(hit[c], tot[c]), most_common_wrong=[(k, v) for k, v in conf[c].most_common(3) if k != c][:2]) for c in sorted(tot)}
-    out = dict(pred=a.pred, n=len(rows), accuracy=round(sum(hit.values()) / len(rows), 4), per_class=per)
+    out = dict(pred=a.pred, n=len(rows), accuracy=round(sum(hit.values()) / len(rows), 4) if rows else None, per_class=per)
     ok = {c: (per[c]["sensitivity"] >= 0.60 and (per[c]["wilson95"][0] or 0) > 0.50) for c in ("spherocyte", "target_cell") if c in per}
     out["rule_this_direction"] = ok
     out["note"] = "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell."
