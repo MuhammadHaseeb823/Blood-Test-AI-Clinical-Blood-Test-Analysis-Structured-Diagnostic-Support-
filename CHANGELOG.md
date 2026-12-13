@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (2026-12-13)
+- **Red cell experiment (spherocyte and target cell), result recorded:** plan fixed on 13 Dec 2026 before any image was scored; EfficientNet-B0, one run, seed 42, trained on one open dataset and tested on the other (Tyas RBCdataset and Chula-RBC-12). The pre-registered rule was NOT met: spherocyte 0 of 2,000 and 0 of 559 found; target cell 0.5% and 59.6%. The 88.9% on a mixed same-source split leaks and is not evidence. Colour alone reaches 41-43%, so a slide-colour shortcut is possible. No model released; the feature list still says spherocyte and target-cell classes are not built. Files in `ml-training/external_results/rbc_v020/`; register rows for both datasets updated (images not redistributed).
 - **Bodzas clean outside test (run once, plan fixed 12 Dec):** WBC v0.5.0 78.6% vs v0.4.0 82.9% on 16,027 images; macro-sensitivity 0.838 vs 0.877 (difference -3.9 points, image-level interval -4.5 to -3.4). The pre-registered rule was NOT met: v0.5.0 is not shown better than v0.4.0 and the Acevedo gain did not replicate. v0.5.0 keeps fewer false blast calls on normal cells (0.11% vs 0.68%). Fixed temperatures helped v0.5.0's calibration (ECE 0.053 to 0.012) and hurt v0.4.0's (0.024 to 0.051). Result files in `ml-training/external_results/bodzas_*`; model cards, benchmark page and docs updated.
 
 ## Unreleased (2026-12-12)

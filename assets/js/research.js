@@ -149,18 +149,18 @@
  ],
  [
   "chula_rbc12",
-  "Chula-RBC-12",
-  "https://github.com/Chula-PIC-Lab/Chula-RBC-12-Dataset",
-  "NOT CLEARED",
-  "NO",
-  "NO",
-  "none",
-  "CUT: MIT text covers 'Software' only; images unconfirmed",
-  "",
-  "",
-  "2026-11-29",
-  "NO",
-  "NO"
+  "Chula-RBC-12-Dataset (706 smear images, over 20,000 cells, 12 cell classes, point labels)",
+  "https://doi.org/10.5281/zenodo.5656057",
+  "Repository LICENSE = MIT (Chula PIC Lab, 2021); Zenodo says 'Other (Open)'; the paper (arXiv) is CC BY-NC-SA 4.0 (text only)",
+  "PARTLY (GitHub LICENSE and README read 7 Dec 2026): MIT is a software licence and its text says 'Software'; README presents the repo as the dataset and asks for citation of arXiv:2012.01321",
+  "NO (paper text supplied by the user contains no ethics-approval or consent statement)",
+  "research experiment and outside test with citation, MIT notice kept, no image redistribution; no model released from it",
+  "LEAD for an outside TEST only, pending the owner reading the GitHub LICENSE and the arXiv 2012.01321 data and ethics text. 640x480 images, Nikon DS-Fi2-L3 at 1000x (Chulalongkorn University, 2019). Stain and number of patients not on the page, so patient-level analysis is not possible until known. Classes: normal, macrocyte, microcyte, spherocyte, target cell, stomatocyte, ovalocyte, teardrop, burr cell, schistocyte, uncategorized, hypochromia. Would be the first source of target cells and spherocytes. 58 MB. 7 Dec 2026: labels are point labels (x, y, class 0-12; 13th class elliptocyte added Nov 2021), not boxes, so cells must be cropped around the point (paper used 72x72 on a black background, then 224). Paper reports 20,875 cells; 12 classes + elliptocyte. Next step: ask the authors (thanarat.c@chula.ac.th) to confirm images are covered by MIT and which ethics approval applies. UPDATE 13 Dec 2026 (owner supplied the GitHub page, Zenodo v1.1 page and the 2020 Chulalongkorn thesis text): the repository LICENSE is the standard MIT text, 'Copyright (c) 2021 Chula PIC Lab', in a repository that contains only this dataset, so it can fairly be read as covering the whole repository, although its wording says 'Software'; Zenodo v1.1 says 'Other (Open)'. The repository README says images were collected and labelled by specialists of the Faculty of Allied Health Sciences, Chulalongkorn University (2019); the thesis and arXiv v6 contain no ethics, consent or approval statement (searched). The paper warns that each RBC type was collected on its own slides with its own colour cast, so class can be confounded with slide colour (shortcut-learning risk). One GitHub issue is open and the authors are not replying. Status: licence probably permissive but ambiguous; ethics NOT stated; use only as an OWNER DECISION with citation, the MIT notice kept, no images redistributed and the ethics gap disclosed.",
+  "Oxidation in Red Cell Disorders Research Unit & Chula PIC Lab; Naruenatthanaset et al., arXiv:2012.01321",
+  "Claude (search)",
+  "2026-12-07",
+  "YES (owner's PC, 13 Dec 2026; not redistributed)",
+  "YES: 706 images, 591 label files, 16,026 cuttable 80x80 crops (3,694 border points skipped). Used only in the red cell v0.2.0 experiment. RESULT 13 Dec 2026 (red cell v0.2.0 phase 1, plan fixed beforehand): trained on one source and tested on the other, spherocyte and target cell did NOT transfer in both directions (spherocyte 0 of 2,000 and 0 of 559 found; target cell 0.5% and 59.6%); the 88.9% same-source figure leaks and is not evidence. No model released. See ml-training/RBC_V020_PLAN.md."
  ],
  [
   "thalassemia_pbs",
@@ -311,6 +311,21 @@
   "2026-12-07",
   "NO",
   "NO"
+ ],
+ [
+  "tyas_rbcdataset",
+  "RBCdataset: single red cells from thalassaemia smears (Tyas et al., Universitas Gadjah Mada; 7,108 cells, 9 classes incl. target cell 851 and spherocyte 562)",
+  "https://doi.org/10.17632/rfdz6wfzn4.1",
+  "CC BY 4.0",
+  "YES (Mendeley record page, read 13 Dec 2026, version 1, 18 Jan 2022). The related ThalassemiaPBS record (gd9ysj73jd) names no licence and stays NOT CLEARED.",
+  "NO (not stated on the Mendeley page or in the Data in Brief paper PMC8857444, read 13 Dec 2026)",
+  "research experiment with attribution (CC BY 4.0); ethics gap disclosed; no model released from it",
+  "Only 4 thalassaemia patients plus 1 healthy smear: patient-level splits are very small and a leave-one-patient-out test is the most that is possible; no clean outside test exists for target cells or spherocytes; Wright/Wright-Giemsa, Olympus CX21; Files list not shown on the page, file names unconfirmed. Also appears inside Saadallah Zenodo 14936017, whose merged licence label does not override the originals.",
+  "Tyas DA, Ratnaningsih T, Harjoko A, Hartati S. RBCdataset. Mendeley Data V1, doi:10.17632/rfdz6wfzn4.1 (CC BY 4.0)",
+  "owner request",
+  "2026-12-13",
+  "YES (owner's PC, 13 Dec 2026; not redistributed)",
+  "YES: 7,108 cells in 9 zips, counts match the paper. Used only in the red cell v0.2.0 experiment. RESULT 13 Dec 2026 (red cell v0.2.0 phase 1, plan fixed beforehand): trained on one source and tested on the other, spherocyte and target cell did NOT transfer in both directions (spherocyte 0 of 2,000 and 0 of 559 found; target cell 0.5% and 59.6%); the 88.9% same-source figure leaks and is not evidence. No model released. See ml-training/RBC_V020_PLAN.md."
  ],
  [
   "hs_barcelona_mgg",

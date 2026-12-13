@@ -34,7 +34,7 @@ Evidence key: `S` = software verified by automated tests; `I` = internal test on
 | Red cell shape model (7 classes) | implemented-research | I; failed E | `models/rbc_shape_classifier/` | Failed its outside test on RedTell. |
 | Trained cell detector (YOLO) | needs-outside-input | - | `ml-training/train_detector.py` | Script only; needs an annotated, licensed dataset. |
 | Platelet count or platelet morphology model | not-built | - |  | Only 'giant platelet' and 'platelet cluster' exist as WBC-model classes; platelets are excluded from scoring. |
-| Red cell classes such as spherocyte, schistocyte, target cell, sickle cell, acanthocyte | not-built | - |  | The RBC model has 7 other classes (angled, borderline ovalocyte, burr, fragmented, ovalocyte, rounded, teardrop). |
+| Red cell classes such as spherocyte, schistocyte, target cell, sickle cell, acanthocyte | not-built | - |  | The RBC model has 7 other classes (angled, borderline ovalocyte, burr, fragmented, ovalocyte, rounded, teardrop). A pre-registered attempt to learn spherocyte and target cell from two open datasets (13 Dec 2026, ml-training/RBC_V020_PLAN.md) did NOT transfer between sources (spherocyte 0 of 2,000 and 0 of 559 found), so nothing was built or released. |
 | Parasite (malaria), reticulocyte, inclusion or crystal models | not-built | - |  |  |
 | Disease-level diagnosis from images | not-built | - |  | No model does this; none is intended to. |
 
