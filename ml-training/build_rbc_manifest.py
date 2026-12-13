@@ -16,8 +16,8 @@ IMG = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
 CAP, CROP = 2000, 80
 ELS = [("borderline", None), ("angled", None), ("overlap", None), ("two", None), ("three", None), ("round", "normal"), ("oval", "ovalocyte"),
        ("burr", "burr_cell"), ("fragment", "schistocyte_fragment"), ("tear", "teardrop")]
-TYAS = [("elliptocyte", "ovalocyte"), ("pencil", "pencil_cell"), ("tear", "teardrop"), ("acanth", "acanthocyte"), ("stomato", "stomatocyte"),
-        ("target", "target_cell"), ("spher", "spherocyte"), ("hypochrom", "hypochromic"), ("normal", "normal")]
+TYAS = [("elliptocyte", "ovalocyte"), ("pencil", "pencil_cell"), ("tear", "teardrop"), ("acanth", "acanthocyte"), ("acanto", "acanthocyte"), ("stomato", "stomatocyte"),
+        ("target", "target_cell"), ("spher", "spherocyte"), ("spero", "spherocyte"), ("hypochrom", "hypochromic"), ("normal", "normal")]
 CHULA = {0: "normal", 3: "spherocyte", 4: "target_cell", 5: "stomatocyte", 6: "ovalocyte", 7: "teardrop", 8: "burr_cell", 9: "schistocyte_fragment",
          11: "hypochromic", 12: "ovalocyte"}   # 1 macrocyte, 2 microcyte (size depends on scale), 10 uncategorised: not used
 FIELDS = ["path", "dataset", "label", "group", "sha256", "width", "height", "sharpness", "blurred", "licence", "split"]
@@ -60,17 +60,30 @@ def load_elsafty(path, discover):
 
 
 def load_tyas(root, work, discover):
+    """Tyas RBCdataset: nine zips, one per class (e.g. '6 TARGETSEL 851.zip'), or already-unzipped class folders. Zips are read in place."""
+    import zipfile
     from PIL import Image
-    files = [p for p in Path(root).rglob("*") if p.suffix.lower() in IMG]; unknown = Counter(); out = []
-    folders = Counter(p.parent.name for p in files)
-    if discover: print("Tyas folders:", dict(folders))
-    for p in sorted(files):
-        lab, known = rule(p.parent.name, TYAS)
-        if not known: unknown[p.parent.name] += 1; continue
-        data = p.read_bytes(); im = Image.open(io.BytesIO(data)).convert("RGB")
-        out.append(dict(path=str(p), dataset="tyas_rbc", label=lab, group="tyas:" + p.stem, sha256=hashlib.sha256(data).hexdigest(), width=im.size[0],
-                        height=im.size[1], sharpness="", blurred=0, licence="CC BY 4.0", split=""))
-    if unknown: sys.exit(f"Tyas folders with no rule: {dict(unknown)}. Amend the table in the plan first.")
+    unknown = Counter(); out = []; found = Counter()
+    sources = [(p.stem, p, None) for p in sorted(Path(root).rglob("*.zip"))]
+    for p in sorted(q for q in Path(root).rglob("*") if q.suffix.lower() in IMG): sources.append((p.parent.name, None, p))
+    for name, zp, single in sources:
+        lab, known = rule(name, TYAS)
+        if not known: unknown[name] += 1; continue
+        if zp is not None:
+            zf = zipfile.ZipFile(zp)
+            for n in sorted(x for x in zf.namelist() if Path(x).suffix.lower() in IMG and "__MACOSX" not in x):
+                data = zf.read(n); im = Image.open(io.BytesIO(data)).convert("RGB"); dest = Path(work) / "tyas" / lab / (Path(zp).stem.replace(" ", "_") + "_" + Path(n).stem + ".png")
+                found[name] += 1
+                if not discover: dest.parent.mkdir(parents=True, exist_ok=True); im.save(dest)
+                out.append(dict(path=str(dest), dataset="tyas_rbc", label=lab, group="tyas:" + Path(zp).stem + ":" + Path(n).stem, sha256=hashlib.sha256(data).hexdigest(),
+                                width=im.size[0], height=im.size[1], sharpness="", blurred=0, licence="CC BY 4.0", split=""))
+        else:
+            data = single.read_bytes(); im = Image.open(io.BytesIO(data)).convert("RGB"); found[name] += 1
+            out.append(dict(path=str(single), dataset="tyas_rbc", label=lab, group="tyas:" + single.stem, sha256=hashlib.sha256(data).hexdigest(), width=im.size[0],
+                            height=im.size[1], sharpness="", blurred=0, licence="CC BY 4.0", split=""))
+    if discover: print("Tyas classes found (images per zip or folder):", dict(found)); print("Tyas mapped labels:", dict(Counter(r["label"] for r in out)))
+    if unknown: sys.exit(f"Tyas zips or folders with no rule: {dict(unknown)}. Amend the table in the plan first.")
+    if not out: sys.exit("Tyas: no images found. Check the folder.")
     return out
 
 

@@ -40,3 +40,6 @@ Elsafty: existing slide-level split. Chula: grouped by source smear image, 80/10
 
 ## Limits (stated in advance)
 No clinical validation. Labels are the dataset authors'. At most five patients cover spherocytes and target cells in Tyas and an unknown number in Chula. Intervals are image level and too narrow. Any positive result is a research result only; none of it is shown in the app as a validated finding. If the primary rule fails (expected), the result is recorded as a negative finding.
+
+## Amendment 13 Dec 2026 (from file names only; no Tyas or Chula image had been scored)
+The Tyas download is nine zips, one per class: "1 Elliptocyte 1211", "2 pencil 24", "3 teardrop 2076", "4 normal 1426", "5 stomatocyte 382", "6 TARGETSEL 851", "7 hypochromic 222", "8 SPERO bulat 562", "9 acantocyte 354" (7,108 cells, as the paper states). Two name rules were added so the Indonesian spellings map to the planned classes: "spero" to spherocyte and "acanto" to acanthocyte. The script now reads the zips in place. The Chula discover run found 706 images, 591 label files and 16,026 cuttable cells (3,694 skipped near the border); the 80-pixel crop size is unchanged. Pencil cells (24) are too few to learn and will be reported as untestable.
