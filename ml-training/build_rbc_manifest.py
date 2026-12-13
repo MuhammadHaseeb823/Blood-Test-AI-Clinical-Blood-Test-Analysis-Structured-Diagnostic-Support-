@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the red cell v0.2.0 manifests (all sources, plus three leave-one-source-out manifests). Plan: RBC_V020_PLAN.md (fixed 13 Dec 2026).
 
-  python build_rbc_manifest.py --discover --elsafty-manifest manifest_resplit.csv --tyas DIR --chula DIR
+  python build_rbc_manifest.py --discover --tyas DIR --chula DIR      (Elsafty manifest optional for --discover)
   python build_rbc_manifest.py --elsafty-manifest manifest_resplit.csv --tyas DIR --chula DIR --work cells_out --out-dir rbc_manifests
 
 --elsafty-manifest : the slide-level manifest made earlier for the red cell model v0.1.0 (columns path,label,group,split,...)
@@ -106,10 +106,12 @@ def write(path, rows):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--elsafty-manifest", required=True); ap.add_argument("--tyas", required=True); ap.add_argument("--chula", required=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--elsafty-manifest", default=""); ap.add_argument("--tyas", required=True); ap.add_argument("--chula", required=True)
     ap.add_argument("--work", default="rbc_cells"); ap.add_argument("--out-dir", default="rbc_manifests"); ap.add_argument("--discover", action="store_true")
     a = ap.parse_args(); rng = random.Random(0)
-    els, tyas, chula = load_elsafty(a.elsafty_manifest, a.discover), load_tyas(a.tyas, a.work, a.discover), load_chula(a.chula, a.work, a.discover)
+    if not a.elsafty_manifest and not a.discover: sys.exit("--elsafty-manifest is required unless you only run --discover")
+    els = load_elsafty(a.elsafty_manifest, a.discover) if a.elsafty_manifest else []
+    tyas, chula = load_tyas(a.tyas, a.work, a.discover), load_chula(a.chula, a.work, a.discover)
     if a.discover: print("counts: elsafty", len(els), "tyas", len(tyas), "chula", len(chula)); return
     for rows in (tyas, chula): split_by_group(rows, rng)
     src = {"elsafty_rbc": cap(els, rng), "tyas_rbc": cap(tyas, rng), "chula_rbc12": cap(chula, rng)}
