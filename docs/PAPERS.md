@@ -15,12 +15,11 @@ The number of realistic papers (4-6 now, 7-8 over time) is an estimate from a re
 
 Start with 1, 2 and 3. A clinical co-investigator and a statistician are strongly advised for 2 and 3.
 
-## Current set of drafts (12 Dec 2026)
-Drafted as documents (in the author's Claude Docs account, not yet in the repository): 
-1. Pre-registered outside testing of open-data white cell classifiers (covers rows 2 and 3 above in one paper: outside tests, negative results included).
-2. Blood Test Insight and ClinQC Pro: open, transparent software for haematology teaching and quality control (overview, bridge, verification, audit).
-3. Auditable formula, rule and reference-interval engines for haematology teaching software (arithmetic audit, evidence register, AneRBC flag check).
-4. Morphology in Blood Test Insight: protocols, human-reviewed image suggestions and a blood film pipeline.
-5. Combining rules, statistical models and AI explanations without hiding disagreement (design and verification; the blinded expert evaluation in row 4 above is still to be done).
+## Current set of drafts (updated 13 Dec 2026: consolidated for quality)
+Drafted as documents (in the author's Claude Docs account, not yet in the repository). Papers 2 to 5 of the 12 Dec set were consolidated: the formula/rule/reference audit and the evidence-fusion design are now sections 7 and 8 of the platform paper. The two older split drafts are kept unchanged and are not for submission.
+1. **Flagship:** Pre-registered outside testing of open-data white cell classifiers: what held up and what did not. Now includes the clean Bodzas test (13 Dec 2026), where v0.5.0 was not shown better than v0.4.0.
+2. **Platform:** Blood Test Insight and ClinQC Pro: open, transparent software for haematology teaching and quality control. Now also covers the audited formula, rule and reference engines and the evidence-fusion and answer-checking layer.
+3. **Morphology (on hold):** Morphology in Blood Test Insight: protocols, human-reviewed image suggestions and a blood film pipeline. Waiting for any decision on spherocyte, target cell and platelet data (no cleared dataset; Chula-RBC-12 licence question open).
+Kept, not for submission: Auditable formula, rule and reference-interval engines (merged into paper 2); Combining rules, statistical models and AI explanations (merged into paper 2).
 
 ClinQC Pro's biochemistry simulation study is already published (Tariq et al., Br J Biomed Sci 2026;83:17568, doi 10.3389/bjbs.2026.17568); papers 2 to 5 cite it and describe only what was added afterwards. Antimicrobial-resistance features added after that publication are not in the repository version used for the drafts and still need to be described.
