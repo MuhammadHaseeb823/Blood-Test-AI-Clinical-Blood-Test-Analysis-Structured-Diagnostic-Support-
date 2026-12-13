@@ -24,6 +24,11 @@ CHULA = {0: "normal", 3: "spherocyte", 4: "target_cell", 5: "stomatocyte", 6: "o
 FIELDS = ["path", "dataset", "label", "group", "sha256", "width", "height", "sharpness", "blurred", "licence", "split"]
 
 
+def safe(name):
+    """Kaggle refuses file names with # and other special characters: keep letters, digits, underscore, dot and hyphen only."""
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", str(name)).strip("_")
+
+
 def rule(name, table):
     n = name.lower()
     for key, lab in table:
@@ -73,7 +78,7 @@ def load_tyas(root, work, discover):
         if zp is not None:
             zf = zipfile.ZipFile(zp)
             for n in sorted(x for x in zf.namelist() if Path(x).suffix.lower() in IMG and "__MACOSX" not in x):
-                data = zf.read(n); im = Image.open(io.BytesIO(data)).convert("RGB"); dest = Path(work) / "tyas" / lab / (Path(zp).stem.replace(" ", "_") + "_" + Path(n).stem + ".png")
+                data = zf.read(n); im = Image.open(io.BytesIO(data)).convert("RGB"); dest = Path(work) / "tyas" / lab / (safe(Path(zp).stem) + f"_{found[name]:05d}.png")
                 found[name] += 1
                 if not discover: dest.parent.mkdir(parents=True, exist_ok=True); im.save(dest)
                 out.append(dict(path=str(dest), dataset="tyas_rbc", label=lab, group="tyas:" + Path(zp).stem + ":" + Path(n).stem, sha256=hashlib.sha256(data).hexdigest(),
@@ -105,7 +110,7 @@ def load_chula(root, work, discover):
                 if c not in (1, 2, 10): bad[c] += 1
                 continue
             if x - half < 0 or y - half < 0 or x + half > im.size[0] or y + half > im.size[1]: skipped += 1; continue
-            crop = im.crop((x - half, y - half, x + half, y + half)); dest = Path(work) / "chula" / CHULA[c] / f"{lp.stem}_{i}.png"
+            crop = im.crop((x - half, y - half, x + half, y + half)); dest = Path(work) / "chula" / CHULA[c] / f"{safe(lp.stem)}_{i}.png"
             if not discover: dest.parent.mkdir(parents=True, exist_ok=True); crop.save(dest)
             out.append(dict(path=str(dest), dataset="chula_rbc12", label=CHULA[c], group="chula:" + lp.stem, sha256=hashlib.sha256(crop.tobytes()).hexdigest(),
                             width=CROP, height=CROP, sharpness="", blurred=0, licence="MIT text in repository (Chula PIC Lab 2021); ethics not stated", split=""))
