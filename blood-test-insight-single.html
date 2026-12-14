@@ -7853,7 +7853,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
   };
 
   /* ---------- runtime (browser only) ---------- */
-  const RT = { ort: null, sessions: {}, busy: {}, res: {}, err: {}, occ: {}, img: {} };
+  const RT = { ort: null, sessions: {}, busy: {}, res: {}, err: {}, occ: {}, img: {}, sec: {}, grp: "", ver: "" };
   const canRun = () => typeof location !== "undefined" && /^https?:$/.test(location.protocol);
   function loadOrt() {
     if (RT.ort) return Promise.resolve(RT.ort);
@@ -7909,26 +7909,50 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       ${canRun() ? `<p><button class="btn" data-occ="${esc(m.id)}">Show what the answer depends on</button> <span class="mini">Occlusion map: shows what the model used, not that it is right.</span></p>${oc ? `<canvas data-occc="${esc(m.id)}" width="${m.input_size}" height="${m.input_size}" style="width:192px;height:192px;border:1px solid var(--line)"></canvas>` : ""}` : ""}
       <div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Probability</th></tr></thead><tbody>${r.top.map(t => `<tr><td>${esc(t.label)}</td><td>${pct(t.p)}</td></tr>`).join("")}</tbody></table></div>`;
   }
-  function card(m) {
+  const SECS = [["summary", "Summary"], ["classes", "Per-class results"], ["limits", "Known limits"], ["data", "Data and file"], ["try", "Try it"]];
+  const isRbc = m => /rbc|red/i.test(m.id + " " + (m.area || ""));
+  function secBody(m, k) {
     const t = m.test, rng = t.acc_range ? ` (patient-level range ${pct(t.acc_range[0])} to ${pct(t.acc_range[1])})` : " (patient-level range not computed)";
     const f1r = t.f1_range ? ` (range ${t.f1_range[0].toFixed(2)} to ${t.f1_range[1].toFixed(2)})` : "";
-    return `<div class="card" data-model="${esc(m.id)}"><div class="card-head"><h3 class="card-title">${esc(m.title)} <span class="mini">${esc(m.area)}</span></h3><span class="pill mute">${esc(m.name)} v${esc(m.version)}</span></div>
-      <div class="alert warn"><b>${esc(m.status)}.</b> ${esc(m.intended_use)}</div>
+    if (k === "summary") return `<div class="alert warn"><b>${esc(m.status)}.</b> ${esc(m.intended_use)}</div>
       <p><b>Test results</b> on ${t.n.toLocaleString()} cells not used for training: accuracy ${pct(t.accuracy)}${rng}; macro-F1 ${t.macro_f1.toFixed(3)}${f1r}.</p>
       <p class="mini"><b>Referral.</b> ${esc(m.referral)}</p>
-      <p class="mini"><b>Outside-lab check.</b> ${esc(m.outside)}</p>
-      ${perClass(m)}
-      <details><summary>Known limits (${m.limits.length})</summary><ul>${m.limits.map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>
-      <details><summary>Data, licence and file</summary><p class="mini">${esc(m.dataset.name)}. Licence ${esc(m.dataset.licence)}. <a href="${esc(m.dataset.source)}" target="_blank" rel="noopener">Source</a>.<br>${esc(m.dataset.attribution)}<br>Input ${m.input_size}×${m.input_size}, ${(m.onnx_bytes / 1e6).toFixed(1)} MB, SHA-256 <code>${esc(m.onnx_sha256.slice(0, 16))}…</code></p></details>
-      <div class="row" style="gap:8px;margin-top:10px;align-items:center">${canRun() ? `<label class="btn primary" style="cursor:pointer">Classify one cell image in this browser<input type="file" accept="image/*" data-run="${esc(m.id)}" hidden></label><span class="mini">One centred, cropped single cell. The image stays on this device.</span>` : `<span class="mini">Running a model needs the app opened from its web address (GitHub Pages or a local server), not from a saved file.</span>`}</div>
-      <div data-out="${esc(m.id)}">${resultHTML(m)}</div></div>`;
+      <p class="mini"><b>Outside-lab check.</b> ${esc(m.outside)}</p>`;
+    if (k === "classes") return `<div class="table-wrap"><table><thead><tr><th>Class</th><th>Test cells</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>${t.per_class.map(r => `<tr><td>${esc(r.label)}</td><td>${r.support}</td><td>${r.precision.toFixed(2)}</td><td>${r.recall.toFixed(2)}</td><td>${r.f1.toFixed(2)}</td></tr>`).join("")}</tbody></table></div><p class="mini">Classes with few test cells have very uncertain numbers.</p>`;
+    if (k === "limits") return `<ul>${m.limits.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+    if (k === "data") return `<p class="mini">${esc(m.dataset.name)}. Licence ${esc(m.dataset.licence)}. <a href="${esc(m.dataset.source)}" target="_blank" rel="noopener">Source</a>.<br>${esc(m.dataset.attribution)}<br>Input ${m.input_size}×${m.input_size}, ${(m.onnx_bytes / 1e6).toFixed(1)} MB, SHA-256 <code>${esc(m.onnx_sha256.slice(0, 16))}…</code></p>`;
+    return `<div class="row" style="gap:8px;align-items:center">${canRun() ? `<label class="btn primary" style="cursor:pointer">Classify one cell image in this browser<input type="file" accept="image/*" data-run="${esc(m.id)}" hidden></label><span class="mini">One centred, cropped single cell. The image stays on this device.</span>` : `<span class="mini">Running a model needs the app opened from its web address (GitHub Pages or a local server), not from a saved file.</span>`}</div>
+      <div data-out="${esc(m.id)}">${resultHTML(m)}</div>`;
+  }
+  const tabs = (attr, items, cur) => `<div class="tabs mtabs">${items.map(([k, l]) => `<button type="button" ${attr}="${esc(k)}" class="${k === cur ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+  function card(m) {
+    const cur = RT.sec[m.id] || (RT.res[m.id] || RT.busy[m.id] || RT.err[m.id] ? "try" : "summary");
+    return `<div class="card" data-model="${esc(m.id)}"><div class="card-head"><h3 class="card-title">${esc(m.title)} <span class="mini">${esc(m.area)}</span></h3><span class="pill mute">${esc(m.name)} v${esc(m.version)}</span></div>
+      ${tabs("data-msec", SECS.map(([k, l]) => [k, k === "classes" ? l + " (" + m.test.per_class.length + ")" : k === "limits" ? l + " (" + m.limits.length + ")" : l]), cur)}
+      <div class="m-sec">${secBody(m, cur)}</div></div>`;
+  }
+  function compareTable(list) {
+    return `<div class="card"><h3 class="card-title">Versions side by side</h3><div class="table-wrap"><table><thead><tr><th>Model</th><th>Test cells</th><th>Accuracy (own test)</th><th>Macro-F1</th><th>Classes</th></tr></thead><tbody>${list.map(m => `<tr><td>${esc(m.name)} v${esc(m.version)}</td><td>${m.test.n.toLocaleString()}</td><td>${pct(m.test.accuracy)}</td><td>${m.test.macro_f1.toFixed(3)}</td><td>${m.test.per_class.length}</td></tr>`).join("")}</tbody></table></div><p class="mini">Own-test accuracy does not predict outside accuracy. See the Model benchmark page for the outside tests.</p></div>`;
   }
   function page(el) {
-    const cards = BTI.modelCards || [];
+    const cards = BTI.modelCards || [], wbc = cards.filter(m => !isRbc(m)), rbc = cards.filter(isRbc);
+    const grp = RT.grp && (RT.grp === "about" || (RT.grp === "rbc" ? rbc.length : wbc.length)) ? RT.grp : (wbc.length ? "wbc" : rbc.length ? "rbc" : "about");
+    const G = [["wbc", "White blood cell models (" + wbc.length + ")"], ["rbc", "Red blood cell model (" + rbc.length + ")"], ["about", "About these models"]];
+    let body = "";
+    if (!cards.length) body = `<div class="card"><p>No model cards are installed.</p></div>`;
+    else if (grp === "wbc") {
+      const vers = wbc.map(m => [m.id, "v" + m.version + (m === cards[0] ? " (default)" : "")]).concat([["_cmp", "Compare versions"]]);
+      const ver = vers.some(v => v[0] === RT.ver) ? RT.ver : wbc[0].id;
+      body = `<div class="alert warn"><b>Default model: ${esc(cards[0].name)} v${esc(cards[0].version)}.</b> It is listed first because it scored higher than the newer v0.5.0 on the clean Bodzas outside test (82.9% against 78.6%, plan fixed beforehand). Newer is not better here. Every version is kept so its results stay visible.</div>
+        ${tabs("data-mver", vers, ver)}${ver === "_cmp" ? compareTable(wbc) : card(wbc.find(m => m.id === ver))}`;
+    } else if (grp === "rbc") body = `<div class="alert warn"><b>The red cell shape model failed its outside test</b> (RedTell). It is kept so the result stays visible. There is no spherocyte or target-cell model.</div>${rbc.map(card).join("")}`;
+    else body = `<div class="card"><h3 class="card-title">About these models</h3><p class="mini">Other ways to use a model: the <b>AI morphology</b> page can also connect to your own model server (see <code>ml-training/</code>). Results from this page are not stored with patient records. Licence and ethics readings for the training data are in the Research centre dataset register and are not legal advice.</p></div>`;
     el.innerHTML = `<div class="page-head"><div><h2>Trained models</h2><p class="mini">Models trained for this project, with their cards. They run in your browser: no server, no upload.</p></div></div>
-      <div class="alert crit"><b>Research only. Not validated for clinical use.</b> These models classify single cropped cells and give candidate labels for a trained morphologist to check. They do not diagnose. Each result below is limited by its own test results and limits.</div>
-      ${cards.length ? `<div class="alert warn"><b>Default model: ${esc(cards[0].name)} v${esc(cards[0].version)}.</b> It is listed first because it scored higher than the newer v0.5.0 on the clean Bodzas outside test (82.9% against 78.6%, plan fixed beforehand). Newer is not better here. Every version is kept below so its results stay visible.</div>${card(cards[0])}${cards.length > 1 ? `<details class="card"><summary><b>Other versions and models (${cards.length - 1})</b>: v0.5.0 is newer but was not shown to be better; the red cell model failed its outside test</summary>${cards.slice(1).map(card).join("")}</details>` : ""}` : `<div class="card"><p>No model cards are installed.</p></div>`}
-      <div class="card"><p class="mini">Other ways to use a model: the <b>AI morphology</b> page can also connect to your own model server (see <code>ml-training/</code>). Results from this page are not stored with patient records. Licence and ethics readings for the training data are in the Research centre dataset register and are not legal advice.</p></div>`;
+      <div class="alert crit"><b>Research only. Not validated for clinical use.</b> These models classify single cropped cells and give candidate labels for a trained morphologist to check. They do not diagnose. Each result is limited by its own test results and limits.</div>
+      ${tabs("data-mgrp", G, grp)}${body}`;
+    el.querySelectorAll("[data-mgrp]").forEach(b => b.onclick = () => { RT.grp = b.dataset.mgrp; page(el); });
+    el.querySelectorAll("[data-mver]").forEach(b => b.onclick = () => { RT.ver = b.dataset.mver; page(el); });
+    el.querySelectorAll("[data-msec]").forEach(b => b.onclick = () => { const c = b.closest("[data-model]"); RT.sec[c.dataset.model] = b.dataset.msec; page(el); });
     el.querySelectorAll("[data-run]").forEach(inp => inp.onchange = async () => {
       const m = cards.find(c => c.id === inp.dataset.run), f = inp.files[0]; if (!m || !f) return;
       RT.busy[m.id] = true; RT.err[m.id] = ""; RT.res[m.id] = null; RT.occ[m.id] = null; RT.img[m.id] = f; page(el);
@@ -8507,7 +8531,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 (function (root) {
   "use strict";
   const BTI = root.BTI || (root.BTI = {});
-  const SKIP = new Set(["home", "dashboard", "manual", "selftest", "morph", "reference", "records", "compare", "trends", "converter", "film", "analyzers", "explain", "about"]);
+  const SKIP = new Set(["home", "dashboard", "manual", "selftest", "morph", "reference", "records", "compare", "trends", "converter", "film", "analyzers", "explain", "about", "models"]);
   const IGNORE = c => c.classList.contains("page-head") || c.classList.contains("alert") || c.classList.contains("tabs") || c.classList.contains("subtabs") || c.classList.contains("sticky-actions") || c.tagName === "SCRIPT" || c.tagName === "STYLE";
   const HEAD = "h2,h3,h4,summary,.card-title";
   const mem = {};

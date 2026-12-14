@@ -4,7 +4,7 @@
 (function (root) {
   "use strict";
   const BTI = root.BTI || (root.BTI = {});
-  const SKIP = new Set(["home", "dashboard", "manual", "selftest", "morph", "reference", "records", "compare", "trends", "converter", "film", "analyzers", "explain", "about"]);
+  const SKIP = new Set(["home", "dashboard", "manual", "selftest", "morph", "reference", "records", "compare", "trends", "converter", "film", "analyzers", "explain", "about", "models"]);
   const IGNORE = c => c.classList.contains("page-head") || c.classList.contains("alert") || c.classList.contains("tabs") || c.classList.contains("subtabs") || c.classList.contains("sticky-actions") || c.tagName === "SCRIPT" || c.tagName === "STYLE";
   const HEAD = "h2,h3,h4,summary,.card-title";
   const mem = {};

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (2026-12-14)
+- **Trained models page reorganised into sub-pages:** White blood cell models (one tab per version plus "Compare versions"), Red blood cell model, About; inside each model, tabs for Summary, Per-class results, Known limits, Data and file, Try it. Content unchanged.
 - **Sub-header tabs on every multi-section page** (`assets/js/subtabs.js`): Results, Settings, Training, Research centre, Reports, Reference library, Experiments, Integrated view, Quality control and others now show one section per tab, plus an "All" tab for the old full view. Nothing was removed or simplified; charts are unchanged.
 - **Dashboard tiles and cards now open their pages** (the click handler ignored the tiles before): Patients, Analyses, Abnormal rate and Critical flags open Patients & records, Morphology pending opens Manual morphology, Imports opens Batch import; card titles open Trends, Results, AI interpretation, Laboratory profiles, Administration; review rows open the record.
 
