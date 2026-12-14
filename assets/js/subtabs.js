@@ -12,7 +12,7 @@
   const NAMES = { evidence: ["Overview", "Evidence register"] };
   const mem = {};
   let obs = null, timer = null;
-  const own = n => { if (!n) return ""; const c = n.cloneNode(true); c.querySelectorAll(".mini,small,span,.sub,.muted,.pill,.badge").forEach(x => x.remove()); return c.textContent || n.textContent; };
+  const own = n => { if (!n) return ""; const c = n.cloneNode(true); c.querySelectorAll(".mini,small,span,.sub,.muted,.pill,.badge,.pg-info,button").forEach(x => x.remove()); return c.textContent || n.textContent; };
   const clean = t => { t = String(t || "").replace(/\s+/g, " ").trim().replace(/\s*\(\d+\)\s*$/, "").replace(/^\d+\.\s*/, ""); return t.length > 26 ? t.slice(0, 25).trim() + "…" : t; };
   const headOf = c => { if (/^H[2-4]$/.test(c.tagName) && c.classList.contains("sec-title")) return own(c); const h = c.matches && c.matches("details") ? c.querySelector("summary") : c.querySelector(":scope > " + HEAD.split(",").join(", :scope > ")) || c.querySelector(".card-head " + HEAD.replace(",.card-title", "")) || c.querySelector(HEAD); return h ? own(h) : ""; };
   /* units for one container: [{label, els}] and the elements before the first unit */
