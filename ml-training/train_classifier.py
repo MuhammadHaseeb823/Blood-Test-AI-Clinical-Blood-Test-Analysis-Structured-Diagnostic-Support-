@@ -57,6 +57,8 @@ def main():
     ap.add_argument("--stop-after", type=int, default=0, help="run at most N epochs in this session, save last.pt and pause (0 = no limit)")
     ap.add_argument("--strong-aug", action="store_true",
                     help="stronger stain/colour/scale/focus variation to reduce dependence on one scanner (does not replace external validation)")
+    ap.add_argument("--robust-aug", action="store_true",
+                    help="EXP-01: add stain, resolution, JPEG and defocus variation (robust_aug.py, ranges fixed in EXP01_PLAN.md) in front of --strong-aug")
     a = ap.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -78,6 +80,8 @@ def main():
         train_tf = T.Compose([T.Resize((a.size, a.size)), T.RandomHorizontalFlip(), T.RandomVerticalFlip(), T.RandomRotation(180),
                               T.ColorJitter(0.25, 0.25, 0.25, 0.05), T.RandomApply([T.GaussianBlur(5, (0.1, 1.5))], p=0.2),
                               T.ToTensor(), T.Normalize(MEAN, STD)])
+    if a.robust_aug:
+        import robust_aug; train_tf = T.Compose([T.Lambda(robust_aug.robust)] + train_tf.transforms)   # PIL-level effects first, then the usual pipeline
     eval_tf = T.Compose([T.Resize((a.size, a.size)), T.ToTensor(), T.Normalize(MEAN, STD)])
     tl = DataLoader(Manifest(split["train"], classes, train_tf), batch_size=a.batch, shuffle=True, num_workers=2)
     vl = DataLoader(Manifest(split["val"], classes, eval_tf), batch_size=64, shuffle=False, num_workers=2)
