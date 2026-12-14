@@ -1,5 +1,7 @@
 /* node tests/new-modules.js : checks for the statistics, fusion, uncertainty, explanation, trend, retrieval, pipeline, reader-study and experiment modules. */
 const path = require("path"), J = path.join(__dirname, "..", "assets", "js") + path.sep;
+/* UI modules register their pages as they load, so a stub must exist before loading them */
+require(J + "core.js"); globalThis.BTI.registerPage = globalThis.BTI.registerPage || (() => {});
 ["core", "rules-supplied", "units", "refs", "formulas", "insight", "interp", "morph-data", "api", "ai", "db", "kb", "compare", "stats", "uncertainty", "fusion", "explain", "trend", "retrieval", "pipeline", "readers", "experiments", "qc-rules", "lab-ops", "clinqc", "models-data", "benchmark"].forEach(f => { try { require(J + f + ".js"); } catch (e) { if (!["compare", "kb", "ai", "lab-ops"].includes(f)) throw e; console.log("note: could not load", f, e.message.slice(0, 60)); } });
 const B = globalThis.BTI; if (B.refs && B.refs.ready === false && B.refs.init) B.refs.init();
 B.registerPage = B.registerPage || (() => {}); B.statusOf = B.statusOf || ((p, v, rg) => ({ t: !rg ? "Not assessed" : v < rg[0] ? "low" : v > rg[1] ? "high" : "Within interval" })); require(J + "zip.js"); require(J + "reports.js");

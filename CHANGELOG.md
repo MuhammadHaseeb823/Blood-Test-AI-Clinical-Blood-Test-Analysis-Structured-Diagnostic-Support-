@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased (2026-12-14)
+- **Morphology** is now one sidebar entry with three tabs (Manual morphology, AI morphology, Blood film pipeline).
+- **Hover "i" icon on every page title** saying what the page is for and what to keep in mind (assets/js/pageinfo.js).
+- **Dashboard abnormal rate** now excludes analyses that were not assessed against a profile and says how many were skipped.
+- **Docs:** ROADMAP.md marked as a dated log with corrected stale lines; new docs/NEXT_STEPS.md (plan and non-claims). Test harness now stubs registerPage before loading UI modules, so the two "could not load" notes are gone.
 - **Clinical explanations moved into Results** as a top tab beside "Analysis results", with a research-and-education-only notice. Old links to the page still work. No content removed.
 - **Sub-header tabs extended** to the Manual (Getting started, AI and data, Analysis tools, Reference; contents links open the right tab), Evidence (Overview, Evidence register), About and Analyzers.
 - **Trained models page reorganised into sub-pages:** White blood cell models (one tab per version plus "Compare versions"), Red blood cell model, About; inside each model, tabs for Summary, Per-class results, Known limits, Data and file, Try it. Content unchanged.

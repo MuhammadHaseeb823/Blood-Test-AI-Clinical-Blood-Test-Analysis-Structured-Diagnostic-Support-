@@ -45,7 +45,7 @@
     const recs = BTI.db.all(), pats = BTI.db.patients(), batches = BTI.db.batches(), hasDemo = recs.some(r => r.source === "demo");
     const abn = recs.filter(r => r.summary.flagged.length), crit = recs.filter(r => r.summary.critical.length);
     const pend = recs.filter(r => !r.morph && (r.summary.interp || []).some(i => ["anaemia", "microcytosis", "macrocytosis", "hypochromia", "thrombocytopenia", "neutropenia", "pancytopenia", "bicytopenia"].includes(i)));
-    const daily = lastN(recs, 30), spark = daily.map(d => d.v), rate = recs.length ? Math.round(abn.length / recs.length * 100) : 0;
+    const daily = lastN(recs, 30), spark = daily.map(d => d.v), unass = recs.filter(r => !r.summary.flagged.length && !r.summary.profile), assessed = recs.length - unass.length, rate = assessed ? Math.round(abn.length / assessed * 100) : 0;
     /* value-level status distribution */
     let nOk = 0, nLow = 0, nHigh = 0; recs.forEach(r => { const fl = {}; r.summary.flagged.forEach(x => { fl[x.id] = x.flag; }); BTI.PARAMS.forEach(p => { if (r.data[p.key] == null) return; if (fl[p.id] === "low") nLow++; else if (fl[p.id] === "high") nHigh++; else nOk++; }); });
     const cnt = {}, flagLow = {}, flagHigh = {}, prof = {}, find = {};
@@ -61,7 +61,7 @@
     const kpi = [
       V.kpi({ icon: I.users, label: "Patients", value: pats.length, sub: pats.filter(p => p.records > 1).length + " with repeat results", go: "records" }),
       V.kpi({ icon: I.flask, label: "Analyses", value: recs.length, sub: "last 30 days", spark: V.spark(spark), go: "records" }),
-      V.kpi({ icon: I.alert, label: "Abnormal rate", value: rate + "<small>%</small>", sub: abn.length + " of " + recs.length, tone: rate > 60 ? "warn" : "", go: "records" }),
+      V.kpi({ icon: I.alert, label: "Abnormal rate", value: rate + "<small>%</small>", sub: abn.length + " of " + assessed + " assessed" + (unass.length ? " (" + unass.length + " not assessed)" : ""), tone: rate > 60 ? "warn" : "", go: "records" }),
       V.kpi({ icon: I.bolt, label: "Critical flags", value: crit.length, sub: crit.length ? "need prompt review" : "none flagged", tone: crit.length ? "crit" : "ok", go: "records" }),
       V.kpi({ icon: I.eye, label: "Morphology pending", value: pend.length, sub: "abnormal indices, no film record", go: "morph" }),
       V.kpi({ icon: I.inbox, label: "Imports", value: batches.length, sub: batches.reduce((a, b) => a + (b.rolledBack ? 0 : b.count), 0) + " records imported", go: "import" })

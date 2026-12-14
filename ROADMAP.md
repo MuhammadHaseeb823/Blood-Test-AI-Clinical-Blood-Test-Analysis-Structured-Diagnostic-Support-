@@ -1,3 +1,5 @@
+> **Note (December 2026).** This file is a dated log of build passes. Lines saying something is "not done" were true when written, and some have since changed (FHIR import and research-only trained image models now exist). **The current, authoritative list is [docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md).** What is planned next, and what is deliberately not claimed, is in [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md).
+
 # Status and limits (read before relying on anything)
 
 ## Complete and tested in this build
@@ -9,7 +11,7 @@ Formula engine, rule engine, supplied-rule parity, unit conversion, automatic pr
 - **AI morphology**: asks a general vision model for boxes. It is *not* a trained, validated classifier; no sensitivity/specificity is claimed. A real model needs expert-labelled images, QC and validation.
 - **Morphology pictures**: original schematic illustrations, not microscopy. You can attach your own properly licensed images with attribution.
 - **Internal reference ranges**: illustrative defaults, not a validated source — load your laboratory's own.
-- **ML engine**: simple in-browser logistic regression; the separate image/trend models in the plan are not built.
+- **ML engine**: in-browser classical models (logistic regression, forest, boosting, SVM). Separate trained image models now exist as research-only ONNX files (see Trained models and docs/MODEL_EVALUATION.md); none is clinically validated, and a red cell shape model failed its outside tests.
 - **PDF reports**: via the browser print dialog ("Save as PDF").
 
 ## Needs a secured backend (not possible on GitHub Pages)
@@ -22,10 +24,10 @@ Real authentication and per-user permissions (roles here are UI-only), encrypted
 - **Sandbox**: formulas have a test box and version compare; there is no general approve/rollback sandbox for rules, references and protocols yet.
 - **Sample manager / authorisation workflow**: records have review/approval fields, but no full sample-status workflow (registered → validated → authorised → released) or configurable pipeline.
 - **Dashboard widgets** are fixed (not user-rearrangeable).
-- No FHIR, TIFF or ZIP-batch import yet.
+- FHIR R4 import exists (fourth pass below). TIFF and ZIP-batch import are not built.
 
 ## Not implemented yet
-Multi-language interface/reports; trained CBC/RBC/WBC/platelet/trend ML models; validated protocol library beyond the editable defaults; literature citation database per rule.
+Multi-language interface/reports; trained CBC, platelet and trend ML models (white cell and red cell image models exist as research-only files); validated protocol library beyond the editable defaults; literature citation database per rule.
 
 ## External review (Nov 2026) — status
 
