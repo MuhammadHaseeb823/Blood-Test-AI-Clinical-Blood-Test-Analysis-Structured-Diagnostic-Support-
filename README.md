@@ -19,10 +19,11 @@ No install and no login. Press **Try an example case** on the home page.
 
 | | |
 |---|---|
-| ![Dashboard](docs/screenshots/01-dashboard.png)<br>**Dashboard** | ![Results](docs/screenshots/02-results.png)<br>**Results** with reference source on every value |
-| ![Integrated view](docs/screenshots/03-integrated-view.png)<br>**Integrated view**: evidence, contradictions and gaps | ![Manual morphology](docs/screenshots/04-morphology.png)<br>**Manual morphology** with teaching pictures |
+| ![Dashboard](docs/screenshots/01-dashboard.png)<br>**Dashboard** | ![Results](docs/screenshots/02-results.png)<br>**Results** with a tab for each section and the reference source on every value |
+| ![Integrated view](docs/screenshots/03-integrated-view.png)<br>**Integrated view**: evidence, contradictions and gaps | ![Manual morphology](docs/screenshots/04-morphology.png)<br>**Morphology** (manual, AI and blood-film tabs) with teaching pictures |
 | ![Trained models](docs/screenshots/05-trained-models.png)<br>**Trained models** with model cards | ![Model benchmark](docs/screenshots/06-model-benchmark.png)<br>**Model benchmark**: internal against outside accuracy |
 | ![Quality control](docs/screenshots/07-quality-control.png)<br>**Quality control** (Westgard rules) | ![Reports](docs/screenshots/08-reports.png)<br>**Reports** with review and approval |
+| ![Clinical explanations](docs/screenshots/09-clinical-explanations.png)<br>**Clinical explanations**, a tab inside Results (research and education only) | ![Hover info](docs/screenshots/10-hover-info.png)<br>**Hover the small i** next to any page title to see what the page is for |
 
 ## What it does
 
