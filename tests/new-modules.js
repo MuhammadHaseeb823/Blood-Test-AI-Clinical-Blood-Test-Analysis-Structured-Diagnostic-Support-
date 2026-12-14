@@ -96,6 +96,7 @@ const S = B.stats, r3 = x => x.toFixed(3);
   add("FUS-02", "Numbers + human film observation = 2 independent lines", "2", () => B.fuse(mkE({ rules: ["haemolysis"], manual: ["haemolysis"] }), null).items[0].nLines);
   add("FUS-03", "Human denial against an engine is a contested item needing review", "true|true", () => { const i = B.fuse(mkE({ rules: ["spherocytes"] }, ["spherocytes"]), null).items[0]; return [i.conflict, i.reviewRequired].join("|"); });
   add("FUS-04", "AI-only concept is labelled unvalidated", "true", () => B.fuse(mkE({ ai: ["sickle"] }), null).items[0].onlyUnvalidated);
+  add("FUS-EV1", "Evidence map has one chain per finding, with support and a review flag, and invents nothing", "1|1|true", () => { const F = B.fuse(mkE({ rules: ["microcytosis"] }), null), g = B.evidenceGraph(F, []); return [g.length, g[0].support.length, g[0].review].join("|"); });
   add("FUS-05", "Missing tests are listed (iron deficiency without ferritin)", "true", () => B.fuse(mkE({ rules: ["iron_deficiency"] }), { hb: 9, mcv: 70 }).items[0].missing.length > 0);
   add("FUS-06", "Result always carries the not-a-diagnosis note", "true", () => /not a diagnosis/.test(B.fuse(mkE({}), null).note));
   add("FUS-07", "Counterfactual: low Hb needs a positive change to reach the interval", "true", () => { const c = B.counterfactual({ hb: 9, gender: "F", age: 35 }).find(x => x.id === "hb"); return !!c && c.flag === "low" && c.to_reach_interval > 0; });

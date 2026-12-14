@@ -82,6 +82,18 @@
       note: "This is a structured summary of what separate engines raised. It is not a diagnosis and has not been evaluated against clinical outcomes." };
   };
 
+  /* One chain per finding for the evidence map: observed finding, what supports it, competing explanations, what is missing, human review.
+     Built only from what fuse() and discriminate() already return; it adds no new claim. */
+  BTI.evidenceGraph = function (F, disc) {
+    disc = disc || [];
+    return (F && F.items || []).map(i => {
+      const competing = [];
+      disc.forEach(d => { if (d.a === i.concept && d.labelB) competing.push({ label: d.labelB, both: d.bothRaised, missing: d.missing.slice(), other: d.other.slice() }); else if (d.b === i.concept && d.labelA) competing.push({ label: d.labelA, both: d.bothRaised, missing: d.missing.slice(), other: d.other.slice() }); });
+      const missing = Array.from(new Set(i.missing.concat(...competing.map(c => c.missing))));
+      return { concept: i.concept, label: i.label, status: i.status, tone: i.tone, lines: i.lines.slice(), support: i.engines.map(k => ({ engine: k, line: BTI.FUSION_LINES[k].line, text: i.evidence[k] || "" })), competing, missing, review: i.reviewRequired, conflict: i.conflict };
+    });
+  };
+
   /* what would have to change for each flagged value to sit inside its interval (a transparency aid, not advice) */
   BTI.counterfactual = function (d) {
     const a = BTI.analyse(d), out = [];

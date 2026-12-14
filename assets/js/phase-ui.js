@@ -26,10 +26,27 @@
       ${F.notRun.length ? `<p class="mini"><b>Did not run or no output:</b> ${F.notRun.map(n => ENG[n.engine] + " (" + esc(n.why) + ")").join("; ")}</p>` : ""}
       ${F.unresolved.length ? `<div class="alert warn"><b>Unresolved</b><ul>${F.unresolved.map(u => `<li>${esc(u)}</li>`).join("")}</ul></div>` : ""}
       <div class="row" style="gap:8px;align-items:center"><input id="fvBy" placeholder="Reviewer name" style="min-width:180px"><button class="btn primary" id="fvSave">Save structured review</button><button class="btn" id="fvExp">Export reviews (JSON)</button><span class="mini" id="fvMsg"></span></div></div>
+      ${F.items.length ? `<div class="card" id="evMap"><h3 class="card-title">Evidence map</h3><p class="mini">One finding at a time: what was observed, what supports it, which competing explanations are worth keeping in mind, what is missing, and where a person has to decide. It restates the table above; it adds no new claim.</p><div class="chips" id="evChips"></div><div id="evChain"></div></div>` : ""}
       ${BTI.discriminate(F, last.data).length ? `<div class="card"><h3 class="card-title">What would help tell competing explanations apart</h3><p class="mini">Teaching prompts, not decision rules. Each row is listed as unreviewed in the evidence register.</p><div class="table-wrap"><table><thead><tr><th>Competing</th><th>Tests the app holds</th><th>Not entered</th><th>Also useful (not an app input)</th><th>How results lean</th></tr></thead><tbody>${BTI.discriminate(F, last.data).map(d => `<tr><td><b>${esc(d.labelA)}</b> vs <b>${esc(d.labelB)}</b>${d.bothRaised ? "" : `<div class="mini">only one side raised</div>`}</td><td>${d.tests.filter(t => t.entered).map(t => esc(t.name) + " " + num(t.value)).join(", ") || "none entered"}</td><td>${d.missing.length ? "<b>" + esc(d.missing.join(", ")) + "</b>" : "all entered"}</td><td>${esc(d.other.join("; "))}</td><td class="mini">${esc(d.lean)}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
       <div class="card"><h3 class="card-title">What would have to change</h3>${cf.length ? `<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Value</th><th>Interval</th><th>Change needed to reach it</th></tr></thead><tbody>${cf.map(c => `<tr><td>${esc(c.name)}</td><td>${num(c.value)} ${esc(c.unit)} (${c.flag})</td><td>${num(c.interval[0])} to ${num(c.interval[1])}</td><td>${c.to_reach_interval > 0 ? "+" : ""}${num(c.to_reach_interval)} ${esc(c.unit)} (${num(c.percent, 0)}%)</td></tr>`).join("")}</tbody></table></div><p class="mini">A transparency aid showing how far each flagged value is from its interval. It is not a target or advice.</p>` : `<p>No flagged values with a reference interval.</p>`}</div>
       <div class="card"><h3 class="card-title">Search the knowledge cards</h3><div class="row" style="gap:8px"><input id="rtQ" placeholder="e.g. low MCV high RDW" style="flex:1"><button class="btn" id="rtGo">Search</button></div><div id="rtOut" class="mini"></div></div>
       <div class="card"><h3 class="card-title">Check an AI answer's citations</h3><p class="mini">Paste an answer that cites cards like [KB:microcytosis]. It checks the cited cards exist and that numbers next to a citation come from the card or this analysis.</p><textarea id="ckT" rows="4" style="width:100%"></textarea><p><button class="btn" id="ckGo">Check</button></p><div id="ckOut"></div></div>`;
+    if (F.items.length) {
+      const G = BTI.evidenceGraph(F, BTI.discriminate(F, last.data)); let sel = 0;
+      const col = (n, t, body, cls) => `<div class="ev-col ${cls || ""}"><div class="ev-n">${n}</div><h4>${t}</h4>${body}</div>`, li = a => a.length ? `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="mini">None</p>`;
+      const draw = () => {
+        $("#evChips", el).innerHTML = G.map((g, ix) => `<span class="chip ${ix === sel ? "on" : ""}" data-ev="${ix}">${esc(g.label)}</span>`).join("");
+        const g = G[sel];
+        $("#evChain", el).innerHTML = `<div class="ev-chain">` +
+          col(1, "Observed finding", `<p><b>${esc(g.label)}</b></p><p class="mini">${esc(g.status)}</p>`, g.conflict ? "crit" : "") + `<i class="ev-arr">›</i>` +
+          col(2, "Supporting information", li(g.support.map(x => `<b>${esc(ENG[x.engine])}</b>: ${esc(x.text)}`)) + `<p class="mini">${g.lines.length} evidence line${g.lines.length === 1 ? "" : "s"}</p>`) + `<i class="ev-arr">›</i>` +
+          col(3, "Competing explanations", li(g.competing.map(c => `<b>${esc(c.label)}</b>${c.both ? " (also raised)" : ""}`)) + `<p class="mini">Listed as questions, not as a ranking.</p>`) + `<i class="ev-arr">›</i>` +
+          col(4, "Missing information", li(g.missing.map(esc))) + `<i class="ev-arr">›</i>` +
+          col(5, "Human assessment", `<p>${g.review ? "A person needs to review this item." : "Still a person's decision."}</p><p class="mini">Record it in the table above.</p>`, g.review ? "warn" : "") + `</div>`;
+        $$("#evChips .chip", el).forEach(c => c.onclick = () => { sel = +c.dataset.ev; draw(); });
+      };
+      draw();
+    }
     $("#fvSave", el).onclick = () => {
       const by = $("#fvBy", el).value.trim(); if (!by) { $("#fvMsg", el).textContent = "Enter a reviewer name."; return; }
       const items = F.items.map((i, ix) => ({ concept: i.concept, decision: $(`[data-rv="${ix}"]`, el).value || "not reviewed", note: $(`[data-rn="${ix}"]`, el).value, lines: i.nLines, status: i.status }));
