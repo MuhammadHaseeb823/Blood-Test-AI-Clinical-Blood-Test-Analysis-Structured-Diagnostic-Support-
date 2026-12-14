@@ -148,7 +148,7 @@
     <div id="out"></div>
   </div>
   </div>
-  <div id="resPaneExplain" hidden>
+  <div id="resPaneExplain" data-info-key="explain" hidden>
     <div class="page-head"><div><h2>Clinical explanations</h2><p class="sub">Searchable educational notes on each pattern the engine can raise. Open any card for associations, discriminating clues and sensible next steps.</p></div></div>
     <div class="alert crit"><b>Research and education only.</b> These are general background notes. They are not medical advice, not a diagnosis, and they do not use any patient's values. They need review by a qualified professional.</div>
     <div class="card explain-tools">
@@ -335,6 +335,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 <script src="assets/js/palette.js"></script>
 <script src="assets/js/phase-ui.js"></script>
 <script src="assets/js/subtabs.js"></script>
+<script src="assets/js/pageinfo.js"></script>
 <script src="assets/js/selftest.js"></script>
 </body>
 </html>
