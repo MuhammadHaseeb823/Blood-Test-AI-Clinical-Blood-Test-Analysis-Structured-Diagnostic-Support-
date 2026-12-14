@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (2026-12-14)
+- **Sub-header tabs on every multi-section page** (`assets/js/subtabs.js`): Results, Settings, Training, Research centre, Reports, Reference library, Experiments, Integrated view, Quality control and others now show one section per tab, plus an "All" tab for the old full view. Nothing was removed or simplified; charts are unchanged.
+- **Dashboard tiles and cards now open their pages** (the click handler ignored the tiles before): Patients, Analyses, Abnormal rate and Critical flags open Patients & records, Morphology pending opens Manual morphology, Imports opens Batch import; card titles open Trends, Results, AI interpretation, Laboratory profiles, Administration; review rows open the record.
+
 ## Unreleased (2026-12-13)
 - **Default model changed to WBC v0.4.0:** the Trained models page and the film pipeline list v0.4.0 first (higher than v0.5.0 on the clean Bodzas test, 82.9% against 78.6%); the other versions and the red cell model sit under "Other versions and models". Nothing was removed; every card, file and checksum is unchanged.
 - **Red cell experiment (spherocyte and target cell), result recorded:** plan fixed on 13 Dec 2026 before any image was scored; EfficientNet-B0, one run, seed 42, trained on one open dataset and tested on the other (Tyas RBCdataset and Chula-RBC-12). The pre-registered rule was NOT met: spherocyte 0 of 2,000 and 0 of 559 found; target cell 0.5% and 59.6%. The 88.9% on a mixed same-source split leaks and is not evidence. Colour alone reaches 41-43%, so a slide-colour shortcut is possible. No model released; the feature list still says spherocyte and target-cell classes are not built. Files in `ml-training/external_results/rbc_v020/`; register rows for both datasets updated (images not redistributed).

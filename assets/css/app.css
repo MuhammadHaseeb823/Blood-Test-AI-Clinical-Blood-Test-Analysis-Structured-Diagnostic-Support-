@@ -361,3 +361,16 @@ kbd{border:1px solid var(--line,#cbd5e1);border-bottom-width:2px;border-radius:5
 .nav-filter{width:100%;box-sizing:border-box;margin:0 0 6px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:.85rem}
 .side .nav-filter{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff}.side .nav-filter::placeholder{color:#7d8ba6}
 .nav button{padding-top:7px;padding-bottom:7px}
+
+.d-link{color:inherit;text-decoration:none}.d-link:hover{color:var(--brand);text-decoration:underline}
+.kpi[data-go]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* sub-header tabs (assets/js/subtabs.js) */
+.st-off{display:none!important}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:8px 0;position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.subtabs button{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:.84rem;color:var(--muted);background:var(--card);white-space:nowrap}
+.subtabs button:hover{color:var(--text,inherit);border-color:var(--brand)}
+.subtabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.subtabs button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.subtabs .st-all{margin-left:auto;background:transparent}
+@media(max-width:700px){.subtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}}

@@ -654,8 +654,9 @@
 
   /* =====================  EVENTS  ===================== */
   function wire() {
+    document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('[role="link"][data-go]')) { e.preventDefault(); show(e.target.dataset.go); } });
     document.addEventListener("click", e => {
-      const t = e.target.closest("button,a,.chip,.swatch,img,.kb>button,.drop-zone"); if (!t) return;
+      const t = e.target.closest("button,a,.chip,.swatch,img,.kb>button,.drop-zone,[data-go]"); if (!t) return;
       if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); return; }
       if (t.matches("#nav button")) { show(t.dataset.page); return; }
       if (t.dataset.demo) { loadDemo(t.dataset.demo); return; }

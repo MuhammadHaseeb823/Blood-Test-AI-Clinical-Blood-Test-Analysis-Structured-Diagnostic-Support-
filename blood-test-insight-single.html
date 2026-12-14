@@ -371,6 +371,19 @@ kbd{border:1px solid var(--line,#cbd5e1);border-bottom-width:2px;border-radius:5
 .side .nav-filter{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff}.side .nav-filter::placeholder{color:#7d8ba6}
 .nav button{padding-top:7px;padding-bottom:7px}
 
+.d-link{color:inherit;text-decoration:none}.d-link:hover{color:var(--brand);text-decoration:underline}
+.kpi[data-go]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* sub-header tabs (assets/js/subtabs.js) */
+.st-off{display:none!important}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:8px 0;position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.subtabs button{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:.84rem;color:var(--muted);background:var(--card);white-space:nowrap}
+.subtabs button:hover{color:var(--text,inherit);border-color:var(--brand)}
+.subtabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.subtabs button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.subtabs .st-all{margin-left:auto;background:transparent}
+@media(max-width:700px){.subtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}}
+
 </style>
 </head>
 <body>
@@ -4132,8 +4145,9 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
 
   /* =====================  EVENTS  ===================== */
   function wire() {
+    document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('[role="link"][data-go]')) { e.preventDefault(); show(e.target.dataset.go); } });
     document.addEventListener("click", e => {
-      const t = e.target.closest("button,a,.chip,.swatch,img,.kb>button,.drop-zone"); if (!t) return;
+      const t = e.target.closest("button,a,.chip,.swatch,img,.kb>button,.drop-zone,[data-go]"); if (!t) return;
       if (t.dataset.go) { e.preventDefault(); show(t.dataset.go); return; }
       if (t.matches("#nav button")) { show(t.dataset.page); return; }
       if (t.dataset.demo) { loadDemo(t.dataset.demo); return; }
@@ -4815,7 +4829,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       V.kpi({ icon: I.users, label: "Patients", value: pats.length, sub: pats.filter(p => p.records > 1).length + " with repeat results", go: "records" }),
       V.kpi({ icon: I.flask, label: "Analyses", value: recs.length, sub: "last 30 days", spark: V.spark(spark), go: "records" }),
       V.kpi({ icon: I.alert, label: "Abnormal rate", value: rate + "<small>%</small>", sub: abn.length + " of " + recs.length, tone: rate > 60 ? "warn" : "", go: "records" }),
-      V.kpi({ icon: I.bolt, label: "Critical flags", value: crit.length, sub: crit.length ? "need prompt review" : "none flagged", tone: crit.length ? "crit" : "ok" }),
+      V.kpi({ icon: I.bolt, label: "Critical flags", value: crit.length, sub: crit.length ? "need prompt review" : "none flagged", tone: crit.length ? "crit" : "ok", go: "records" }),
       V.kpi({ icon: I.eye, label: "Morphology pending", value: pend.length, sub: "abnormal indices, no film record", go: "morph" }),
       V.kpi({ icon: I.inbox, label: "Imports", value: batches.length, sub: batches.reduce((a, b) => a + (b.rolledBack ? 0 : b.count), 0) + " records imported", go: "import" })
     ].join("");
@@ -4825,15 +4839,15 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
         <div class="row"><button class="btn primary" data-go="input">New analysis</button><button class="btn" data-go="import">Import files</button>${hasDemo ? `<button class="btn ghost" id="dRmSamples">Remove samples</button>` : `<button class="btn ghost" id="dAddSamples">Load synthetic samples</button>`}${edit ? `<button class="btn ghost" id="dReset">Reset layout</button>` : ""}<button class="btn ghost" id="dLayout">${edit ? "Done" : "Customise layout"}</button><button class="btn ghost" id="dConv">⇄ Units</button></div></div>
       <div class="kpis">${kpi}</div>
       <div class="d-grid">
-        <div class="card span2"><div class="card-head"><h3 class="card-title">Analyses per day</h3><span class="mini">by sample date · last 30 days</span></div>${V.area(daily, { label: "Analyses per day" })}</div>
-        <div class="card"><h3 class="card-title">Result values</h3>${V.donut([{ label: "Within interval", v: nOk, color: C.ok }, { label: "Below interval", v: nLow, color: C.low }, { label: "Above interval", v: nHigh, color: C.sig }], { big: nOk + nLow + nHigh, small: "values", label: "Result status" })}</div>
-        <div class="card"><h3 class="card-title">Most often abnormal</h3><p class="mini"><i class="dot" style="background:var(--low)"></i>below <i class="dot" style="background:var(--high)"></i>above</p>${V.hbars(topP, { empty: "No abnormal values yet." })}</div>
-        <div class="card"><h3 class="card-title">Automated findings</h3>${V.hbars(topF, { empty: "No automated findings yet." })}</div>
-        <div class="card"><h3 class="card-title">Reference profiles</h3>${V.donut(profSegs, { big: recs.length, small: "analyses", label: "Reference profiles" })}</div>
-        <div class="card span2"><div class="card-head"><h3 class="card-title">Latest analysis at a glance</h3>${latest ? `<span class="mini">${esc(latest.patientId || "no ID")} · ${esc(latest.sampleDate || "")}</span>` : ""}</div>${snap ? `<div class="gauges">${snap}</div>` : `<p class="mini">Run an analysis to see each value placed against its reference interval.</p>`}</div>
-        <div class="card"><h3 class="card-title">Needs review</h3>${crit.length || pend.length ? crit.slice(-3).reverse().map(r => `<div class="rv crit"><b>${esc(r.patientId || "no ID")}</b><span>${esc(r.summary.critical[0])}</span></div>`).join("") + pend.slice(-3).reverse().map(r => `<div class="rv"><b>${esc(r.patientId || "no ID")}</b><span>Morphology not recorded</span></div>`).join("") : `<p class="mini">Nothing waiting.</p>`}</div>
-        <div class="card"><h3 class="card-title">Engines</h3><div class="eng">${eng.map(e => `<span class="pill ${BTI.integrations.on(e[0]) ? "ok" : "mute"}">${esc(e[1])} ${BTI.integrations.on(e[0]) ? "on" : "off"}</span>`).join("")}</div><button class="btn sm ghost" data-go="admin" style="margin-top:8px">Manage</button></div>
-        <div class="card"><h3 class="card-title">Recent &amp; favourite patients</h3>${peopleHTML(pats)}</div>
+        <div class="card span2"><div class="card-head"><h3 class="card-title"><a href="#/trends" data-go="trends" class="d-link">Analyses per day</a></h3><span class="mini">by sample date · last 30 days</span></div>${V.area(daily, { label: "Analyses per day" })}</div>
+        <div class="card"><h3 class="card-title"><a href="#/results" data-go="results" class="d-link">Result values</a></h3>${V.donut([{ label: "Within interval", v: nOk, color: C.ok }, { label: "Below interval", v: nLow, color: C.low }, { label: "Above interval", v: nHigh, color: C.sig }], { big: nOk + nLow + nHigh, small: "values", label: "Result status" })}</div>
+        <div class="card"><h3 class="card-title"><a href="#/records" data-go="records" class="d-link">Most often abnormal</a></h3><p class="mini"><i class="dot" style="background:var(--low)"></i>below <i class="dot" style="background:var(--high)"></i>above</p>${V.hbars(topP, { empty: "No abnormal values yet." })}</div>
+        <div class="card"><h3 class="card-title"><a href="#/aiinterp" data-go="aiinterp" class="d-link">Automated findings</a></h3>${V.hbars(topF, { empty: "No automated findings yet." })}</div>
+        <div class="card"><h3 class="card-title"><a href="#/labprofiles" data-go="labprofiles" class="d-link">Reference profiles</a></h3>${V.donut(profSegs, { big: recs.length, small: "analyses", label: "Reference profiles" })}</div>
+        <div class="card span2"><div class="card-head"><h3 class="card-title"><a href="#/results" data-go="results" class="d-link">Latest analysis at a glance</a></h3>${latest ? `<span class="mini">${esc(latest.patientId || "no ID")} · ${esc(latest.sampleDate || "")}</span>` : ""}</div>${snap ? `<div class="gauges">${snap}</div>` : `<p class="mini">Run an analysis to see each value placed against its reference interval.</p>`}</div>
+        <div class="card"><h3 class="card-title"><a href="#/records" data-go="records" class="d-link">Needs review</a></h3>${crit.length || pend.length ? crit.slice(-3).reverse().map(r => `<div class="rv crit"><a href="#" class="d-link" data-ropen="${esc(r.id)}"><b>${esc(r.patientId || "no ID")}</b></a><span>${esc(r.summary.critical[0])}</span></div>`).join("") + pend.slice(-3).reverse().map(r => `<div class="rv"><a href="#" class="d-link" data-ropen="${esc(r.id)}"><b>${esc(r.patientId || "no ID")}</b></a><span>Morphology not recorded</span></div>`).join("") : `<p class="mini">Nothing waiting.</p>`}</div>
+        <div class="card"><h3 class="card-title"><a href="#/admin" data-go="admin" class="d-link">Engines</a></h3><div class="eng">${eng.map(e => `<span class="pill ${BTI.integrations.on(e[0]) ? "ok" : "mute"}">${esc(e[1])} ${BTI.integrations.on(e[0]) ? "on" : "off"}</span>`).join("")}</div><button class="btn sm ghost" data-go="admin" style="margin-top:8px">Manage</button></div>
+        <div class="card"><h3 class="card-title"><a href="#/records" data-go="records" class="d-link">Recent &amp; favourite patients</a></h3>${peopleHTML(pats)}</div>
       </div></div>`;
     el.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => { BTI.favourites.toggle(b.dataset.fav); dash(el); });
     el.querySelectorAll("[data-openpat]").forEach(b => b.onclick = () => BTI.openPatient && BTI.openPatient(b.dataset.openpat));
@@ -8483,6 +8497,80 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     $("#fgRel", el).onclick = () => { try { const j = J("#fgT"); show(BTI.figures.reliabilitySVG(BTI.stats.ece(j.conf, j.correct).bins), "reliability.svg"); } catch (e) { $("#fgOut", el).textContent = "Needs JSON with conf and correct arrays."; } };
   }
   BTI.registerPage("experiments", "Experiments and monitoring", expPage);
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Sub-header tabs: a page with several sections gets a tab bar, one tab per section.
+   Nothing is removed or changed: every section stays in the page, the tabs only choose which one is shown.
+   "All" shows the whole page as before. */
+(function (root) {
+  "use strict";
+  const BTI = root.BTI || (root.BTI = {});
+  const SKIP = new Set(["home", "dashboard", "manual", "selftest", "morph", "reference", "records", "compare", "trends", "converter", "film", "analyzers", "explain", "about"]);
+  const IGNORE = c => c.classList.contains("page-head") || c.classList.contains("alert") || c.classList.contains("tabs") || c.classList.contains("subtabs") || c.classList.contains("sticky-actions") || c.tagName === "SCRIPT" || c.tagName === "STYLE";
+  const HEAD = "h2,h3,h4,summary,.card-title";
+  const mem = {};
+  let obs = null, timer = null;
+  const own = n => { if (!n) return ""; const c = n.cloneNode(true); c.querySelectorAll(".mini,small,span,.sub,.muted,.pill,.badge").forEach(x => x.remove()); return c.textContent || n.textContent; };
+  const clean = t => { t = String(t || "").replace(/\s+/g, " ").trim().replace(/\s*\(\d+\)\s*$/, "").replace(/^\d+\.\s*/, ""); return t.length > 26 ? t.slice(0, 25).trim() + "…" : t; };
+  const headOf = c => { if (/^H[2-4]$/.test(c.tagName) && c.classList.contains("sec-title")) return own(c); const h = c.matches && c.matches("details") ? c.querySelector("summary") : c.querySelector(":scope > " + HEAD.split(",").join(", :scope > ")) || c.querySelector(".card-head " + HEAD.replace(",.card-title", "")) || c.querySelector(HEAD); return h ? own(h) : ""; };
+  /* units for one container: [{label, els}] and the elements before the first unit */
+  function unitsOf(box) {
+    const kids = Array.from(box.children).filter(c => !IGNORE(c));
+    const secs = kids.filter(c => c.classList.contains("sec-title"));
+    const U = []; let pre = [];
+    if (secs.length >= 3) {
+      let cur = null;
+      kids.forEach(c => { if (c.classList.contains("sec-title")) { cur = { label: clean(own(c)), els: [c] }; U.push(cur); } else if (cur) cur.els.push(c); else pre.push(c); });
+      if (pre.length) U.unshift({ label: "Overview", els: pre });
+      return U;
+    }
+    kids.forEach(c => { const h = clean(headOf(c)); if (h && (c.classList.contains("card") || c.matches("details,section,.pat,.grid"))) U.push({ label: h, els: [c] }); else if (U.length) U[U.length - 1].els.push(c); else pre.push(c); });
+    if (pre.length && U.length) {
+      if (pre.some(e => e.classList.contains("card") || e.classList.contains("table-wrap"))) { const ph = box.closest("section.page"), pt = ph && ph.querySelector(".page-head h2, .page-head h1"); U.unshift({ label: clean(pt ? pt.textContent : "Overview") || "Overview", els: pre }); }
+      else U[0].els = pre.concat(U[0].els);
+    }
+    return U;
+  }
+  function best(sec) {
+    const cands = [sec].concat(Array.from(sec.children).filter(c => c.tagName === "DIV" && (!c.className || c.classList.contains("grid")) && c.children.length > 1));
+    cands.push(...Array.from(sec.querySelectorAll("#out")));
+    let top = null;
+    cands.forEach(b => { const u = unitsOf(b); if (u.length >= 2 && (!top || u.length > top.u.length)) top = { box: b, u }; });
+    return top;
+  }
+  function clear(sec) { sec.querySelectorAll(".subtabs").forEach(n => n.remove()); sec.querySelectorAll(".st-off").forEach(n => n.classList.remove("st-off")); }
+  function apply(sec) {
+    const id = sec.id; if (SKIP.has(id)) return;
+    clear(sec);
+    const t = best(sec); if (!t) return;
+    const labels = t.u.map(x => x.label), seen = {};
+    labels.forEach((l, i) => { seen[l] = (seen[l] || 0) + 1; if (seen[l] > 1) labels[i] = l + " " + seen[l]; });
+    const bar = document.createElement("div"); bar.className = "subtabs"; bar.setAttribute("role", "tablist");
+    const all = t.u.length;
+    let cur = mem[id]; if (cur == null || (cur !== "all" && cur >= all)) cur = 0;
+    const show = i => {
+      mem[id] = i;
+      t.u.forEach((x, k) => x.els.forEach(e => e.classList.toggle("st-off", i !== "all" && k !== i)));
+      bar.querySelectorAll("button").forEach(b => { const on = b.dataset.st === String(i); b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    };
+    bar.innerHTML = labels.map((l, i) => `<button type="button" role="tab" data-st="${i}">${l.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</button>`).join("") + `<button type="button" role="tab" data-st="all" class="st-all">All</button>`;
+    bar.onclick = e => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation(); show(b.dataset.st === "all" ? "all" : +b.dataset.st); try { sec.scrollIntoView({ block: "start" }); } catch (x) { } };
+    const head = Array.from(t.box.children).find(c => c.classList.contains("page-head")) || Array.from(sec.children).find(c => c.classList.contains("page-head"));
+    if (head && head.parentNode === t.box) head.after(bar); else if (head && head.parentNode === sec) head.after(bar); else t.box.prepend(bar);
+    show(cur);
+  }
+  function run() {
+    timer = null;
+    if (obs) obs.disconnect();
+    document.querySelectorAll("section.page").forEach(s => { try { apply(s); } catch (e) { } });
+    watch();
+  }
+  function watch() { if (!obs) obs = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(run, 120); }); document.querySelectorAll("section.page").forEach(s => obs.observe(s, { childList: true, subtree: true })); }
+  BTI.subtabs = { run };
+  function start() { run(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
