@@ -31,4 +31,4 @@ Plan fixed before the run (`tests/external_anerbc_cbc.js`, header). Data: the CB
 **What this does and does not show:** the flagging code reads and compares real-world report values correctly. It says nothing about diagnostic accuracy, because the dataset has no laboratory diagnosis column. Research only. Not validated for clinical use.
 
 ## Further documents
-See `docs/`: `EVIDENCE_LEVELS.md`, `MODEL_EVALUATION.md`, `STATISTICAL_ANALYSIS_PLAN.md`, `FORMULA_AND_REFERENCE_AUDIT.md`, `CLINICAL_RULE_EVIDENCE_REGISTER.csv` (all rows unreviewed), `EXPERT_REVIEW_PACK.md`, `RISK_AND_SAFETY_FILE.md`, `MONITORING_PLAN.md`, `REPRODUCIBILITY.md`, `ARCHITECTURE.md`, `PAPERS.md`, `COLLABORATION.md`.
+See `docs/`: `EVIDENCE_LEVELS.md`, `MODEL_EVALUATION.md`, `STATISTICAL_ANALYSIS_PLAN.md`, `FORMULA_AND_REFERENCE_AUDIT.md`, `CLINICAL_RULE_EVIDENCE_REGISTER.csv` (all rows unreviewed), `EXPERT_REVIEW_PACK.md`, `RISK_AND_SAFETY_FILE.md`, `MONITORING_PLAN.md`, `REPRODUCIBILITY.md`, `ARCHITECTURE.md`,`COLLABORATION.md`.
