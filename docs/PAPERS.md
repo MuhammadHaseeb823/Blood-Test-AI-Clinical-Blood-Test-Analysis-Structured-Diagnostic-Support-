@@ -17,9 +17,9 @@ Start with 1, 2 and 3. A clinical co-investigator and a statistician are strongl
 
 ## Current set of drafts (updated 13 Dec 2026: consolidated for quality)
 Drafted as documents (in the author's Claude Docs account, not yet in the repository). Papers 2 to 5 of the 12 Dec set were consolidated: the formula/rule/reference audit and the evidence-fusion design are now sections 7 and 8 of the platform paper. The two older split drafts are kept unchanged and are not for submission.
-1. **Flagship:** Pre-registered outside testing of open-data white cell classifiers: what held up and what did not. Now includes the clean Bodzas test (13 Dec 2026), where v0.5.0 was not shown better than v0.4.0.
+1. **White cell paper (flagship):** Pre-registered outside testing of open-data white cell classifiers: what held up and what did not. Two figures at 300 dpi in `docs/figures/` (`tools/make-wbc-figures.py`). Now includes the clean Bodzas test (13 Dec 2026), where v0.5.0 was not shown better than v0.4.0.
 2. **Platform:** Blood Test Insight and ClinQC Pro: open, transparent software for haematology teaching and quality control. Now also covers the audited formula, rule and reference engines and the evidence-fusion and answer-checking layer.
-3. **Red cell negative result (new, 13 Dec 2026):** A pre-registered test of spherocyte and target-cell classifiers across two open datasets: a negative result. Short report; figures at 300 dpi are in `docs/figures/` (drawn by `tools/make-rbc-figures.py` from the saved result files).
+3. **Red cell shape classifiers:** Red cell shape classifiers did not transfer between open datasets: two pre-registered tests (the shape model on RedTell, and the spherocyte and target-cell experiment on Tyas and Chula). Figures at 300 dpi are in `docs/figures/` (`tools/make-rbc-figures.py`).
 4. **Morphology (on hold):** Morphology in Blood Test Insight: protocols, human-reviewed image suggestions and a blood film pipeline. The spherocyte and target-cell experiment (13 Dec 2026) did not meet its pre-registered rule, so there is no model to report; at most a short negative-result report. Platelets: no cleared dataset.
 Kept, not for submission: Auditable formula, rule and reference-interval engines (merged into paper 2); Combining rules, statistical models and AI explanations (merged into paper 2).
 
