@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased (2026-12-14)
+- **Integrated view: Evidence map** tab (`BTI.evidenceGraph`, test FUS-EV1).
+- **Reports: report template** (lab name, address, logo, header, footer, accent colour, signature line, saved-version log); the not-a-diagnosis line cannot be removed (test RPT-06).
+- **EXP-01** (ml-training/EXP01_PLAN.md, robust_aug.py, run_exp01_kaggle.py): plan fixed before any run; no result yet.
 - **Morphology** is now one sidebar entry with three tabs (Manual morphology, AI morphology, Blood film pipeline).
 - **Hover "i" icon on every page title** saying what the page is for and what to keep in mind (assets/js/pageinfo.js).
 - **Dashboard abnormal rate** now excludes analyses that were not assessed against a profile and says how many were skipped.

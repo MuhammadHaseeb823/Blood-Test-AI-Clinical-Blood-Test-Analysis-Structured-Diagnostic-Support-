@@ -11,7 +11,7 @@ Ideas, in the order they would be tried. Each would be pre-registered (plan fixe
 
 | ID | Question | Comparison |
 |---|---|---|
-| EXP-01 | Does stain, focus and resolution augmentation help on other sources? | current EfficientNet-B0 against the same model with stronger, biologically plausible augmentation |
+| EXP-01 | Does stain, focus and resolution augmentation help on other sources? | current EfficientNet-B0 against the same model with stronger, biologically plausible augmentation. **Plan fixed and script written (EXP01_PLAN.md); not yet run.** |
 | EXP-02 | Does self-supervised pre-training on unlabelled images help? | supervised only against pre-trained then fine-tuned (needs permission to use the unlabelled images) |
 | EXP-03 | Does a hierarchy (cell family, then type, then maturity) help? | flat 13 classes against hierarchical |
 | EXP-04 | Does a calibrated ensemble that can abstain help? | single models against an ensemble, judged on outside data |
@@ -23,8 +23,8 @@ Rules that stay in force: never treat model output as ground truth; synthetic im
 
 ## Software
 - **Dashboard.** The abnormal rate now counts only analyses that were assessed against a reference profile and shows how many were not. Configurable dashboard cards are not built.
-- **Integrated view.** An evidence diagram (finding, support, competing explanations, missing information) is an idea; the text version exists.
-- **Reports.** A template manager (logos, headers, footers, version history, comparison with a previous report) is not built.
+- **Integrated view.** An evidence map (finding, support, competing explanations, missing information, human review) now exists as a tab; it restates the table and adds no new claim.
+- **Reports.** A basic report template now exists (laboratory name, logo, header and footer, signature line, accent colour, saved-version log, applied to the preview, print and Word). Per-laboratory template sets, QR verification, digital signatures and comparison with a previous report are not built.
 - **Morphology.** A larger annotation workspace (zoom, select, compare person with model) is not built.
 - **Literature retrieval.** The AI checks its answers against local knowledge cards, not a live literature or guideline search. Adding one needs a maintained source and review.
 - **Security.** Patient records are stored in this browser. Real use with patient data would need a server-side database, encryption, multi-factor sign-in, backups and a UK GDPR assessment. None of that exists. Do not use real patient data.
