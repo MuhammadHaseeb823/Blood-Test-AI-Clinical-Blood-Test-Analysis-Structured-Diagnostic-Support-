@@ -22,7 +22,6 @@
       <button data-page="home"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></i>Home</button>
       <button data-page="input"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i>Start analysis</button>
       <button data-page="results"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>Results <span class="dot" id="navDot" hidden></span></button>
-      <button data-page="explain"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4z"/></svg></i>Clinical explanations</button>
       <button data-page="train"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></i>Data &amp; model</button>
       <div class="nav-sep">Help</div>
       <button data-page="reference"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg></i>Reference</button>
@@ -140,22 +139,24 @@
 
 <!-- ========== RESULTS ========== -->
 <section id="results" class="page">
+  <div class="tabs res-top" id="resTop"><button type="button" data-rtab="analysis" class="on">Analysis results</button><button type="button" data-rtab="explain">Clinical explanations</button></div>
+  <div id="resPaneAnalysis">
   <div id="resultsEmpty" class="card empty"><h3>No analysis yet</h3><p>Enter some values first.</p><button class="btn primary" data-go="input">Go to input</button></div>
   <div id="resultsBody" hidden>
     <div class="page-head"><div><h2>Analysis results</h2><p class="sub" id="metaLine"></p></div>
       <div class="row noprint"><button class="btn sm" id="saveCase">Save case</button><button class="btn sm" id="copyBtn">Copy summary</button><button class="btn sm" id="jsonBtn">Download JSON</button><button class="btn sm primary" id="printBtn">Print / save PDF</button></div></div>
     <div id="out"></div>
   </div>
-</section>
-
-<!-- ========== EXPLAIN ========== -->
-<section id="explain" class="page">
-  <div class="page-head"><div><h2>Clinical explanations</h2><p class="sub">Searchable educational notes on each pattern the engine can raise. Open any card for associations, discriminating clues and sensible next steps.</p></div></div>
-  <div class="card explain-tools">
-    <input id="kbSearch" type="search" placeholder="Search patterns, e.g. “platelets”, “B12”, “malaria”…  ( / )">
-    <div class="chips" id="kbChips"></div>
   </div>
-  <div id="kbList" class="kb-grid"></div>
+  <div id="resPaneExplain" hidden>
+    <div class="page-head"><div><h2>Clinical explanations</h2><p class="sub">Searchable educational notes on each pattern the engine can raise. Open any card for associations, discriminating clues and sensible next steps.</p></div></div>
+    <div class="alert crit"><b>Research and education only.</b> These are general background notes. They are not medical advice, not a diagnosis, and they do not use any patient's values. They need review by a qualified professional.</div>
+    <div class="card explain-tools">
+      <input id="kbSearch" type="search" placeholder="Search patterns, e.g. “platelets”, “B12”, “malaria”…  ( / )">
+      <div class="chips" id="kbChips"></div>
+    </div>
+    <div id="kbList" class="kb-grid"></div>
+  </div>
 </section>
 
 <!-- ========== TRAIN ========== -->
@@ -242,7 +243,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
       <div class="card" id="m-clinqc"><h3>ClinQC link</h3>
         <p>The <b>ClinQC link</b> page (Laboratory group) reads QC status from your separate ClinQC Pro app in the background and shows it on results: a <b>QC failure</b> or <b>warning</b> alert for any analyte whose control is out, a warning if the status is old or has never been read, the control chart with a Westgard re-check, and lot, reagent and calibration records. It is a <b>two-way</b> link: after you confirm in a dialog, the same page can add one QC result to ClinQC or edit an analyte there (reference interval, TEa, control lot, level mean and SD), and it can copy a reference interval either way when the unit matches and the interval does not depend on sex. Nothing is deleted or created in ClinQC, and ClinQC keeps its own Westgard and ML checks and stays the master record. ClinQC needs a small bridge file (<code>integrations/clinqc-bridge.js</code>; steps in <code>docs/CLINQC_INTEGRATION.md</code>). You can also ask for a confirmation before a record is saved when QC has failed. This is a display of what ClinQC reports, not a decision that a result is safe.</p></div>
       <div class="card" id="m-sidebar"><h3>Finding pages</h3>
-        <ul><li>Use the <b>Find a page</b> box at the top of the left bar to filter every page by name.</li><li>Press <kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> for search, or <kbd>g</kbd> then a letter for shortcuts (press <kbd>?</kbd>).</li><li>Pages are in six groups (Analyse, AI &amp; morphology, Laboratory, Research, Library &amp; reports, Help &amp; system). Click a group title to open it; opening one folds the others, and the group of the page you are on opens itself. The app remembers the last open group.</li></ul></div>
+        <ul><li>Use the <b>Find a page</b> box at the top of the left bar to filter every page by name.</li><li>Press <kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> for search, or <kbd>g</kbd> then a letter for shortcuts (press <kbd>?</kbd>).</li><li>Pages are in six groups (Analyse, AI &amp; morphology, Laboratory, Research, Library &amp; reports, Help &amp; system). Click a group title to open it; opening one folds the others, and the group of the page you are on opens itself. The app remembers the last open group.</li><li>Most pages have a row of <b>tabs</b> under the title, one per section, and an <b>All</b> tab that shows the whole page. <b>Clinical explanations</b> now sits inside the Results page as its own tab (research and education only).</li></ul></div>
       <div class="card" id="m-docs"><h3>Project documents</h3>
         <p>The repository's <code>docs/</code> folder has the evidence levels, model evaluation, statistical plan, rule and formula audit, risk file, monitoring plan, paper outlines and an expert review pack. <code>VALIDATION.md</code> says exactly what has and has not been tested. The middleware also has an optional <b>account mode</b> with per-person logins (see <code>SECURITY.md</code>).</p></div>
       <div class="card" id="m-settings"><h3>Settings</h3>

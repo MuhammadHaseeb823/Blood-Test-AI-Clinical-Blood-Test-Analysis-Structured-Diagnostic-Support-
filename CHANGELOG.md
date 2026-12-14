@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (2026-12-14)
+- **Clinical explanations moved into Results** as a top tab beside "Analysis results", with a research-and-education-only notice. Old links to the page still work. No content removed.
 - **Sub-header tabs extended** to the Manual (Getting started, AI and data, Analysis tools, Reference; contents links open the right tab), Evidence (Overview, Evidence register), About and Analyzers.
 - **Trained models page reorganised into sub-pages:** White blood cell models (one tab per version plus "Compare versions"), Red blood cell model, About; inside each model, tabs for Summary, Per-class results, Known limits, Data and file, Try it. Content unchanged.
 - **Sub-header tabs on every multi-section page** (`assets/js/subtabs.js`): Results, Settings, Training, Research centre, Reports, Reference library, Experiments, Integrated view, Quality control and others now show one section per tab, plus an "All" tab for the old full view. Nothing was removed or simplified; charts are unchanged.
