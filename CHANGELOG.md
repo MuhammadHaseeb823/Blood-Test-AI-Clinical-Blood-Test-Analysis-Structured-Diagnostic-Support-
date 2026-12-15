@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (2026-12-14)
+- **EXP-02 plan and tooling** (ml-training/EXP02_PLAN.md, run_exp02_kaggle.py, exp02_eval.py): repeat EXP-01 and its baseline over three seeds, scored on Acevedo and Park by one script (tested on synthetic data). Rule fixed before any new seed was trained. EXP-01 model file kept in ml-training/experiments/exp01/ for reproducibility; it is an experiment, not in the app.
 - **EXP-01 result (provisional).** Robust augmentation met its pre-written rule on Acevedo: accuracy 84.98% (84.4 to 85.6) against 82.05%, macro sensitivity 0.851 against 0.795; internal test slightly lower; neutrophils worse (93.8% to 83.9%). One seed, Acevedo not clean, model not added to the app. Files in ml-training/external_results/exp01/ and ml-training/EXP01_RESULT.md.
 - **EXP-01 Kaggle script: resumable downloads.** A dropped connection during the MLL23 download (495 of 560 MB) stopped the first run, and the half-file would have been taken as finished on a re-run. Downloads now go to a .part file, resume after a drop, and are renamed only when the size is complete (tested with a simulated drop).
 - **Exploratory confidence/conformal analysis** on the saved Bodzas probabilities (ml-training/selective_analysis.py, external_results/bodzas_selective_analysis.json). Same-laboratory only; not pre-registered; no clinical claim. EXP-01 is now tested on Acevedo (Kaggle) only; the Bodzas computer step was removed.
