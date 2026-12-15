@@ -12,6 +12,33 @@ OUT = Path("/kaggle/working/exp01") if Path("/kaggle/working").exists() else Pat
 MLL = ["basophil", "eosinophil", "lymphocyte", "lymphocyte_reactive", "monocyte", "myeloblast", "metamyelocyte", "myelocyte", "neutrophil_band", "neutrophil_segmented", "normoblast"]
 
 
+def download_resumable(url, dest, tries=12):
+    """Download to dest. Writes to dest.part, resumes after a dropped connection (HTTP Range), and only renames to dest when the size matches Content-Length,
+    so a half-downloaded file is never mistaken for a finished one."""
+    import time
+    dest = Path(dest); part = Path(str(dest) + ".part")
+    if dest.exists() and dest.stat().st_size > 1000: return
+    print("downloading", dest.name, flush=True)
+    for attempt in range(1, tries + 1):
+        have = part.stat().st_size if part.exists() else 0
+        req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                if have and r.status != 206: have = 0; part.unlink(missing_ok=True)
+                total = int(r.headers.get("Content-Length", 0)) + have
+                with open(part, "ab" if have else "wb") as f:
+                    while True:
+                        b = r.read(1 << 20)
+                        if not b: break
+                        f.write(b)
+            size = part.stat().st_size
+            if total and size < total: raise IOError(f"incomplete: {size} of {total} bytes")
+            part.rename(dest); print(f"  done {dest.name} ({size/1e6:.0f} MB)", flush=True); return
+        except Exception as e:
+            print(f"  attempt {attempt}/{tries} failed ({e}); retrying in {min(60, 5 * attempt)} s", flush=True); time.sleep(min(60, 5 * attempt))
+    sys.exit(f"Could not download {dest.name} after {tries} tries. Run the same command again; it resumes where it stopped.")
+
+
 def run(title, cmd):
     print(f"\n===== {title} =====", flush=True)
     r = subprocess.run(cmd)
@@ -26,10 +53,7 @@ def main():
     run("3/7 validation coverage (moves whole patients only)", [py, "prepare_resplit.py"])
     mll = TMP / "mll23"; mll.mkdir(exist_ok=True)
     for n in MLL:
-        d = mll / f"{n}.zip"
-        if d.exists() and d.stat().st_size > 1000: continue
-        print("downloading MLL23", n, flush=True)
-        urllib.request.urlretrieve(f"https://zenodo.org/records/14277609/files/{n}.zip?download=1", d)
+        download_resumable(f"https://zenodo.org/records/14277609/files/{n}.zip?download=1", mll / f"{n}.zip")
     run("4/7 merged manifest (KU-Optofil + MLL23)", [py, "build_multisource_manifest.py", "--ku", "manifest_resplit.csv", "--mll23", str(mll), "--work", str(TMP / "mll23_img"), "--out", "manifest_v040.csv"])
     run("5/7 training (GPU)", [py, "train_classifier.py", "--manifest", "manifest_v040.csv", "--out", "runs/exp01", "--epochs", "12", "--patience", "4", "--seed", "42", "--strong-aug", "--robust-aug"])
     run("6/7 internal test metrics + ONNX export", [py, "evaluate.py", "runs/exp01/predictions_test.csv", "--out", "runs/exp01/metrics_test.json"])
