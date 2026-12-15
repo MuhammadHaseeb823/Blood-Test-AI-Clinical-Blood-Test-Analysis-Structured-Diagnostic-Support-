@@ -1,6 +1,6 @@
 # EXP-01 plan: does stain, resolution, compression and focus augmentation help on other sources?
 
-Fixed on 14 December 2026, before any training run. Nothing in this file has been run yet. Research only; not clinically validated.
+Fixed on 14 December 2026 and revised on 15 December 2026, before any training run. Nothing in this file has been run yet. Research only; not clinically validated.
 
 ## Question
 White cell models score 91% to 94% on their own source and between 37% and 86% on other sources (docs/MODEL_EVALUATION.md). Does adding laboratory-style variation to the training images, and changing nothing else, raise accuracy on images from another source?
@@ -14,13 +14,14 @@ White cell models score 91% to 94% on their own source and between 37% and 86% o
   - defocus: Gaussian blur sigma 0.5 to 3.0, probability 0.40.
   These ranges are fixed here and are not tuned. One run, one seed. Run with `python run_exp01_kaggle.py` on Kaggle; the result is an experiment and is **not added to the app**.
 
-## Outside tests, and an honest limit
-No fully untouched outside set remains. Acevedo and Park shaped earlier design decisions; Bodzas was a clean test for v0.5.0 but has since been used to choose the default model, so a second use is a weaker test.
-- **Primary: Bodzas** (run with `ml-training/bodzas_candidate.py`, which reuses the saved v0.4.0 probabilities and checks the image order is identical; needs a local computer because the file is 46 GB). It cannot be run from Kaggle.
-- **Provisional, can be run on Kaggle:** Acevedo (`test_v040_acevedo.py`, run by the script) and Park. Reported as provisional, not clean.
+## Outside test (revised 15 December 2026, still before any training run)
+The Bodzas test is dropped: it needs a 46 GB download and a computer, and it has already been used twice. The only outside test is **Acevedo, run on Kaggle by `run_exp01_kaggle.py`**. Acevedo shaped earlier design decisions, so every result here is **provisional**, not a clean test.
 
-## Success rule (on Bodzas)
-EXP-01 macro-sensitivity higher than v0.4.0 on the same cells, exact McNemar p < 0.05, and the 95% interval of the difference above zero (patient or slide resampling where IDs exist). Also required: no rise in the share of normal cells called blast above 1.0%.
+## Success rule (on Acevedo)
+Compared with the recorded v0.4.0 Acevedo result (raw accuracy 0.8205, macro-sensitivity 0.7954, `external_results/acevedo_v040_results.json`):
+- EXP-01 macro-sensitivity higher than 0.7954, and
+- the lower end of the EXP-01 95% interval for raw accuracy above 0.8205.
+(The script's "paired" and "outcome" lines compare with v0.3.0 and are ignored for this rule.)
 
 ## Also reported, no pass bar
 Per-class sensitivity and precision, confusion matrix, expected calibration error, accuracy at the 0.70 referral threshold with the share kept, internal test accuracy (optimistic), accuracy by focal plane on Park.

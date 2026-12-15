@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased (2026-12-14)
-- **Bodzas candidate script** (ml-training/bodzas_candidate.py; `--selfcheck` reproduces the recorded v0.5.0 vs v0.4.0 numbers) and an **exploratory** confidence/conformal analysis on the saved Bodzas probabilities (ml-training/selective_analysis.py, external_results/bodzas_selective_analysis.json). Same-laboratory only; not pre-registered; no clinical claim.
+- **Exploratory confidence/conformal analysis** on the saved Bodzas probabilities (ml-training/selective_analysis.py, external_results/bodzas_selective_analysis.json). Same-laboratory only; not pre-registered; no clinical claim. EXP-01 is now tested on Acevedo (Kaggle) only; the Bodzas computer step was removed.
 - **Research-only notice is now a one-line red tag in front of the page title** instead of a large red box (Integrated view, AI-related pages, Trained models, Model benchmark, Clinical explanations). The full wording is in the tag's hover text and the page notes. Warnings about real problems (errors, critical results) are unchanged.
 - **Integrated view: Evidence map** tab (`BTI.evidenceGraph`, test FUS-EV1).
 - **Reports: report template** (lab name, address, logo, header, footer, accent colour, signature line, saved-version log); the not-a-diagnosis line cannot be removed (test RPT-06).
