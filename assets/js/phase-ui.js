@@ -5,7 +5,7 @@
   const BTI = root.BTI, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = (x, d) => (x == null || !isFinite(x) ? "n/a" : (+x).toFixed(d == null ? 2 : d));
-  const head = (t, sub) => `<div class="page-head"><div><h2>${t}</h2><p class="mini">${sub}</p></div></div><div class="alert crit"><b>Research only. Not validated for clinical use.</b> Nothing here is a diagnosis.</div>`;
+  const head = (t, sub) => `<div class="page-head"><div><h2><span class="rd-chip" title="Research only. Not validated for clinical use. Nothing here is a diagnosis.">Research only · not validated for clinical use</span>${t}</h2><p class="mini">${sub}</p></div></div>`;
   const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const tone = t => ({ crit: "s-crit", warn: "s-mild", info: "s-ok", mild: "s-mild" }[t] || "s-mild");
 
