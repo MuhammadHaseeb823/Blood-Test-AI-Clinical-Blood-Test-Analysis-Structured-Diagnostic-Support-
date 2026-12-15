@@ -28,7 +28,7 @@ Rules that stay in force: never treat model output as ground truth; synthetic im
 - **Morphology.** A larger annotation workspace (zoom, select, compare person with model) is not built.
 - **Literature retrieval.** The AI checks its answers against local knowledge cards, not a live literature or guideline search. Adding one needs a maintained source and review.
 - **Security.** Patient records are stored in this browser. Real use with patient data would need a server-side database, encryption, multi-factor sign-in, backups and a UK GDPR assessment. None of that exists. Do not use real patient data.
-- **Tests.** 240 automated checks pass and show the software behaves as written. They do not show clinical accuracy. Browser tests exist but are run separately.
+- **Tests.** 242 automated checks pass and show the software behaves as written. They do not show clinical accuracy. Browser tests exist but are run separately.
 
 ## Clinical validation
 Not started. All clinical rule-register entries are unreviewed, reference intervals are illustrative, and the models are research only. The app is a research and education tool.

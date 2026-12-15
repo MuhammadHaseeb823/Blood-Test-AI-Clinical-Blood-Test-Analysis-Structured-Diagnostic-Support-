@@ -52,7 +52,7 @@ High scores on a model's own data did not predict performance elsewhere. Details
 No build step and no dependencies. Open `index.html`, or publish the folder on GitHub Pages. For one portable file use `blood-test-insight-single.html`. Press **Ctrl/Cmd+K** to search.
 
 ```
-node tests/run-tests.js      # verification suite (240 checks)
+node tests/run-tests.js      # verification suite (242 checks)
 ```
 
 ## Documentation
