@@ -16,7 +16,7 @@ White cell models score 91% to 94% on their own source and between 37% and 86% o
 
 ## Outside tests, and an honest limit
 No fully untouched outside set remains. Acevedo and Park shaped earlier design decisions; Bodzas was a clean test for v0.5.0 but has since been used to choose the default model, so a second use is a weaker test.
-- **Primary: Bodzas** (`test_bodzas.py`, needs a local computer because the file is 46 GB; the EXP-01 model must be added to its model list with its SHA-256). It cannot be run from Kaggle.
+- **Primary: Bodzas** (run with `ml-training/bodzas_candidate.py`, which reuses the saved v0.4.0 probabilities and checks the image order is identical; needs a local computer because the file is 46 GB). It cannot be run from Kaggle.
 - **Provisional, can be run on Kaggle:** Acevedo (`test_v040_acevedo.py`, run by the script) and Park. Reported as provisional, not clean.
 
 ## Success rule (on Bodzas)

@@ -1,0 +1,54 @@
+{
+  "note": "Exploratory, not pre-registered. Both conformal halves are Bodzas (same laboratory). No clinical claim.",
+  "source": "external_results/bodzas_probabilities.npz",
+  "v0.4.0": {
+    "n": 16027,
+    "accuracy": 0.8286,
+    "auroc_right_vs_wrong": {
+      "max_probability": 0.8226,
+      "negative_entropy": 0.8198,
+      "top2_margin": 0.8181
+    },
+    "accuracy_when_keeping_most_confident_share": {
+      "1.0": 0.8286,
+      "0.9": 0.8676,
+      "0.8": 0.9,
+      "0.7": 0.9262,
+      "0.5": 0.9622
+    },
+    "conformal_same_lab": {
+      "alpha": 0.1,
+      "calibration_images": 8013,
+      "test_images": 8014,
+      "coverage_on_test_half": 0.8968,
+      "mean_set_size": 1.105,
+      "share_with_single_group": 0.8189,
+      "share_empty_set": 0.0403
+    }
+  },
+  "v0.5.0": {
+    "n": 16027,
+    "accuracy": 0.7864,
+    "auroc_right_vs_wrong": {
+      "max_probability": 0.8322,
+      "negative_entropy": 0.8431,
+      "top2_margin": 0.8229
+    },
+    "accuracy_when_keeping_most_confident_share": {
+      "1.0": 0.7864,
+      "0.9": 0.8276,
+      "0.8": 0.8626,
+      "0.7": 0.8986,
+      "0.5": 0.9574
+    },
+    "conformal_same_lab": {
+      "alpha": 0.1,
+      "calibration_images": 8013,
+      "test_images": 8014,
+      "coverage_on_test_half": 0.9045,
+      "mean_set_size": 1.242,
+      "share_with_single_group": 0.727,
+      "share_empty_set": 0.0268
+    }
+  }
+}
