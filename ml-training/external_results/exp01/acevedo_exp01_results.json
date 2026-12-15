@@ -1,0 +1,154 @@
+{
+  "n": 14744,
+  "model_sha256": "85b7e6af7c481eca1b18d55302aefdf6d5139fee9d22239164954dcc9a9ddcb3",
+  "v0.4.0": {
+    "raw_accuracy": 0.8498,
+    "ci95": [
+      0.844,
+      0.8555
+    ],
+    "macro_sens": 0.8506,
+    "per_group": {
+      "basophil": {
+        "n": 1218,
+        "sensitivity": 0.911,
+        "ci95": [
+          0.893,
+          0.925
+        ]
+      },
+      "eosinophil": {
+        "n": 3117,
+        "sensitivity": 0.999,
+        "ci95": [
+          0.997,
+          1.0
+        ]
+      },
+      "erythroblast": {
+        "n": 1551,
+        "sensitivity": 0.711,
+        "ci95": [
+          0.687,
+          0.733
+        ]
+      },
+      "monocyte": {
+        "n": 1420,
+        "sensitivity": 0.82,
+        "ci95": [
+          0.8,
+          0.84
+        ]
+      },
+      "lymphocyte": {
+        "n": 1214,
+        "sensitivity": 0.951,
+        "ci95": [
+          0.938,
+          0.962
+        ]
+      },
+      "neutrophil": {
+        "n": 3329,
+        "sensitivity": 0.839,
+        "ci95": [
+          0.826,
+          0.851
+        ]
+      },
+      "ig": {
+        "n": 2895,
+        "sensitivity": 0.723,
+        "ci95": [
+          0.706,
+          0.739
+        ]
+      }
+    },
+    "referral": {
+      "threshold": 0.7,
+      "kept_share": 0.666,
+      "kept_accuracy": 0.9188,
+      "wrong_but_kept": 797
+    }
+  },
+  "v0.3.0": {
+    "raw_accuracy": 0.7296,
+    "ci95": [
+      0.7224,
+      0.7367
+    ],
+    "macro_sens": 0.7177,
+    "per_group": {
+      "basophil": {
+        "n": 1218,
+        "sensitivity": 0.938,
+        "ci95": [
+          0.923,
+          0.951
+        ]
+      },
+      "eosinophil": {
+        "n": 3117,
+        "sensitivity": 0.995,
+        "ci95": [
+          0.992,
+          0.997
+        ]
+      },
+      "erythroblast": {
+        "n": 1551,
+        "sensitivity": 0.265,
+        "ci95": [
+          0.244,
+          0.288
+        ]
+      },
+      "monocyte": {
+        "n": 1420,
+        "sensitivity": 0.732,
+        "ci95": [
+          0.709,
+          0.755
+        ]
+      },
+      "lymphocyte": {
+        "n": 1214,
+        "sensitivity": 0.817,
+        "ci95": [
+          0.794,
+          0.838
+        ]
+      },
+      "neutrophil": {
+        "n": 3329,
+        "sensitivity": 0.857,
+        "ci95": [
+          0.845,
+          0.869
+        ]
+      },
+      "ig": {
+        "n": 2895,
+        "sensitivity": 0.42,
+        "ci95": [
+          0.402,
+          0.438
+        ]
+      }
+    },
+    "referral": {
+      "threshold": 0.759,
+      "kept_share": 0.612,
+      "kept_accuracy": 0.8288,
+      "wrong_but_kept": 1544
+    }
+  },
+  "paired": {
+    "only_v040_right": 2171,
+    "only_v030_right": 398,
+    "mcnemar_exact_p": 0.0
+  },
+  "outcome": "better"
+}

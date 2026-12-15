@@ -1,0 +1,194 @@
+{
+  "name": "ku_wbc_classifier",
+  "version": "0.4.0-exp01",
+  "classes": [
+    "band_neutrophil",
+    "basophil",
+    "blast",
+    "eosinophil",
+    "erythroblast",
+    "giant_platelet",
+    "lymphocyte",
+    "metamyelocyte",
+    "monocyte",
+    "myelocyte",
+    "platelet_cluster",
+    "reactive_lymphocyte",
+    "segmented_neutrophil"
+  ],
+  "input_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "abstain_below": 0.7,
+  "status": "research - not validated for clinical use",
+  "intended_use": "Classification of single, centred cell crops as decision support for a trained morphologist. Not for whole-field images, not for diagnosis.",
+  "datasets": [
+    {
+      "id": "ku_optofil_pbc",
+      "name": "KU-Optofil PBC (31,489 images, 13 classes)",
+      "licence": "CC BY 4.0",
+      "source": "https://doi.org/10.5281/zenodo.17333317",
+      "attribution": "Yarikan AE et al., KU-Optofil PBC dataset, Zenodo 10.5281/zenodo.17333317; Sci Data 13, 417 (2026). CC BY 4.0"
+    },
+    {
+      "id": "mll23_wbc",
+      "name": "MLL23 single-cell peripheral blood dataset (Boushehri et al., 41,621 cells, 18 classes)",
+      "licence": "CC BY 4.0",
+      "source": "https://doi.org/10.5281/zenodo.14277609",
+      "attribution": "Boushehri SS et al. A large expert-annotated single-cell peripheral blood dataset for hematological disease diagnostics. Sci Data 12, 1773 (2025); data doi 10.5281/zenodo.14277609. CC BY 4.0"
+    }
+  ],
+  "training": {
+    "seed": 42,
+    "manifest_sha256": "89f6eb7814d09e0bdfcdb342690d08633caf0d65d1e1bbeaa419ca7254551520",
+    "n": {
+      "train": 34308,
+      "val": 4522,
+      "test": 7219
+    },
+    "epochs_run": 11
+  },
+  "test_metrics": {
+    "n": 7219,
+    "accuracy": 0.9235351156669899,
+    "accuracy_ci95": [
+      0.9177171353373044,
+      0.929910652444937
+    ],
+    "macro_f1": 0.7816641014395291,
+    "macro_auc": 0.9924777884454261,
+    "ece": 0.020516488433300978,
+    "per_class": [
+      {
+        "label": "band_neutrophil",
+        "support": 100,
+        "precision": 0.3812154696132597,
+        "sensitivity": 0.69,
+        "specificity": 0.984267453294002,
+        "f1": 0.49110320284697506,
+        "roc_auc": 0.9758048883270122
+      },
+      {
+        "label": "basophil",
+        "support": 107,
+        "precision": 0.8455284552845529,
+        "sensitivity": 0.9719626168224299,
+        "specificity": 0.9973284589426322,
+        "f1": 0.9043478260869565,
+        "roc_auc": 0.9994927620028805
+      },
+      {
+        "label": "blast",
+        "support": 286,
+        "precision": 0.9059233449477352,
+        "sensitivity": 0.9090909090909091,
+        "specificity": 0.9961055819991346,
+        "f1": 0.9075043630017452,
+        "roc_auc": 0.9916160573884503
+      },
+      {
+        "label": "eosinophil",
+        "support": 340,
+        "precision": 0.9597701149425287,
+        "sensitivity": 0.9823529411764705,
+        "specificity": 0.9979648204680913,
+        "f1": 0.9709302325581395,
+        "roc_auc": 0.9998901174076259
+      },
+      {
+        "label": "erythroblast",
+        "support": 216,
+        "precision": 0.8647540983606558,
+        "sensitivity": 0.9768518518518519,
+        "specificity": 0.9952877338283592,
+        "f1": 0.9173913043478261,
+        "roc_auc": 0.9953677260010261
+      },
+      {
+        "label": "giant_platelet",
+        "support": 629,
+        "precision": 0.9763406940063092,
+        "sensitivity": 0.9841017488076311,
+        "specificity": 0.9977238239757208,
+        "f1": 0.9802058590657166,
+        "roc_auc": 0.9917631860191889
+      },
+      {
+        "label": "lymphocyte",
+        "support": 1355,
+        "precision": 0.9600638977635783,
+        "sensitivity": 0.8870848708487085,
+        "specificity": 0.9914733969986358,
+        "f1": 0.922132719601074,
+        "roc_auc": 0.9967527171861077
+      },
+      {
+        "label": "metamyelocyte",
+        "support": 61,
+        "precision": 0.39669421487603307,
+        "sensitivity": 0.7868852459016393,
+        "specificity": 0.9898016205644035,
+        "f1": 0.5274725274725275,
+        "roc_auc": 0.9933446012486316
+      },
+      {
+        "label": "monocyte",
+        "support": 486,
+        "precision": 0.9902200488997555,
+        "sensitivity": 0.8333333333333334,
+        "specificity": 0.999405911183722,
+        "f1": 0.9050279329608939,
+        "roc_auc": 0.9973765661299698
+      },
+      {
+        "label": "myelocyte",
+        "support": 96,
+        "precision": 0.8870967741935484,
+        "sensitivity": 0.5729166666666666,
+        "specificity": 0.9990172680050541,
+        "f1": 0.6962025316455697,
+        "roc_auc": 0.9983942861154007
+      },
+      {
+        "label": "platelet_cluster",
+        "support": 27,
+        "precision": 0.8125,
+        "sensitivity": 0.48148148148148145,
+        "specificity": 0.9995828698553949,
+        "f1": 0.6046511627906976,
+        "roc_auc": 0.9850708606270342
+      },
+      {
+        "label": "reactive_lymphocyte",
+        "support": 77,
+        "precision": 0.23829787234042554,
+        "sensitivity": 0.7272727272727273,
+        "specificity": 0.9749369924390927,
+        "f1": 0.358974358974359,
+        "roc_auc": 0.9784246836893153
+      },
+      {
+        "label": "segmented_neutrophil",
+        "support": 3439,
+        "precision": 0.9951617780465679,
+        "sensitivity": 0.9569642337888922,
+        "specificity": 0.9957671957671957,
+        "f1": 0.9756892973613993,
+        "roc_auc": 0.998912797647895
+      }
+    ]
+  },
+  "known_limits": [
+    "Trained on images from the listed datasets only: other microscopes, stains and laboratories are untested.",
+    "Classes are those of the training data; anything else is forced into the nearest class unless abstained.",
+    "External validation on your own laboratory's images is required before any use beyond research."
+  ]
+}

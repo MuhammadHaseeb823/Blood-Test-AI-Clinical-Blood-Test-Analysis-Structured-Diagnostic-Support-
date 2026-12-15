@@ -1,6 +1,6 @@
 # EXP-01 plan: does stain, resolution, compression and focus augmentation help on other sources?
 
-Fixed on 14 December 2026 and revised on 15 December 2026, before any training run. Nothing in this file has been run yet. Research only; not clinically validated.
+Fixed on 14 December 2026 and revised on 15 December 2026, before any training run. Run on 15 December 2026; the result is in `EXP01_RESULT.md` (rule met, provisional). Research only; not clinically validated.
 
 ## Question
 White cell models score 91% to 94% on their own source and between 37% and 86% on other sources (docs/MODEL_EVALUATION.md). Does adding laboratory-style variation to the training images, and changing nothing else, raise accuracy on images from another source?

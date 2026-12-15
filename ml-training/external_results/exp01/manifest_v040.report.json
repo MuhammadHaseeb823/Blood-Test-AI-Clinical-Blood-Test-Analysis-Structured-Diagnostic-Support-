@@ -1,0 +1,66 @@
+{
+  "ku_rows": 31483,
+  "mll23_added": {
+    "basophil": 616,
+    "eosinophil": 2000,
+    "lymphocyte": 2000,
+    "reactive_lymphocyte": 33,
+    "monocyte": 2000,
+    "blast": 2000,
+    "metamyelocyte": 483,
+    "myelocyte": 747,
+    "band_neutrophil": 687,
+    "segmented_neutrophil": 2000,
+    "erythroblast": 2000
+  },
+  "duplicates_removed": 0,
+  "total": 46049,
+  "per_split": {
+    "val": {
+      "band_neutrophil": 85,
+      "basophil": 90,
+      "blast": 281,
+      "eosinophil": 262,
+      "erythroblast": 202,
+      "giant_platelet": 302,
+      "lymphocyte": 815,
+      "metamyelocyte": 50,
+      "monocyte": 339,
+      "myelocyte": 85,
+      "platelet_cluster": 25,
+      "reactive_lymphocyte": 86,
+      "segmented_neutrophil": 1900
+    },
+    "train": {
+      "band_neutrophil": 701,
+      "basophil": 965,
+      "blast": 2247,
+      "eosinophil": 3260,
+      "erythroblast": 1825,
+      "giant_platelet": 1904,
+      "lymphocyte": 5592,
+      "metamyelocyte": 634,
+      "monocyte": 2556,
+      "myelocyte": 664,
+      "platelet_cluster": 136,
+      "reactive_lymphocyte": 908,
+      "segmented_neutrophil": 12916
+    },
+    "test": {
+      "band_neutrophil": 100,
+      "basophil": 107,
+      "blast": 286,
+      "eosinophil": 340,
+      "erythroblast": 216,
+      "giant_platelet": 629,
+      "lymphocyte": 1355,
+      "metamyelocyte": 61,
+      "monocyte": 486,
+      "myelocyte": 96,
+      "platelet_cluster": 27,
+      "reactive_lymphocyte": 77,
+      "segmented_neutrophil": 3439
+    }
+  },
+  "manifest_sha256": "89f6eb7814d09e0bdfcdb342690d08633caf0d65d1e1bbeaa419ca7254551520"
+}
