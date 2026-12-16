@@ -1,0 +1,23 @@
+{
+  "name": "v050_s42_released",
+  "model_sha256": "bf176503c05195e14a57eac362bd95f0f6bdc5ce7e481f0a59a363f4f6ba9bbf",
+  "acevedo": {
+    "n": 14744,
+    "raw_accuracy": 0.8634,
+    "macro_sens": 0.8438,
+    "per_group": {
+      "basophil": 0.944,
+      "eosinophil": 0.997,
+      "erythroblast": 0.614,
+      "monocyte": 0.732,
+      "lymphocyte": 0.904,
+      "neutrophil": 0.963,
+      "ig": 0.751
+    },
+    "referral_0_70": {
+      "kept_share": 0.812,
+      "kept_accuracy": 0.9343,
+      "wrong_but_kept": 786
+    }
+  }
+}

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (2026-12-16)
+- **EXP-03 result: the v0.5.0 gain on Acevedo holds across seeds, but is smaller.** Pre-written rule met (mean macro-sensitivity 0.815 against 0.790; higher in 2 of 3 seeds; neutrophils unchanged). Mean accuracy gain +2.4 points instead of the single-run +4.3; monocytes lower (0.77 to 0.70). Not a clean test, and the clean Bodzas result (v0.4.0 better) is unchanged. Files: ml-training/EXP03_RESULT.md, external_results/exp03/, experiments/exp03/ (two model files, not in the app). App unchanged.
 - **EXP-03 plan and tooling** (ml-training/EXP03_PLAN.md, run_exp03_kaggle.py): repeats the v0.5.0 recipe with seeds 1 and 2 and scores them on Acevedo only (Park is v0.5.0 training data), to check whether v0.5.0's 4.3-point Acevedo gain is larger than the seed spread found in EXP-02. Rule fixed before any run; the clean Bodzas result is unchanged by it. The script prints all scores at the end so a lost session cannot lose them.
 - **EXP-02 result: robust augmentation NOT shown to hold.** Three seeds, scored on Acevedo and Park; the pre-written rule failed (mean macro-sensitivity Acevedo 0.790 baseline vs 0.794 robust, Park 0.639 vs 0.635; robust won 1 of 3 seeds on Acevedo; Acevedo neutrophils 7.8 points lower). EXP-01 is a single-seed lead that did not replicate. Seed alone moved baseline Acevedo accuracy between 75.4% and 83.9% while the internal test stayed at about 92%, so one-run comparisons on one outside set are noisy. Files: ml-training/EXP02_RESULT.md, ml-training/external_results/exp02/. App unchanged.
 
