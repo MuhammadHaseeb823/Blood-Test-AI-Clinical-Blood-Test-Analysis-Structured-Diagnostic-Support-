@@ -1,0 +1,46 @@
+{
+ "name": "baseline_s1",
+ "model_sha256": "a7160f919b89b54684931a71f8b67ee4e817ef1feb539c010512042c354efda0",
+ "acevedo": {
+  "n": 14744,
+  "raw_accuracy": 0.7535,
+  "macro_sens": 0.7452,
+  "per_group": {
+   "basophil": 0.948,
+   "eosinophil": 0.997,
+   "erythroblast": 0.27,
+   "monocyte": 0.754,
+   "lymphocyte": 0.932,
+   "neutrophil": 0.962,
+   "ig": 0.354
+  },
+  "referral_0_70": {
+   "kept_share": 0.727,
+   "kept_accuracy": 0.8557,
+   "wrong_but_kept": 1547
+  }
+ },
+ "park": {
+  "n_cells": 8241,
+  "raw_accuracy": 0.6469,
+  "macro_sens": 0.6376,
+  "macro_sens_ci95_slide_resampled": [
+   0.6116,
+   0.6622
+  ],
+  "per_class": {
+   "segmented_neutrophil": 0.794,
+   "band_neutrophil": 0.535,
+   "eosinophil": 0.643,
+   "basophil": 0.457,
+   "lymphocyte": 0.629,
+   "monocyte": 0.52,
+   "metamyelocyte": 0.498,
+   "myelocyte": 0.386,
+   "blast": 0.983,
+   "erythroblast": 0.671,
+   "giant_platelet": 0.541,
+   "platelet_cluster": 0.995
+  }
+ }
+}

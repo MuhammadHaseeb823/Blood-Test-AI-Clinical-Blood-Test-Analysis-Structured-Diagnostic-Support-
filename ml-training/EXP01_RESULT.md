@@ -1,5 +1,7 @@
 # EXP-01 result: robust augmentation (provisional, research only)
 
+> **Update 16 Dec 2026:** EXP-02 repeated this over three seeds. The result did not hold (see `EXP02_RESULT.md`): treat the findings below as a single-seed lead, not evidence that robust augmentation helps.
+
 Plan: `EXP01_PLAN.md` (fixed 14 Dec 2026, revised 15 Dec 2026 before the outside test was run; the first Kaggle attempt on 15 Dec stopped on a dropped download and produced no results). One run, one seed (42). Run on Kaggle 15 Dec 2026. The model is **not** added to the app.
 
 Model file SHA-256: `85b7e6af7c481eca1b18d55302aefdf6d5139fee9d22239164954dcc9a9ddcb3`. Training list SHA-256 `89f6eb78...1520` is the same as v0.4.0, so the internal test set (7,219 cells) is identical.

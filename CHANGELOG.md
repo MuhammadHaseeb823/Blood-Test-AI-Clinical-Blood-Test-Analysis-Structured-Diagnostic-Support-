@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased (2026-12-16)
+- **EXP-02 result: robust augmentation NOT shown to hold.** Three seeds, scored on Acevedo and Park; the pre-written rule failed (mean macro-sensitivity Acevedo 0.790 baseline vs 0.794 robust, Park 0.639 vs 0.635; robust won 1 of 3 seeds on Acevedo; Acevedo neutrophils 7.8 points lower). EXP-01 is a single-seed lead that did not replicate. Seed alone moved baseline Acevedo accuracy between 75.4% and 83.9% while the internal test stayed at about 92%, so one-run comparisons on one outside set are noisy. Files: ml-training/EXP02_RESULT.md, ml-training/external_results/exp02/. App unchanged.
+
 ## Unreleased (2026-12-14)
 - **EXP-02 plan and tooling** (ml-training/EXP02_PLAN.md, run_exp02_kaggle.py, exp02_eval.py): repeat EXP-01 and its baseline over three seeds, scored on Acevedo and Park by one script (tested on synthetic data). Rule fixed before any new seed was trained. EXP-01 model file kept in ml-training/experiments/exp01/ for reproducibility; it is an experiment, not in the app.
 - **EXP-01 result (provisional).** Robust augmentation met its pre-written rule on Acevedo: accuracy 84.98% (84.4 to 85.6) against 82.05%, macro sensitivity 0.851 against 0.795; internal test slightly lower; neutrophils worse (93.8% to 83.9%). One seed, Acevedo not clean, model not added to the app. Files in ml-training/external_results/exp01/ and ml-training/EXP01_RESULT.md.
