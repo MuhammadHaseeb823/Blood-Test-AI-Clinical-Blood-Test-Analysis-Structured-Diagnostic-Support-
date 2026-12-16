@@ -1,0 +1,24 @@
+# EXP-07 plan: does self-supervised pre-training on the training cells help?
+
+Fixed on 16 December 2026, before any pre-training was run. Research only; not clinically validated.
+
+## Question
+Instead of starting from generic ImageNet photographs, can the backbone first learn from the cell images themselves (without labels) and then be fine-tuned, giving better outside scores?
+
+## What is run
+- **Pre-training (`ssl_pretrain.py`):** SimCLR-style contrastive learning. The EfficientNet-B0 backbone starts from the ImageNet weights (domain-adaptive pre-training, not from scratch); two random views of each cell image are made (crop, flips, rotation, strong colour jitter, grey-scale, blur); the loss pulls the two views together and pushes other images apart (temperature 0.2, batch 256, AdamW lr 3e-4, 30 epochs, 96 x 96 pixels, mixed precision, seed 42). **Only the training-split images of the v0.5.0 list are used and no label is read.** Validation and test images are never read. One pre-training run.
+- **Fine-tuning:** the v0.5.0 recipe (same list, `b98910b1...eb7713`, strong augmentation, class-weighted loss, up to 12 epochs, early stopping) starting from the pre-trained backbone (`train_classifier.py --init-backbone`), seeds **42, 1 and 2** (about 1.5 hours each).
+- Scored on **Acevedo only** with `exp02_eval.py`, and compared with the v0.5.0 recipe seeds of EXP-03 (macro-sensitivity 0.8438, 0.7869, 0.8135; mean 0.8147; mean neutrophil 95.7%).
+
+## Rule (fixed now)
+Self-supervised pre-training is called **helpful** only if all hold:
+1. mean macro-sensitivity over the three seeds is above 0.8147;
+2. higher than the ImageNet-start recipe with the same seed in at least 2 of 3 seeds;
+3. harm check: mean Acevedo neutrophil sensitivity not more than 5 points below 95.7%.
+Otherwise: **not shown helpful**. The pre-training settings above are not tuned after seeing results.
+
+## Reported with no pass bar
+The pre-training loss curve, per-group sensitivity, raw accuracy, referral at 0.70, internal test metrics, seed spread.
+
+## Limits
+One pre-training run, so its own variability is not measured; the three seeds vary only the fine-tuning. Only about 50,000 training images (the same data the model sees anyway), so the gain, if any, is expected to be small. Acevedo is not a clean test and has been used for several comparisons (exploratory). Pre-training and fine-tuning must run in the same Kaggle session unless the backbone file is saved and re-attached.

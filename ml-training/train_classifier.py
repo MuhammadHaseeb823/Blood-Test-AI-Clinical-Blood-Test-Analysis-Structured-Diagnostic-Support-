@@ -20,6 +20,19 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import models, transforms as T
 
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
+# EXP-06 lineage groups (fixed in EXP06_PLAN.md before any run; grouping by cell lineage, not clinically validated)
+HIER_GROUPS = {"mature_granulocyte": ["band_neutrophil", "segmented_neutrophil", "eosinophil", "basophil"], "immature_granulocyte": ["metamyelocyte", "myelocyte"],
+               "lymphoid": ["lymphocyte", "reactive_lymphocyte"], "monocyte": ["monocyte"], "blast": ["blast"], "erythroid": ["erythroblast"], "platelet": ["giant_platelet", "platelet_cluster"]}
+
+
+def hier_matrix(classes, device):
+    """13 x G 0/1 matrix: column g is 1 for the classes of lineage group g. Every class must be in exactly one group."""
+    names = list(HIER_GROUPS); M = torch.zeros(len(classes), len(names))
+    for gi, g in enumerate(names):
+        for c in HIER_GROUPS[g]:
+            if c in classes: M[classes.index(c), gi] = 1.0
+    assert (M.sum(1) == 1).all(), f"classes not in exactly one lineage group: {[c for c, s in zip(classes, M.sum(1)) if s != 1]}"
+    return M.to(device)
 
 
 class Manifest(Dataset):
@@ -59,6 +72,10 @@ def main():
                     help="stronger stain/colour/scale/focus variation to reduce dependence on one scanner (does not replace external validation)")
     ap.add_argument("--robust-aug", action="store_true",
                     help="EXP-01: add stain, resolution, JPEG and defocus variation (robust_aug.py, ranges fixed in EXP01_PLAN.md) in front of --strong-aug")
+    ap.add_argument("--hier-lambda", type=float, default=0.0,
+                    help="EXP-06: weight of a lineage-level loss (the model's probabilities summed within each lineage group, HIER_GROUPS below). 0 = off (all earlier runs)")
+    ap.add_argument("--init-backbone", default=None,
+                    help="EXP-07: load these backbone (model.features) weights, saved by ssl_pretrain.py, instead of the plain ImageNet weights. Absent = off (all earlier runs)")
     a = ap.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -88,10 +105,13 @@ def main():
 
     model = models.efficientnet_b0(weights="DEFAULT")
     model.classifier[1] = nn.Linear(model.classifier[1].in_features, len(classes))
+    if a.init_backbone: model.features.load_state_dict(torch.load(a.init_backbone, map_location="cpu")); print("backbone weights loaded from", a.init_backbone)
     model.to(device)
     counts = np.array([sum(r["label"] == c for r in split["train"]) for c in classes], float)
     weights = torch.tensor(counts.sum() / (len(classes) * counts), dtype=torch.float32, device=device)
     crit = nn.CrossEntropyLoss(weight=weights)
+    HM = hier_matrix(classes, device) if a.hier_lambda > 0 else None
+    to_group = torch.tensor(HM.argmax(1).tolist(), device=device) if HM is not None else None   # class index -> lineage group index
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
 
     best, bad, hist, start_ep = 1e9, 0, [], 0
@@ -108,7 +128,9 @@ def main():
         model.train(); t0 = time.time(); tl_sum = 0
         for x, y, _ in tl:
             x, y = x.to(device), y.to(device)
-            opt.zero_grad(); loss = crit(model(x), y); loss.backward(); opt.step(); tl_sum += loss.item() * len(y)
+            opt.zero_grad(); out_ = model(x); loss = crit(out_, y)
+            if HM is not None: loss = loss + a.hier_lambda * nn.functional.nll_loss(torch.log(torch.softmax(out_, 1) @ HM + 1e-8), to_group[y])
+            loss.backward(); opt.step(); tl_sum += loss.item() * len(y)
         model.eval(); vloss, vok, n = 0, 0, 0
         with torch.no_grad():
             for x, y, _ in vl:
