@@ -1,0 +1,22 @@
+{
+  "model": "v0.4.0",
+  "plan": "EXP05_PLAN.md",
+  "ood": {
+    "in_distribution": "Acevedo (n=14744)",
+    "out_of_distribution": "red cell crops (n=3000)",
+    "auroc_in_vs_out": {"max_probability": 0.7723, "negative_entropy": 0.7989, "energy": 0.7809},
+    "share_referred_at_0_70": {"acevedo": 0.3214, "red_cell_crops": 0.6547},
+    "rule_1_msp_auroc_at_least_0_90": false
+  },
+  "conformal": {
+    "alpha": 0.1,
+    "cutoff_q": 0.8609,
+    "calibration_images": 7372,
+    "acevedo_test_half": {"n": 7372, "coverage": 0.9049, "mean_classes_above_cutoff": 1.465, "top1_accuracy": 0.8223},
+    "bodzas": {"n": 16027, "coverage": 0.9146, "mean_classes_above_cutoff": 1.403, "top1_accuracy": 0.8286},
+    "park": {"n": 8241, "coverage": 0.8236, "mean_classes_above_cutoff": 1.511, "top1_accuracy": 0.6847},
+    "rule_2_sanity_acevedo_coverage_0_88_to_0_92": true,
+    "rule_3_coverage_at_least_0_85_on_park_and_bodzas": false
+  },
+  "note": "Copied from the Kaggle run log of 16 Dec 2026 (the script's printed output)."
+}
