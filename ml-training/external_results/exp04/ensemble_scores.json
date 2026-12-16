@@ -1,0 +1,11 @@
+{
+  "n": 14744,
+  "members": {
+    "v050_s42": {"raw_accuracy": 0.8634, "macro_sens": 0.8438, "per_group": {"basophil": 0.944, "eosinophil": 0.997, "erythroblast": 0.614, "monocyte": 0.732, "lymphocyte": 0.904, "neutrophil": 0.963, "ig": 0.751}, "referral_0_70": {"kept_share": 0.812, "kept_accuracy": 0.9343, "wrong_but_kept": 786}},
+    "v050_s1": {"raw_accuracy": 0.7952, "macro_sens": 0.7869, "per_group": {"basophil": 0.947, "eosinophil": 0.99, "erythroblast": 0.514, "monocyte": 0.687, "lymphocyte": 0.926, "neutrophil": 0.939, "ig": 0.505}, "referral_0_70": {"kept_share": 0.711, "kept_accuracy": 0.8701, "wrong_but_kept": 1363}},
+    "v050_s2": {"raw_accuracy": 0.8274, "macro_sens": 0.8135, "per_group": {"basophil": 0.959, "eosinophil": 0.998, "erythroblast": 0.515, "monocyte": 0.685, "lymphocyte": 0.964, "neutrophil": 0.97, "ig": 0.604}, "referral_0_70": {"kept_share": 0.669, "kept_accuracy": 0.9183, "wrong_but_kept": 806}}
+  },
+  "ensemble": {"raw_accuracy": 0.847, "macro_sens": 0.8337, "per_group": {"basophil": 0.966, "eosinophil": 0.998, "erythroblast": 0.565, "monocyte": 0.723, "lymphocyte": 0.954, "neutrophil": 0.972, "ig": 0.658}, "referral_0_70": {"kept_share": 0.679, "kept_accuracy": 0.9387, "wrong_but_kept": 614}},
+  "rule": {"mean_member_macro_sens": 0.8147, "mean_member_wrong_but_kept": 985.0, "ensemble_macro_higher_than_mean": true, "ensemble_wrong_but_kept_not_higher": true, "best_member_macro_sens": 0.8438, "verdict": "better than a single seed"},
+  "note": "Copied from the Kaggle run log of 16 Dec 2026 (the script's printed output)."
+}
