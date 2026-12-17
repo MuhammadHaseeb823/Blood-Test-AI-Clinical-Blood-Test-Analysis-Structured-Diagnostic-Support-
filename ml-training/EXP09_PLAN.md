@@ -1,5 +1,7 @@
 # EXP-09 plan: does the lineage-aware loss help on two outside laboratories?
 
+**Status (17 December 2026): not being run.** The owner decided not to do this extra white cell training. No EXP-09 model was trained or scored; no result exists, and none is claimed. EXP-06 therefore stays recorded as a lead on Acevedo only. The plan and script are kept for anyone who wants to run it.
+
 Fixed on 17 December 2026, before any model of this experiment was trained. Research only; not clinically validated.
 
 ## Question

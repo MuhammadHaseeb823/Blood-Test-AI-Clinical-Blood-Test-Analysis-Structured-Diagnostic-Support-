@@ -36,4 +36,4 @@ Not started. All clinical rule-register entries are unreviewed, reference interv
 ## To do when the papers are next updated (noted 17 Dec 2026)
 - Name the compute platforms in the Methods and Acknowledgements: training and scoring ran on Kaggle notebooks (GPU), and on Google Colab if it is used for any run. Cite or acknowledge each according to its own terms of use; the platform's name and the GPU type reported in the run log go in the paper's reproducibility paragraph.
 - List every look at Acevedo (EXP-01 to EXP-07 and the earlier tests) as exploratory, with the pass rule written before each run and the result, whether met or not.
-- Add the lineage-loss (EXP-06), ensemble (EXP-04) and confidence (EXP-05) results, and the self-supervised result (EXP-07) when it finishes, in the same honest form: Acevedo only, not a clean test.
+- Add the lineage-loss (EXP-06), ensemble (EXP-04) and confidence (EXP-05) results, and the self-supervised result (EXP-07, rule not met), in the same honest form: Acevedo only, not a clean test.
