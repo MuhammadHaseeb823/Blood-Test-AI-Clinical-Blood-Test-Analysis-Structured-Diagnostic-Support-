@@ -13,14 +13,16 @@ OUT = C.X.OUT.parent / "exp07" if Path("/kaggle/working").exists() else Path("ru
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--stage", choices=["ssl", "finetune"], required=True); ap.add_argument("--seeds", type=int, nargs="+", default=[42, 1, 2])
-    ap.add_argument("--ssl-epochs", type=int, default=30); a = ap.parse_args()
-    ac, _ = C.prepare(); bb = Path("runs/ssl/ssl_backbone.pt")
+    ap.add_argument("--ssl-epochs", type=int, default=30)
+    ap.add_argument("--backbone", default="runs/ssl/ssl_backbone.pt", help="fine-tune stage: backbone file to start from (the repo keeps the EXP-07 one at experiments/exp07/ssl_backbone.pt)")
+    a = ap.parse_args()
+    ac, _ = C.prepare(); bb = Path(a.backbone)
     if a.stage == "ssl":
         if bb.exists(): print("backbone already trained:", bb)
         else: C.X.run("self-supervised pre-training (GPU)", [C.py, "ssl_pretrain.py", "--manifest", "manifest_v050.csv", "--out", "runs/ssl", "--epochs", str(a.ssl_epochs), "--size", "96", "--batch", "256", "--resume"])
         import shutil; [shutil.copy(Path("runs/ssl") / f, OUT / f) for f in ("ssl_backbone.pt", "ssl_config.json") if (Path("runs/ssl") / f).exists()]
         print("\nSSL stage done. Press Save Version so the backbone is kept, then run the finetune stage."); return 0
-    if not bb.exists(): sys.exit("STOP: runs/ssl/ssl_backbone.pt not found. Run --stage ssl first in this session (or restore the backbone file there).")
+    if not bb.exists(): sys.exit("STOP: backbone file not found (" + str(bb) + "). Run --stage ssl first in this session, or pass --backbone experiments/exp07/ssl_backbone.pt (kept in the repo).")
     for seed in a.seeds: C.train_export_score(OUT, ac, f"ssl_s{seed}", ["--init-backbone", str(bb)], seed)
     C.print_all(OUT)
 

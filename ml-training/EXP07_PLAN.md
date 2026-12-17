@@ -22,3 +22,6 @@ The pre-training loss curve, per-group sensitivity, raw accuracy, referral at 0.
 
 ## Limits
 One pre-training run, so its own variability is not measured; the three seeds vary only the fine-tuning. Only about 50,000 training images (the same data the model sees anyway), so the gain, if any, is expected to be small. Acevedo is not a clean test and has been used for several comparisons (exploratory). Pre-training and fine-tuning must run in the same Kaggle session unless the backbone file is saved and re-attached.
+
+## Log
+- **Pre-training done (Kaggle, 17 Dec 2026):** 30 epochs, 50,820 training images, about 200 seconds per epoch (100 minutes), on a Tesla T4; settings exactly as above. Contrastive loss 3.67 (epoch 1) to 1.90 (epoch 30), still falling slowly at the end; the plan fixes 30 epochs and it was not extended. Manifest SHA-256 `b98910b1...eb7713` confirmed. Backbone kept at `experiments/exp07/ssl_backbone.pt` (SHA-256 `f6d59a60...cc2b5`); config and loss history in `external_results/exp07/ssl_config.json`. Fine-tuning (3 seeds) is the part that is scored; it has not been reported yet.
