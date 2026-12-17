@@ -16,6 +16,7 @@ def wilson(k, n, z=1.96):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--pred", default=""); ap.add_argument("--manifest"); ap.add_argument("--out", default="rbc_report.json")
     ap.add_argument("--colour-source", default="", help="dataset id whose colour-only baseline to compute, e.g. chula_rbc12")
+    ap.add_argument("--scale", action="store_true", help="standardise the colour features first (EXP-08); absent = as in the earlier red cell run")
     a = ap.parse_args()
     rows = list(csv.DictReader(open(a.pred, newline=""))) if a.pred else []; cols = [c for c in rows[0] if c.startswith("pred_")] if rows else []
     hit, tot, conf = Counter(), Counter(), defaultdict(Counter)
@@ -36,7 +37,11 @@ def main():
             x = np.asarray(Image.open(r["path"]).convert("RGB"), float); return list(x.mean((0, 1))) + list(x.std((0, 1)))
         tr = [r for r in m if r["split"] == "train"]; te = [r for r in m if r["split"] == "test"]
         if tr and te:
-            clf = LogisticRegression(max_iter=2000, class_weight="balanced").fit([feat(r) for r in tr], [r["label"] for r in tr])
+            clf = LogisticRegression(max_iter=2000, class_weight="balanced")
+            if a.scale:
+                from sklearn.pipeline import make_pipeline; from sklearn.preprocessing import StandardScaler
+                clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000, class_weight="balanced"))
+            clf.fit([feat(r) for r in tr], [r["label"] for r in tr])
             pr = clf.predict([feat(r) for r in te]); acc = float(np.mean([p == r["label"] for p, r in zip(pr, te)]))
             maj = Counter(r["label"] for r in te).most_common(1)[0][1] / len(te)
             out["colour_only_baseline"] = dict(source=a.colour_source, accuracy=round(acc, 4), majority_class_share=round(maj, 4), classes=len(set(r["label"] for r in te)),

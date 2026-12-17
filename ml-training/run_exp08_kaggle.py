@@ -112,7 +112,7 @@ def run(title, cmd, colour_checks=False):
     print(f"\n===== {title} =====", flush=True)
     if colour_checks:
         for s in SOURCES:
-            c = [sys.executable, HERE / "rbc_transfer_report.py", "--manifest", OUT / "manifest_exp08_colourcheck.csv", "--colour-source", s, "--out", OUT / f"colour_only_{s}.json"]
+            c = [sys.executable, HERE / "rbc_transfer_report.py", "--manifest", OUT / "manifest_exp08_colourcheck.csv", "--colour-source", s, "--scale", "--out", OUT / f"colour_only_{s}.json"]
             if subprocess.run(list(map(str, c))).returncode: print("colour check failed for", s)
         return
     print(" ".join(map(str, cmd)), flush=True)
@@ -172,9 +172,10 @@ def report():
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--stage", choices=["build", "train", "report"], required=True); ap.add_argument("--arm", choices=["colour", "grey"], default="colour")
+    ap = argparse.ArgumentParser(); ap.add_argument("--stage", choices=["build", "colour", "train", "report"], required=True); ap.add_argument("--arm", choices=["colour", "grey"], default="colour")
     ap.add_argument("--seeds", type=int, nargs="+", default=[42, 1, 2]); a = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     if a.stage == "build": build()
+    elif a.stage == "colour": run("colour-only check (scaled features)", None, colour_checks=True)
     elif a.stage == "train": train(a.arm, a.seeds)
     else: report()
 
