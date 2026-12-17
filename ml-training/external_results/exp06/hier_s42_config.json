@@ -1,0 +1,113 @@
+{
+  "manifest": "manifest_v050.csv",
+  "out": "runs/hier_s42",
+  "epochs": 12,
+  "batch": 32,
+  "lr": 0.0001,
+  "size": 224,
+  "patience": 4,
+  "seed": 42,
+  "exclude_blurred": false,
+  "resume": false,
+  "stop_after": 0,
+  "strong_aug": true,
+  "robust_aug": false,
+  "hier_lambda": 0.5,
+  "init_backbone": null,
+  "classes": [
+    "band_neutrophil",
+    "basophil",
+    "blast",
+    "eosinophil",
+    "erythroblast",
+    "giant_platelet",
+    "lymphocyte",
+    "metamyelocyte",
+    "monocyte",
+    "myelocyte",
+    "platelet_cluster",
+    "reactive_lymphocyte",
+    "segmented_neutrophil"
+  ],
+  "device": "cuda",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0231025695800782,
+      "val_loss": 0.3828942563757757,
+      "val_acc": 0.8542559706062461
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5357209111001257,
+      "val_loss": 0.33397236407023845,
+      "val_acc": 0.8793631353337416
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4514135170820331,
+      "val_loss": 0.2920086249750727,
+      "val_acc": 0.8914574402939376
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.40729569287318995,
+      "val_loss": 0.3136558537090577,
+      "val_acc": 0.8867115737905695
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.372087081346114,
+      "val_loss": 0.2742693955497189,
+      "val_acc": 0.903398652786283
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.35515487648191907,
+      "val_loss": 0.24491804508859918,
+      "val_acc": 0.9082976117575016
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.33321975313129976,
+      "val_loss": 0.25374537002083813,
+      "val_acc": 0.9124311083894673
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.3188061641924309,
+      "val_loss": 0.23247860089814593,
+      "val_acc": 0.9193202694427434
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.30085274744038504,
+      "val_loss": 0.26331809760536573,
+      "val_acc": 0.9017146356399265
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.29100275792530417,
+      "val_loss": 0.2195863523780735,
+      "val_acc": 0.9226883037354562
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.28153302441638833,
+      "val_loss": 0.2337469957403074,
+      "val_acc": 0.9141151255358236
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.2676561425059201,
+      "val_loss": 0.2637776820561823,
+      "val_acc": 0.9168707899571341
+    }
+  ],
+  "manifest_sha256": "b98910b11bc7836709f9ed529707bb5bf062daa85ffc4c1fe99925d501eb7713",
+  "n": {
+    "train": 50820,
+    "val": 6532,
+    "test": 8565
+  }
+}

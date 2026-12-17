@@ -1,0 +1,23 @@
+{
+  "name": "hier_s1",
+  "model_sha256": "d29b629099ad563fdcab61b84e70b9f45fa89f39434354ae9b61dc54be1f60f2",
+  "acevedo": {
+    "n": 14744,
+    "raw_accuracy": 0.8384,
+    "macro_sens": 0.8202,
+    "per_group": {
+      "basophil": 0.974,
+      "eosinophil": 0.996,
+      "erythroblast": 0.504,
+      "monocyte": 0.709,
+      "lymphocyte": 0.922,
+      "neutrophil": 0.976,
+      "ig": 0.661
+    },
+    "referral_0_70": {
+      "kept_share": 0.734,
+      "kept_accuracy": 0.9109,
+      "wrong_but_kept": 965
+    }
+  }
+}
