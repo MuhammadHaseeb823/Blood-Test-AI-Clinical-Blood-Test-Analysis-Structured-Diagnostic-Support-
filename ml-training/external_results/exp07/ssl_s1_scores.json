@@ -1,0 +1,23 @@
+{
+  "name": "ssl_s1",
+  "model_sha256": "c4a7764e324240410973f56ef3244560b1fe95c2ee7a4724423b9fc96f719965",
+  "acevedo": {
+    "n": 14744,
+    "raw_accuracy": 0.8084,
+    "macro_sens": 0.8214,
+    "per_group": {
+      "basophil": 0.984,
+      "eosinophil": 0.998,
+      "erythroblast": 0.66,
+      "monocyte": 0.799,
+      "lymphocyte": 0.962,
+      "neutrophil": 0.892,
+      "ig": 0.454
+    },
+    "referral_0_70": {
+      "kept_share": 0.76,
+      "kept_accuracy": 0.8871,
+      "wrong_but_kept": 1264
+    }
+  }
+}
