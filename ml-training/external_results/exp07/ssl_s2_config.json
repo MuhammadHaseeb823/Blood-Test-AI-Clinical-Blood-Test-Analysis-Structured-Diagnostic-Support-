@@ -1,0 +1,83 @@
+{
+  "manifest": "manifest_v050.csv",
+  "out": "runs/ssl_s2",
+  "epochs": 12,
+  "batch": 32,
+  "lr": 0.0001,
+  "size": 224,
+  "patience": 4,
+  "seed": 2,
+  "exclude_blurred": false,
+  "resume": false,
+  "stop_after": 0,
+  "strong_aug": true,
+  "robust_aug": false,
+  "hier_lambda": 0.0,
+  "init_backbone": "runs/ssl/ssl_backbone.pt",
+  "classes": [
+    "band_neutrophil",
+    "basophil",
+    "blast",
+    "eosinophil",
+    "erythroblast",
+    "giant_platelet",
+    "lymphocyte",
+    "metamyelocyte",
+    "monocyte",
+    "myelocyte",
+    "platelet_cluster",
+    "reactive_lymphocyte",
+    "segmented_neutrophil"
+  ],
+  "device": "cuda",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6239708821729429,
+      "val_loss": 0.3312328883468995,
+      "val_acc": 0.8808940600122473
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.36798452238124546,
+      "val_loss": 0.2826211165151441,
+      "val_acc": 0.8931414574402939
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3163746270829418,
+      "val_loss": 0.2424687239435825,
+      "val_acc": 0.9159522351500307
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.28225772143442396,
+      "val_loss": 0.26670857259190417,
+      "val_acc": 0.9067666870789957
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.2684367626659141,
+      "val_loss": 0.2636745214407815,
+      "val_acc": 0.9093692590324556
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.25111654053073096,
+      "val_loss": 0.25794060467718144,
+      "val_acc": 0.9113594611145132
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.23911599328390307,
+      "val_loss": 0.25700881159696126,
+      "val_acc": 0.9170238824249847
+    }
+  ],
+  "manifest_sha256": "b98910b11bc7836709f9ed529707bb5bf062daa85ffc4c1fe99925d501eb7713",
+  "n": {
+    "train": 50820,
+    "val": 6532,
+    "test": 8565
+  }
+}
