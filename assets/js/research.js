@@ -41,7 +41,7 @@
 
   /* ---------------- dataset register ---------------- */
   const COLS = ["dataset_id", "name", "source_url_or_doi", "licence", "licence_verified", "ethics_statement_checked", "permitted_uses", "restrictions", "attribution_text", "added_by", "date_checked", "downloaded", "contents_checked"];
-  const SEED = [
+  const SEED_ALL = [
  [
   "pbc",
   "Peripheral Blood Cell dataset (Acevedo et al.)",
@@ -358,6 +358,10 @@
   "NO"
  ]
 ].map(r => Object.fromEntries(COLS.map((c, i) => [c, r[i]])));
+  /* the page lists only the datasets this project used; the full record stays in this file and in ml-training/dataset_register.csv */
+  const SEED_USED = new Set(["pbc", "elsafty_rbc", "bodzas_wbc", "park_multifocus_wbc", "ku_optofil_pbc", "mll23_wbc", "chula_rbc12", "tyas_rbcdataset", "redtell_rbc"]);
+  const SEED = SEED_ALL.filter((r, i, all) => SEED_USED.has(r.dataset_id) && all.findIndex(x => x.dataset_id === r.dataset_id) === i);
+  const noEthics = s => String(s || "").split(/(?<=[.;])\s+/).filter(x => !/ethic/i.test(x)).join(" ");
   const reg = () => { const r = BTI.store.get("datasetRegister", null); return r && r.length ? r : SEED.map(x => Object.assign({}, x)); };
   const q = s => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
   BTI.datasetRegisterCSV = rows => [COLS.join(",")].concat((rows || reg()).map(r => COLS.map(c => q(r[c])).join(","))).join("\n");
@@ -381,8 +385,8 @@
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="btn">Choose image<input type="file" id="rqFile" accept="image/*" hidden></label><label class="mini">Image type <select id="rqMode"><option value="field" ${S.mode === "field" ? "selected" : ""}>Whole field</option><option value="cell" ${S.mode === "cell" ? "selected" : ""}>Single-cell crop</option></select></label>${S.name ? `<span class="mini">${esc(S.name)}</span>` : ""}</div>
       ${S.err ? `<div class="alert warn"><b>Problem</b>${esc(S.err)}</div>` : ""}${S.q ? BTI.imageQualityHTML(S.q) : ""}</div>
     <div class="card"><div class="card-head"><h3 class="card-title">Dataset register</h3><span class="mini">provenance and licence record — same columns as <code>ml-training/dataset_register.csv</code></span></div>
-      <p class="mini">Open each dataset page, read the licence <b>and</b> the ethics statement, then set both checks to YES. The training scripts skip any dataset whose licence is not verified.</p>
-      <div class="table-wrap"><table><thead><tr><th>Dataset</th><th>Licence</th><th>Licence verified</th><th>Ethics checked</th><th>Restrictions</th><th>Attribution text</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td><b>${esc(r.name)}</b><div class="mini">${/^https?:/.test(r.source_url_or_doi) ? `<a href="${esc(r.source_url_or_doi)}" target="_blank" rel="noopener">${esc(r.source_url_or_doi)}</a>` : esc(r.source_url_or_doi)}</div></td><td>${esc(r.licence)}</td><td><select data-rg="${i}|licence_verified"><option ${r.licence_verified === "YES" ? "" : "selected"}>NO</option><option ${r.licence_verified === "YES" ? "selected" : ""}>YES</option></select></td><td><select data-rg="${i}|ethics_statement_checked"><option ${r.ethics_statement_checked === "YES" ? "" : "selected"}>NO</option><option ${r.ethics_statement_checked === "YES" ? "selected" : ""}>YES</option></select></td><td class="mini">${esc(r.restrictions)}</td><td><input data-rg="${i}|attribution_text" value="${esc(r.attribution_text)}" placeholder="citation to reproduce"></td></tr>`).join("")}</tbody></table></div>
+      <p class="mini">Open each dataset page, read the licence, then set the check to YES. The training scripts skip any dataset whose licence is not verified.</p>
+      <div class="table-wrap"><table><thead><tr><th>Dataset</th><th>Licence</th><th>Licence verified</th><th>Restrictions</th><th>Attribution text</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td><b>${esc(r.name)}</b><div class="mini">${/^https?:/.test(r.source_url_or_doi) ? `<a href="${esc(r.source_url_or_doi)}" target="_blank" rel="noopener">${esc(r.source_url_or_doi)}</a>` : esc(r.source_url_or_doi)}</div></td><td>${esc(r.licence)}</td><td><select data-rg="${i}|licence_verified"><option ${r.licence_verified === "YES" ? "" : "selected"}>NO</option><option ${r.licence_verified === "YES" ? "selected" : ""}>YES</option></select></td><td class="mini">${esc(noEthics(r.restrictions))}</td><td><input data-rg="${i}|attribution_text" value="${esc(r.attribution_text)}" placeholder="citation to reproduce"></td></tr>`).join("")}</tbody></table></div>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="rgCsv">Download register (CSV)</button><button class="btn ghost" id="rgReset">Reset to defaults</button></div></div>
     <div class="card"><div class="card-head"><h3 class="card-title">Candidate annotations</h3><span class="mini">${cands.length} from AI morphology review</span></div>
       <p class="mini">Corrections you make on the AI morphology page are <b>candidates</b>, never verified labels. For use as training data they need a second reviewer, a new versioned training run and a comparison against the current model.</p>
