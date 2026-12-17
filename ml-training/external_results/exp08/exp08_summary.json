@@ -1,0 +1,686 @@
+{
+  "complete": true,
+  "missing": [],
+  "per_direction": {
+    "colour | held-out chula_rbc12 | normal": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.707,
+          0.6867
+        ],
+        "2": [
+          0.771,
+          0.7521
+        ],
+        "42": [
+          0.7855,
+          0.767
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "colour | held-out chula_rbc12 | ovalocyte": {
+      "n": 1749,
+      "seeds": {
+        "1": [
+          0.8159,
+          0.797
+        ],
+        "2": [
+          0.8308,
+          0.8125
+        ],
+        "42": [
+          0.793,
+          0.7734
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "colour | held-out chula_rbc12 | teardrop": {
+      "n": 261,
+      "seeds": {
+        "1": [
+          0.6092,
+          0.5488
+        ],
+        "2": [
+          0.5479,
+          0.4873
+        ],
+        "42": [
+          0.5517,
+          0.4911
+        ]
+      },
+      "passes": 1,
+      "of": 3
+    },
+    "colour | held-out chula_rbc12 | burr_cell": {
+      "n": 642,
+      "seeds": {
+        "1": [
+          0.824,
+          0.7926
+        ],
+        "2": [
+          0.6776,
+          0.6404
+        ],
+        "42": [
+          0.7305,
+          0.6949
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "colour | held-out chula_rbc12 | schistocyte_fragment": {
+      "n": 766,
+      "seeds": {
+        "1": [
+          0.4634,
+          0.4284
+        ],
+        "2": [
+          0.4099,
+          0.3756
+        ],
+        "42": [
+          0.3238,
+          0.2916
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "colour | held-out chula_rbc12 | stomatocyte": {
+      "n": 1628,
+      "seeds": {
+        "1": [
+          0.0025,
+          0.001
+        ],
+        "2": [
+          0.0025,
+          0.001
+        ],
+        "42": [
+          0.0012,
+          0.0003
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "colour | held-out elsafty_rbc | normal": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.8125,
+          0.7948
+        ],
+        "2": [
+          0.6,
+          0.5784
+        ],
+        "42": [
+          0.596,
+          0.5743
+        ]
+      },
+      "passes": 2,
+      "of": 3
+    },
+    "colour | held-out elsafty_rbc | ovalocyte": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.358,
+          0.3373
+        ],
+        "2": [
+          0.347,
+          0.3264
+        ],
+        "42": [
+          0.3725,
+          0.3516
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "colour | held-out elsafty_rbc | teardrop": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.2845,
+          0.2652
+        ],
+        "2": [
+          0.128,
+          0.1141
+        ],
+        "42": [
+          0.236,
+          0.2179
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "colour | held-out elsafty_rbc | burr_cell": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.2915,
+          0.272
+        ],
+        "2": [
+          0.072,
+          0.0615
+        ],
+        "42": [
+          0.145,
+          0.1302
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "colour | held-out elsafty_rbc | schistocyte_fragment": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.6635,
+          0.6425
+        ],
+        "2": [
+          0.9975,
+          0.9942
+        ],
+        "42": [
+          0.9415,
+          0.9303
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "colour | held-out tyas_rbc | normal": {
+      "n": 1426,
+      "seeds": {
+        "1": [
+          0.0449,
+          0.0353
+        ],
+        "2": [
+          0.1094,
+          0.0942
+        ],
+        "42": [
+          0.6494,
+          0.6242
+        ]
+      },
+      "passes": 1,
+      "of": 3
+    },
+    "colour | held-out tyas_rbc | ovalocyte": {
+      "n": 1211,
+      "seeds": {
+        "1": [
+          0.1371,
+          0.1189
+        ],
+        "2": [
+          0.3633,
+          0.3367
+        ],
+        "42": [
+          0.4154,
+          0.3879
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "colour | held-out tyas_rbc | teardrop": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.64,
+          0.6187
+        ],
+        "2": [
+          0.3135,
+          0.2935
+        ],
+        "42": [
+          0.687,
+          0.6663
+        ]
+      },
+      "passes": 2,
+      "of": 3
+    },
+    "colour | held-out tyas_rbc | stomatocyte": {
+      "n": 382,
+      "seeds": {
+        "1": [
+          0.1335,
+          0.103
+        ],
+        "2": [
+          0.5602,
+          0.5101
+        ],
+        "42": [
+          0.6545,
+          0.6054
+        ]
+      },
+      "passes": 1,
+      "of": 3
+    },
+    "grey | held-out chula_rbc12 | normal": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.69,
+          0.6694
+        ],
+        "2": [
+          0.8155,
+          0.7979
+        ],
+        "42": [
+          0.7185,
+          0.6984
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "grey | held-out chula_rbc12 | ovalocyte": {
+      "n": 1749,
+      "seeds": {
+        "1": [
+          0.8233,
+          0.8048
+        ],
+        "2": [
+          0.7399,
+          0.7188
+        ],
+        "42": [
+          0.7416,
+          0.7205
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "grey | held-out chula_rbc12 | teardrop": {
+      "n": 261,
+      "seeds": {
+        "1": [
+          0.6705,
+          0.6114
+        ],
+        "2": [
+          0.6513,
+          0.5917
+        ],
+        "42": [
+          0.6782,
+          0.6193
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "grey | held-out chula_rbc12 | burr_cell": {
+      "n": 642,
+      "seeds": {
+        "1": [
+          0.7632,
+          0.7289
+        ],
+        "2": [
+          0.6729,
+          0.6357
+        ],
+        "42": [
+          0.8084,
+          0.7762
+        ]
+      },
+      "passes": 3,
+      "of": 3
+    },
+    "grey | held-out chula_rbc12 | schistocyte_fragment": {
+      "n": 766,
+      "seeds": {
+        "1": [
+          0.3838,
+          0.35
+        ],
+        "2": [
+          0.4047,
+          0.3705
+        ],
+        "42": [
+          0.3107,
+          0.2789
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out chula_rbc12 | stomatocyte": {
+      "n": 1628,
+      "seeds": {
+        "1": [
+          0.086,
+          0.0733
+        ],
+        "2": [
+          0.0074,
+          0.0042
+        ],
+        "42": [
+          0.0043,
+          0.0021
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out elsafty_rbc | normal": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.2905,
+          0.271
+        ],
+        "2": [
+          0.332,
+          0.3117
+        ],
+        "42": [
+          0.3205,
+          0.3004
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out elsafty_rbc | ovalocyte": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.451,
+          0.4293
+        ],
+        "2": [
+          0.1825,
+          0.1662
+        ],
+        "42": [
+          0.2945,
+          0.2749
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out elsafty_rbc | teardrop": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.797,
+          0.7788
+        ],
+        "2": [
+          0.879,
+          0.864
+        ],
+        "42": [
+          0.3535,
+          0.3328
+        ]
+      },
+      "passes": 2,
+      "of": 3
+    },
+    "grey | held-out elsafty_rbc | burr_cell": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.259,
+          0.2403
+        ],
+        "2": [
+          0.244,
+          0.2257
+        ],
+        "42": [
+          0.361,
+          0.3402
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out elsafty_rbc | schistocyte_fragment": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.636,
+          0.6147
+        ],
+        "2": [
+          0.4295,
+          0.408
+        ],
+        "42": [
+          0.891,
+          0.8766
+        ]
+      },
+      "passes": 2,
+      "of": 3
+    },
+    "grey | held-out tyas_rbc | normal": {
+      "n": 1426,
+      "seeds": {
+        "1": [
+          0.0084,
+          0.0048
+        ],
+        "2": [
+          0.0042,
+          0.0019
+        ],
+        "42": [
+          0.0596,
+          0.0485
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out tyas_rbc | ovalocyte": {
+      "n": 1211,
+      "seeds": {
+        "1": [
+          0.0074,
+          0.0039
+        ],
+        "2": [
+          0.3675,
+          0.3408
+        ],
+        "42": [
+          0.583,
+          0.555
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out tyas_rbc | teardrop": {
+      "n": 2000,
+      "seeds": {
+        "1": [
+          0.5895,
+          0.5678
+        ],
+        "2": [
+          0.3585,
+          0.3378
+        ],
+        "42": [
+          0.515,
+          0.4931
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    },
+    "grey | held-out tyas_rbc | stomatocyte": {
+      "n": 382,
+      "seeds": {
+        "1": [
+          0.0445,
+          0.028
+        ],
+        "2": [
+          0.0,
+          0.0
+        ],
+        "42": [
+          0.0157,
+          0.0072
+        ]
+      },
+      "passes": 0,
+      "of": 3
+    }
+  },
+  "verdict": {
+    "normal": {
+      "colour": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "grey": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "final": "does not transfer"
+    },
+    "ovalocyte": {
+      "colour": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "grey": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "final": "does not transfer"
+    },
+    "teardrop": {
+      "colour": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "grey": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "final": "does not transfer"
+    },
+    "burr_cell": {
+      "colour": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc"
+        ],
+        "transfers": false
+      },
+      "grey": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc"
+        ],
+        "transfers": false
+      },
+      "final": "does not transfer"
+    },
+    "schistocyte_fragment": {
+      "colour": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc"
+        ],
+        "transfers": false
+      },
+      "grey": {
+        "testable_directions": [
+          "chula_rbc12",
+          "elsafty_rbc"
+        ],
+        "transfers": false
+      },
+      "final": "does not transfer"
+    },
+    "stomatocyte": {
+      "colour": {
+        "testable_directions": [
+          "chula_rbc12",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "grey": {
+        "testable_directions": [
+          "chula_rbc12",
+          "tyas_rbc"
+        ],
+        "transfers": false
+      },
+      "final": "does not transfer"
+    }
+  }
+}

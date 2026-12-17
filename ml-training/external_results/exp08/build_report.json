@@ -1,0 +1,26 @@
+{
+  "per_source_class": {
+    "tyas_rbc": {
+      "normal": 1426,
+      "ovalocyte": 1211,
+      "stomatocyte": 382,
+      "teardrop": 2000
+    },
+    "chula_rbc12": {
+      "burr_cell": 642,
+      "normal": 2000,
+      "ovalocyte": 1749,
+      "schistocyte_fragment": 766,
+      "stomatocyte": 1628,
+      "teardrop": 261
+    },
+    "elsafty_rbc": {
+      "normal": 2000,
+      "ovalocyte": 2000,
+      "schistocyte_fragment": 2000,
+      "burr_cell": 2000,
+      "teardrop": 2000
+    }
+  },
+  "elsafty_slides": 25
+}

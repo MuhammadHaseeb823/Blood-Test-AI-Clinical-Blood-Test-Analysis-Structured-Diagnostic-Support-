@@ -1,0 +1,15 @@
+{
+  "pred": "",
+  "n": 0,
+  "accuracy": null,
+  "per_class": {},
+  "rule_this_direction": {},
+  "note": "The plan rule needs BOTH directions (Chula to Tyas and Tyas to Chula) to pass for each of spherocyte and target_cell.",
+  "colour_only_baseline": {
+    "source": "chula_rbc12",
+    "accuracy": 0.5096,
+    "majority_class_share": 0.4184,
+    "classes": 6,
+    "verdict": "colour alone does not separate the classes strongly"
+  }
+}
