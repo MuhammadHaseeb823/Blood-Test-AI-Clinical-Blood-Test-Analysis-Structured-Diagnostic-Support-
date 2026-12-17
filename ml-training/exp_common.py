@@ -26,20 +26,20 @@ def prepare():
     return ac, pk
 
 
-def score(out, ac, name, model):
+def score(out, ac, name, model, park=None):
     if (out / f"{name}_scores.json").exists(): return
-    X.run(f"score {name} on Acevedo", [py, "exp02_eval.py", "--name", name, "--model", str(model), "--acevedo", str(ac), "--out", str(out)])
+    X.run(f"score {name} on Acevedo" + (" and Park" if park else ""), [py, "exp02_eval.py", "--name", name, "--model", str(model), "--acevedo", str(ac), "--out", str(out)] + (["--park", str(park)] if park else []))
 
 
-def train_export_score(out, ac, name, extra, seed):
+def train_export_score(out, ac, name, extra, seed, manifest="manifest_v050.csv", datasets="ku_optofil_pbc,mll23_wbc,park_multifocus_wbc", park=None):
     """Train (v0.5.0 recipe + extra flags), internal metrics, ONNX export, Acevedo score, copy files to out. Skips what is finished."""
     import shutil
     run = Path("runs") / name
     if not (run / "model.onnx").exists():
-        X.run(f"train {name} (GPU, about 1.5 hours)", [py, "train_classifier.py", "--manifest", "manifest_v050.csv", "--out", str(run), "--epochs", "12", "--patience", "4", "--seed", str(seed), "--strong-aug"] + extra)
+        X.run(f"train {name} (GPU, about 1.5 hours)", [py, "train_classifier.py", "--manifest", manifest, "--out", str(run), "--epochs", "12", "--patience", "4", "--seed", str(seed), "--strong-aug"] + extra)
         X.run(f"internal metrics {name}", [py, "evaluate.py", str(run / "predictions_test.csv"), "--out", str(run / "metrics_test.json")])
-        X.run(f"export {name}", [py, "export_onnx.py", "--run", str(run), "--metrics", str(run / "metrics_test.json"), "--name", "ku_wbc_classifier", "--version", f"exp-{name}", "--threshold", "0.70", "--datasets", "ku_optofil_pbc,mll23_wbc,park_multifocus_wbc"])
-    score(out, ac, name, run / "model.onnx")
+        X.run(f"export {name}", [py, "export_onnx.py", "--run", str(run), "--metrics", str(run / "metrics_test.json"), "--name", "ku_wbc_classifier", "--version", f"exp-{name}", "--threshold", "0.70", "--datasets", datasets])
+    score(out, ac, name, run / "model.onnx", park)
     for f in ("model.onnx", "metrics_test.json", "config.json"):
         if (run / f).exists(): shutil.copy(run / f, out / f"{name}_{f}")
 
