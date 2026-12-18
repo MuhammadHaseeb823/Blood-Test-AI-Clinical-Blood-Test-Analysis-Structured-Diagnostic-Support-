@@ -35,7 +35,7 @@ flowchart LR
 Patient records and settings live in the browser's local storage. That is not a secure clinical record system. Images used with the models stay on the device. The optional middleware is the only server component.
 
 ## Quality
-`npm test` runs the core self-tests (99), module tests (94), account tests (35) and middleware tests (11). All use synthetic data. They verify the code does what it states, not that the clinical content is right (see `EVIDENCE_LEVELS.md`).
+`npm test` runs the core self-tests (99), module tests (97), account tests (35) and middleware tests (11). All use synthetic data. They verify the code does what it states, not that the clinical content is right (see `EVIDENCE_LEVELS.md`).
 
 ## Modules added in the master-plan phases 2-4
 | Module | Purpose |

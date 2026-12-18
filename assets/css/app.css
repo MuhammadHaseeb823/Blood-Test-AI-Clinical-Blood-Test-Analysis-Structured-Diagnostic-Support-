@@ -396,3 +396,13 @@ kbd{border:1px solid var(--line,#cbd5e1);border-bottom-width:2px;border-radius:5
 :root[data-theme="dark"] .rd-chip{background:#3a1816;color:#ffb4aa;border-color:#c0392b}
 @media(max-width:600px){.rd-chip{display:block;width:max-content;margin:0 0 6px}}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .rd-chip{background:#3a1816;color:#ffb4aa;border-color:#c0392b}}
+
+/* morphology atlas and quiz: size the teaching pictures (they had no layout rules and collapsed) */
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.atlas-card{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#d8dee6);border-radius:10px;padding:8px;background:var(--card,#fff)}
+.atlas-card>button{flex:0 0 110px;width:110px;height:84px;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden;border-radius:6px}
+.atlas-card>button svg{width:100%;height:100%;display:block}
+.atlas-card p{margin:.3em 0}
+.quiz{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.quiz-pic{flex:0 0 220px;width:220px;height:165px;overflow:hidden;border-radius:8px}
+.quiz-pic svg{width:100%;height:100%;display:block}

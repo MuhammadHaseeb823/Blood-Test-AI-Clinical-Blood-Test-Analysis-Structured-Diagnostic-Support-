@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased (2026-12-16)
+- **Fixed (display):** the Morphology atlas and quiz pictures had no layout rules and showed as tiny empty boxes; they now display at a fixed size (assets/css/app.css). Architecture note corrected to 97 module tests.
 - **ML status note:** docs/NEXT_STEPS.md now records where the machine-learning work stands; no further training is planned.
 - **EXP-08 result:** the rule was NOT met for any of the six red cell classes (normal, ovalocyte, teardrop, burr cell, fragmented, stomatocyte): none transfers between Tyas, Chula and Elsafty, in colour or grey-scale. Only holding out Chula works for normal (0.75), ovalocyte (0.81) and burr cell (0.74); holding out Tyas or Elsafty mostly fails; stomatocyte on Chula about 0; large seed spread; Tyas flagged possibly colour-driven (colour alone 0.79). Files: ml-training/EXP08_RESULT.md, external_results/exp08/. App unchanged.
 - **Dataset register page (app):** now lists only the nine datasets this project used (Acevedo, Elsafty, Bodzas, Park, KU-Optofil, MLL23, Chula, Tyas, RedTell); the 'Ethics checked' column and the ethics wording in Restrictions are no longer shown (owner request). The full record, with every dataset and field, is kept in assets/js/research.js (SEED_ALL) and unchanged in ml-training/dataset_register.csv, and the CSV download keeps all columns. Tests pass; single-file build regenerated.
