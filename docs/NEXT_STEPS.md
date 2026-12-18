@@ -44,7 +44,7 @@ The table above is the original idea list; the experiments actually run are numb
 - Not run, by owner decision: repeating the lineage loss on the v0.4.0 list (EXP-09).
 No further training or testing is planned. The released models and the default (v0.4.0) are unchanged. What is still not built is not a training task: a live literature search, a server-side backend with proper security, and a clinical validation.
 
-## To do when the papers are next updated (noted 17 Dec 2026) - DONE 17 Dec 2026, papers updated in Claude Docs (not stored in this repository)
+## Reporting to-do (noted 17 Dec 2026) - DONE 17 Dec 2026
 - Name the compute platforms in the Methods and Acknowledgements: training and scoring ran on Kaggle notebooks (GPU), and on Google Colab if it is used for any run. Cite or acknowledge each according to its own terms of use; the platform's name and the GPU type reported in the run log go in the paper's reproducibility paragraph.
 - List every look at Acevedo (EXP-01 to EXP-07 and the earlier tests) as exploratory, with the pass rule written before each run and the result, whether met or not.
 - Add the lineage-loss (EXP-06), ensemble (EXP-04) and confidence (EXP-05) results, and the self-supervised result (EXP-07, rule not met), in the same honest form: Acevedo only, not a clean test.
