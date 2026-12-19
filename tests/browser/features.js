@@ -7,7 +7,7 @@ let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? "PASS " : "F
   await p.route("https://api.openai.com/**", r => r.fulfill({ status: 500, contentType: "application/json", body: '{"error":{"message":"quota"}}' }));
   await p.addInitScript(() => { try { localStorage.setItem("bti:tourDone", "true"); } catch (e) { } });
   await p.goto("file://" + path.join(R, "index.html")); await p.waitForTimeout(500);
-  const go = async id => { await p.evaluate(i => document.querySelector('#nav [data-page="' + i + '"]').click(), id); await p.waitForTimeout(300); };
+  const go = async id => { await p.evaluate(i => { const b = document.querySelector('#nav [data-page="' + i + '"]'); if (b) b.click(); else location.hash = '#/' + i; }, id); await p.waitForTimeout(300); const all = p.locator('.subtabs:visible button[data-st="all"]'); if (await all.count()) { await all.first().click(); await p.waitForTimeout(150); } };
   await p.evaluate(() => { const d = document.getElementById("demoHome"); d && d.click(); }); await p.waitForTimeout(400);
   /* dashboard favourites */
   await go("dashboard"); ok(await p.locator("[data-fav]").count() > 0, "dashboard shows recent patients"); await p.locator("[data-fav]").first().click(); await p.waitForTimeout(200); ok(await p.evaluate(() => BTI.favourites.list().length) === 1, "a patient can be starred");

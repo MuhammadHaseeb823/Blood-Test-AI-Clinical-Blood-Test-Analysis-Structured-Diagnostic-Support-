@@ -406,3 +406,28 @@ kbd{border:1px solid var(--line,#cbd5e1);border-bottom-width:2px;border-radius:5
 .quiz{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .quiz-pic{flex:0 0 220px;width:220px;height:165px;overflow:hidden;border-radius:8px}
 .quiz-pic svg{width:100%;height:100%;display:block}
+
+/* layout rules that were missing: unit-converter pop-up, morphology list/detail, small helpers */
+.modal{position:fixed;inset:0;z-index:1000;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.morph-layout{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:14px;align-items:start}
+.morph-list{max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:8px}
+.m-grp{margin:14px 0 4px;font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.m-sub{margin:8px 0 4px;font-weight:600;font-size:.84rem}
+.m-name{display:block;font-size:.7rem;line-height:1.15;padding:3px 3px 4px;overflow-wrap:anywhere}
+.m-item.sel{outline:2px solid var(--accent,#0f766e);outline-offset:-2px}
+.urg{display:block;color:#b3261e;font-style:normal;font-weight:700;font-size:.62rem;text-transform:uppercase;letter-spacing:.04em}
+.m-hero{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.m-big{all:unset;cursor:zoom-in;flex:0 0 240px;width:240px;display:block}
+.m-big svg{width:100%;height:auto;display:block;border-radius:10px}
+.m-hero>div{flex:1 1 260px;min-width:0}
+.m-rec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button.on{background:var(--accent,#0f766e);color:#fff}
+.int-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cmp-table td.cmp-on{font-weight:600}.cmp-table td.cmp-na{color:var(--muted)}
+@media(max-width:900px){.morph-layout{grid-template-columns:1fr}.morph-list{max-height:none;position:static}}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}.m-big{flex-basis:100%;width:100%}}

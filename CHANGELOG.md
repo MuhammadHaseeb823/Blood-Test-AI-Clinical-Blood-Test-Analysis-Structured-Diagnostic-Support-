@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased (2026-12-16)
+- **Fixed (display):** the unit-converter pop-up now opens as a centred dialog (it had no layout rules and appeared as an unstyled strip at the bottom of the page); the Morphology page now shows the finding list beside its detail panel, with the detail visible without scrolling; helper layout rules added for the comparison matrix, dashboard grid and segmented buttons (assets/css/app.css).
+- **Fixed (data):** ml-training/dataset_register.csv: the Park row had an unquoted comma-containing field and split into 19 columns; it is now 13 columns like every other row (no values changed).
+- **Tests:** tests/browser/features.js updated for the sub-tab layout and the AI morphology page moving under Morphology; all browser checks pass.
 - **Fixed (display):** the Morphology atlas and quiz pictures had no layout rules and showed as tiny empty boxes; they now display at a fixed size (assets/css/app.css). Architecture note corrected to 97 module tests.
 - **ML status note:** docs/NEXT_STEPS.md now records where the machine-learning work stands; no further training is planned.
 - **EXP-08 result:** the rule was NOT met for any of the six red cell classes (normal, ovalocyte, teardrop, burr cell, fragmented, stomatocyte): none transfers between Tyas, Chula and Elsafty, in colour or grey-scale. Only holding out Chula works for normal (0.75), ovalocyte (0.81) and burr cell (0.74); holding out Tyas or Elsafty mostly fails; stomatocyte on Chula about 0; large seed spread; Tyas flagged possibly colour-driven (colour alone 0.79). Files: ml-training/EXP08_RESULT.md, external_results/exp08/. App unchanged.
