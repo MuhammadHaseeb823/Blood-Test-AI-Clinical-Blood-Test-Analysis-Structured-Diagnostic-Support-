@@ -6,3 +6,7 @@ These drive the real app in Chromium. They are separate from the Node tests beca
     node tests/browser/features.js    # sandbox, evidence, verification, profiles, offline mode, folder import (network mocked)
 
 Build the single file first: `node tests/build-single.js`.
+
+## Click audit
+
+`node tests/browser/click-audit.js bti .` or `node tests/browser/click-audit.js clinqc <path to index.html>` visits every page/view, clicks safe controls (skips delete, export, upload, train and similar) and reports script errors. Slow; exits 1 on errors.

@@ -158,3 +158,5 @@ Fixes from an independent review of 3.10.0.
 
 ## Audit 10 Dec 2026
 - ClinQC bridge now reads the data key the app really uses (the status read returned nothing on a real site); ClinQC offline cache made network-first; Enter QC button on analyte cards fixed (in ClinQC Pro). New end-to-end bridge test `tests/e2e_bridge_playwright.js` (13 checks). All 38 Blood Test Insight pages and all four in-browser models checked.
+
+- Added tests/browser/click-audit.js (page and control sweep).
