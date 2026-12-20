@@ -64,7 +64,7 @@
     const pts = BTI.db.patients ? BTI.db.patients() : [], list = Array.isArray(pts) ? pts : Object.values(pts || {});
     const sel = BTI.store.get("trendPatient", ""), withMany = list.filter(p => BTI.db.byPatient(p.id || p.key).length >= 2);
     el.innerHTML = head("Trends over time", "Changes between a patient's results compared with what measurement and day-to-day variation alone could explain.") +
-      `<div class="card"><div class="row" style="gap:8px;align-items:center"><select id="trP"><option value="">Choose a patient with 2 or more saved results</option>${withMany.map(p => `<option value="${esc(p.id || p.key)}" ${(p.id || p.key) === sel ? "selected" : ""}>${esc(p.name || p.id || p.key)} (${BTI.db.byPatient(p.id || p.key).length} results)</option>`).join("")}</select></div><div id="trOut"></div></div>`;
+      `<div class="card"><div class="row" style="gap:8px;align-items:center"><select id="trP" aria-label="Patient"><option value="">Choose a patient with 2 or more saved results</option>${withMany.map(p => `<option value="${esc(p.id || p.key)}" ${(p.id || p.key) === sel ? "selected" : ""}>${esc(p.name || p.id || p.key)} (${BTI.db.byPatient(p.id || p.key).length} results)</option>`).join("")}</select></div><div id="trOut"></div></div>`;
     const draw = () => {
       const pid = $("#trP", el).value; BTI.store.set("trendPatient", pid); if (!pid) { $("#trOut", el).innerHTML = ""; return; }
       const recs = BTI.db.byPatient(pid), series = {}; BTI.PARAMS.forEach(p => { const s = recs.filter(r => BTI.valid(r.data[p.key])).map(r => ({ t: r.sampleDate ? Date.parse(r.sampleDate) || r.ts : r.ts, v: r.data[p.key] })); if (s.length >= 2) series[p.id] = s; });

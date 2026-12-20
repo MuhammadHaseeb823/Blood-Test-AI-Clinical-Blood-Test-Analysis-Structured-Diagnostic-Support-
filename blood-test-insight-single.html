@@ -11,7 +11,7 @@
 :root{
   --brand:#b3243b;--brand-2:#7a1426;--accent:#2f6fed;
   --bg:#f5f6f9;--card:#ffffff;--ink:#141821;--muted:#5d6678;--line:#e3e6ed;--chip:#eef1f6;
-  --low:#2563eb;--high:#d9480f;--ok:#2b8a3e;--warn:#e67700;--crit:#c92a2a;
+  --low:#2563eb;--high:#b23a08;--ok:#1e6f30;--warn:#8f4c00;--crit:#c92a2a;
   --shadow:0 1px 2px rgba(20,24,33,.05),0 10px 28px rgba(20,24,33,.06);
   --radius:14px;--fs:1;--gap:16px;--pad:20px;
 }
@@ -105,7 +105,7 @@ kbd{background:var(--chip);border:1px solid var(--line);border-bottom-width:2px;
 
 /* ---- form ---- */
 .field{display:flex;flex-direction:column}
-label{font-size:.78rem;font-weight:650;color:var(--muted);margin-bottom:4px}label small{font-weight:400;opacity:.85}
+label{font-size:.78rem;font-weight:650;color:var(--muted);margin-bottom:4px}label small{font-weight:400}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;transition:border-color .15s,background .15s}
 textarea{resize:vertical;min-height:84px}
 input[type=color]{padding:2px;height:38px;cursor:pointer}input[type=range]{padding:0;accent-color:var(--brand)}input[type=checkbox]{width:auto}
@@ -148,7 +148,7 @@ details.grp .inner{padding:4px 16px 16px}
 .alert b{display:block;margin-bottom:2px}
 .sys-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:var(--gap)}
 .sys{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);border-top:3px solid var(--line)}
-.sys.ok{border-top-color:var(--ok)}.sys.attn{border-top-color:var(--warn)}.sys.na{opacity:.6}
+.sys.ok{border-top-color:var(--ok)}.sys.attn{border-top-color:var(--warn)}.sys.na{background:var(--chip)}
 .sys b{display:block;font-size:.84rem}.sys small{color:var(--muted);font-size:.76rem;display:block;margin-top:3px}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -440,6 +440,8 @@ kbd{border:1px solid var(--line,#cbd5e1);border-bottom-width:2px;border-radius:5
 .cmp-table td.cmp-on{font-weight:600}.cmp-table td.cmp-na{color:var(--muted)}
 @media(max-width:900px){.morph-layout{grid-template-columns:1fr}.morph-list{max-height:none;position:static}}
 @media(max-width:700px){.grid2{grid-template-columns:1fr}.m-big{flex-basis:100%;width:100%}}
+
+.morph-layout h4{font-size:.83rem;margin:12px 0 4px}.morph-layout h4.m-grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 6px}
 
 </style>
 </head>
@@ -4306,6 +4308,33 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     catch (e) { box.className = "kb-ai msg assistant err"; box.textContent = String(e.message || e); }
   }
 
+  /* =====================  ACCESSIBLE NAMES  =====================
+     Many controls are written as <div class="field"><label>Text</label><input></div> with no for/id link, and some pictures
+     are inline SVG with role="img" but no name. This adds names after each render so screen readers announce them. */
+  function a11yNames(root) {
+    const txt = el => { if (!el) return ""; const c = el.cloneNode(true); c.querySelectorAll("small,.help,.mini,select,input").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+    root.querySelectorAll("input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]),select,textarea").forEach(c => {
+      if (c.hasAttribute("aria-label") || c.hasAttribute("aria-labelledby") || c.title || (c.id && root.querySelector('label[for="' + c.id + '"]')) || c.closest("label")) return;
+      let n = "";
+      const f = c.closest(".field"); if (f) n = txt(f.querySelector("label"));
+      if (!n) { const r = c.closest(".set-row"); if (r) n = txt(r.querySelector("label")); }
+      if (!n && c.dataset.rv !== undefined) n = "Review decision for finding " + (+c.dataset.rv + 1);
+      if (!n && c.dataset.color) n = ({ brand: "Brand colour", brand2: "Second brand colour", accent: "Accent colour" })[c.dataset.color] || "Colour";
+      if (!n) n = c.getAttribute("placeholder") || "";
+      if (!n) { const k = c.closest(".card"); n = txt(k && k.querySelector(".card-title")); }
+      if (!n && c.type === "file") n = "Choose a file";
+      if (n) c.setAttribute("aria-label", n);
+    });
+    root.querySelectorAll('svg[role="img"]').forEach(s => {
+      if (s.hasAttribute("aria-label") || s.querySelector("title")) return;
+      const host = s.closest("button,a");
+      if (host && txt(host)) { s.setAttribute("aria-hidden", "true"); s.removeAttribute("role"); } else s.setAttribute("aria-label", "Illustration");
+    });
+    root.querySelectorAll("th").forEach(h => { if (!h.textContent.trim() && !h.querySelector(".sr")) { const sp = document.createElement("span"); sp.className = "sr"; sp.textContent = "Actions"; h.appendChild(sp); } });
+  }
+  let a11yQueued = false;
+  function a11yWatch() { new MutationObserver(() => { if (a11yQueued) return; a11yQueued = true; requestAnimationFrame(() => { a11yQueued = false; a11yNames(document.body); }); }).observe(document.body, { childList: true, subtree: true }); a11yNames(document.body); }
+
   /* =====================  INIT  ===================== */
   function init() {
     $("#ver").textContent = BTI.VERSION; $$(".ver2").forEach(e => e.textContent = BTI.VERSION);
@@ -4313,6 +4342,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     applyTheme(); BTI.i18n && BTI.i18n.apply(); BTI.emit("app:init"); buildNav(); buildForm(); renderImages(); updateAIStatus(); wire(); restoreDraft();
     document.documentElement.style.setProperty("--fs", BTI.settings.fontScale);
     const m = /^#\/(\w+)/.exec(location.hash); show(m ? m[1] : "home", !m);
+    a11yWatch();
   }
   window.BTI.util = { esc, fmt, toast, md, download, $, $$ };
   window.BTI.ui = { show, loadDemo, runAnalysis, fillForm, collectData, refreshHints, applyTheme, updateAIStatus, rerenderResults: () => { if (S.last) { computeLast(); renderResults(); } } };
@@ -4390,7 +4420,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const ready = S.recs.filter(r => !r.errors.length), warn = S.recs.filter(r => r.warns.length), err = S.recs.filter(r => r.errors.length), dup = S.recs.filter(r => r.duplicate);
     const batches = BTI.db.batches().slice().reverse();
     el.innerHTML = `<div class="page-head"><div><h2>Batch import</h2><p class="sub">Import many laboratory reports at once. Results are extracted, matched to parameters and units, validated and shown for your confirmation — nothing is imported silently and different patients are never merged without your confirmation.</p></div></div>
-      <div class="card"><div class="drop-zone" id="impDrop" tabindex="0" role="button" aria-label="Choose files to import"><b>Drop files here</b> or <u>browse</u><small>PDF · XLSX · CSV · TXT · JSON · XML · HL7 · DOCX · JPG/PNG (scans use OCR) — 10, 50 or 100 files at a time</small><input type="file" id="impFile" multiple accept="${ACCEPT}" hidden></div>
+      <div class="card"><div class="drop-zone" id="impDrop" tabindex="0" role="button"><b>Drop files here</b> or <u>browse</u><small>PDF · XLSX · CSV · TXT · JSON · XML · HL7 · DOCX · JPG/PNG (scans use OCR) — 10, 50 or 100 files at a time</small><input type="file" id="impFile" multiple accept="${ACCEPT}" hidden></div>
         <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm">Choose a folder…<input type="file" id="impFolder" webkitdirectory multiple hidden></label><span class="mini">Sub-folders are included. Only supported file types are read (up to 200 files, 80 MB, per batch).</span></div><div id="impFolderMsg" class="mini${S.fnWarn ? " warn-text" : ""}">${esc(S.fnote || "")}</div>
         <div class="row" style="margin-top:10px"><label class="mini">When a unit is not stated:&nbsp;<select id="impPolicy"><option value="ask" ${S.policy === "ask" ? "selected" : ""}>ask me (nothing is assumed)</option><option value="assume" ${S.policy === "assume" ? "selected" : ""}>use the standard unit and flag it</option></select></label>
         ${S.busy ? `<div class="meter-wrap" style="flex:1"><div class="meter"><i id="impBar" style="width:${Math.round(S.done / Math.max(1, S.total) * 100)}%"></i></div><span class="mini" id="impProg">${S.done} / ${S.total} files</span></div>` : ""}</div>
@@ -4563,7 +4593,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     let h = `<input type="search" id="mSearch" placeholder="Search findings…" value="${esc(st.filter)}" style="margin-bottom:8px"><div class="chips" style="margin-bottom:8px">${groups.map(g => `<span class="chip ${st.group === g ? "on" : ""}" data-mg="${esc(g)}">${esc(g)}</span>`).join("")}</div>`;
     BTI.MORPH_GROUPS.filter(g => st.group === "All" || st.group === g).forEach(g => {
       const items = BTI.MORPH.filter(m => m.group === g && (!q || (m.label + " " + m.sub).toLowerCase().includes(q)));
-      if (!items.length) return; h += `<h5 class="m-grp">${esc(g)}</h5>`;
+      if (!items.length) return; h += `<h4 class="m-grp">${esc(g)}</h4>`;
       let sub = ""; items.forEach(m => {
         if (m.sub !== sub) { sub = m.sub; h += `<div class="m-sub">${esc(sub)}</div>`; }
         const s = statusOf(m.id);
@@ -4582,12 +4612,12 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
         : k === "fields" ? fld("fields", "Fields examined") : k === "positive" ? fld("positive", "Positive fields")
           : k === "counted" ? fld("counted", m.protocol === "nrbc" ? "WBC counted (default 100)" : m.protocol === "schisto" ? "Red cells counted" : "Total cells assessed (optional)")
             : k === "distribution" ? `<div class="field"><label>Distribution</label><select data-mf="distribution"><option value=""></option>${["Evenly distributed", "At film edges only", "Small clumps", "Large clumps", "Irregular / uneven"].map(g => `<option ${r.distribution === g ? "selected" : ""}>${g}</option>`).join("")}</select></div>` : "").join("");
-    host.innerHTML = `<div class="card m-detail"><div class="m-hero"><button class="m-big" data-mzoom="${m.id}" title="Enlarge" aria-label="Enlarge picture of ${esc(m.label)}">${BTI.morphSvg(m.id)}<span class="mini">Click to enlarge · schematic illustration</span></button>
+    host.innerHTML = `<div class="card m-detail"><div class="m-hero"><button class="m-big" data-mzoom="${m.id}" title="Enlarge" aria-label="Click to enlarge · schematic illustration of ${esc(m.label)}">${BTI.morphSvg(m.id)}<span class="mini">Click to enlarge · schematic illustration</span></button>
       <div><h3 style="margin:0 0 4px">${esc(m.label)}</h3><div class="mini">${esc(m.group)} · ${esc(m.sub)}</div>${m.urgent ? `<div class="alert crit" style="margin:8px 0"><b>Needs urgent expert confirmation</b>Suspected findings of this type need prompt review by an experienced observer.</div>` : ""}<p>${esc(m.desc)}</p>
-      <h5>Distinguishing features</h5><ul>${m.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul><h5>Common mimics</h5><ul>${m.mimics.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
-      <div class="m-rec"><h5>Your observation</h5><div class="seg" role="group" aria-label="Status">${[["present", "Present"], ["absent", "Not identified"], ["unsure", "Equivocal"], ["", "Not assessed"]].map(([v, l]) => `<button data-mstatus="${v}" class="${(r.status || "") === v ? "on" : ""}">${l}</button>`).join("")}</div>
+      <h4>Distinguishing features</h4><ul>${m.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul><h4>Common mimics</h4><ul>${m.mimics.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+      <div class="m-rec"><h4>Your observation</h4><div class="seg" role="group" aria-label="Status">${[["present", "Present"], ["absent", "Not identified"], ["unsure", "Equivocal"], ["", "Not assessed"]].map(([v, l]) => `<button data-mstatus="${v}" class="${(r.status || "") === v ? "on" : ""}">${l}</button>`).join("")}</div>
       <p class="mini" style="margin:8px 0">Protocol: <b>${esc(P.label)}</b> — ${esc(P.hint)}</p>
-      <div class="grid g3" ${r.status === "present" || r.status === "unsure" ? "" : 'style="opacity:.55"'}>${F}</div>
+      <div class="grid g3" ${r.status === "present" || r.status === "unsure" ? "" : 'style="filter:saturate(.35)"'}>${F}</div>
       <div class="field"><label>Free-text observation</label><input data-mf="notes" type="text" value="${esc(r.notes || "")}" placeholder="e.g. thin area, 100× oil"></div>
       <div id="mDerived" class="mini"></div></div>
       <details style="margin-top:12px"><summary class="mini">Your own reference images (${my.length})</summary><p class="mini">Attach <b>properly licensed or self-acquired</b> microscopy images for this finding, with source, attribution and quality notes. They stay in this browser.</p>
@@ -8550,7 +8580,7 @@ curl -X POST http://localhost:8787/api/analyse -H "Content-Type: application/jso
     const pts = BTI.db.patients ? BTI.db.patients() : [], list = Array.isArray(pts) ? pts : Object.values(pts || {});
     const sel = BTI.store.get("trendPatient", ""), withMany = list.filter(p => BTI.db.byPatient(p.id || p.key).length >= 2);
     el.innerHTML = head("Trends over time", "Changes between a patient's results compared with what measurement and day-to-day variation alone could explain.") +
-      `<div class="card"><div class="row" style="gap:8px;align-items:center"><select id="trP"><option value="">Choose a patient with 2 or more saved results</option>${withMany.map(p => `<option value="${esc(p.id || p.key)}" ${(p.id || p.key) === sel ? "selected" : ""}>${esc(p.name || p.id || p.key)} (${BTI.db.byPatient(p.id || p.key).length} results)</option>`).join("")}</select></div><div id="trOut"></div></div>`;
+      `<div class="card"><div class="row" style="gap:8px;align-items:center"><select id="trP" aria-label="Patient"><option value="">Choose a patient with 2 or more saved results</option>${withMany.map(p => `<option value="${esc(p.id || p.key)}" ${(p.id || p.key) === sel ? "selected" : ""}>${esc(p.name || p.id || p.key)} (${BTI.db.byPatient(p.id || p.key).length} results)</option>`).join("")}</select></div><div id="trOut"></div></div>`;
     const draw = () => {
       const pid = $("#trP", el).value; BTI.store.set("trendPatient", pid); if (!pid) { $("#trOut", el).innerHTML = ""; return; }
       const recs = BTI.db.byPatient(pid), series = {}; BTI.PARAMS.forEach(p => { const s = recs.filter(r => BTI.valid(r.data[p.key])).map(r => ({ t: r.sampleDate ? Date.parse(r.sampleDate) || r.ts : r.ts, v: r.data[p.key] })); if (s.length >= 2) series[p.id] = s; });

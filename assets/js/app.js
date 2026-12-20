@@ -758,6 +758,33 @@
     catch (e) { box.className = "kb-ai msg assistant err"; box.textContent = String(e.message || e); }
   }
 
+  /* =====================  ACCESSIBLE NAMES  =====================
+     Many controls are written as <div class="field"><label>Text</label><input></div> with no for/id link, and some pictures
+     are inline SVG with role="img" but no name. This adds names after each render so screen readers announce them. */
+  function a11yNames(root) {
+    const txt = el => { if (!el) return ""; const c = el.cloneNode(true); c.querySelectorAll("small,.help,.mini,select,input").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+    root.querySelectorAll("input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]),select,textarea").forEach(c => {
+      if (c.hasAttribute("aria-label") || c.hasAttribute("aria-labelledby") || c.title || (c.id && root.querySelector('label[for="' + c.id + '"]')) || c.closest("label")) return;
+      let n = "";
+      const f = c.closest(".field"); if (f) n = txt(f.querySelector("label"));
+      if (!n) { const r = c.closest(".set-row"); if (r) n = txt(r.querySelector("label")); }
+      if (!n && c.dataset.rv !== undefined) n = "Review decision for finding " + (+c.dataset.rv + 1);
+      if (!n && c.dataset.color) n = ({ brand: "Brand colour", brand2: "Second brand colour", accent: "Accent colour" })[c.dataset.color] || "Colour";
+      if (!n) n = c.getAttribute("placeholder") || "";
+      if (!n) { const k = c.closest(".card"); n = txt(k && k.querySelector(".card-title")); }
+      if (!n && c.type === "file") n = "Choose a file";
+      if (n) c.setAttribute("aria-label", n);
+    });
+    root.querySelectorAll('svg[role="img"]').forEach(s => {
+      if (s.hasAttribute("aria-label") || s.querySelector("title")) return;
+      const host = s.closest("button,a");
+      if (host && txt(host)) { s.setAttribute("aria-hidden", "true"); s.removeAttribute("role"); } else s.setAttribute("aria-label", "Illustration");
+    });
+    root.querySelectorAll("th").forEach(h => { if (!h.textContent.trim() && !h.querySelector(".sr")) { const sp = document.createElement("span"); sp.className = "sr"; sp.textContent = "Actions"; h.appendChild(sp); } });
+  }
+  let a11yQueued = false;
+  function a11yWatch() { new MutationObserver(() => { if (a11yQueued) return; a11yQueued = true; requestAnimationFrame(() => { a11yQueued = false; a11yNames(document.body); }); }).observe(document.body, { childList: true, subtree: true }); a11yNames(document.body); }
+
   /* =====================  INIT  ===================== */
   function init() {
     $("#ver").textContent = BTI.VERSION; $$(".ver2").forEach(e => e.textContent = BTI.VERSION);
@@ -765,6 +792,7 @@
     applyTheme(); BTI.i18n && BTI.i18n.apply(); BTI.emit("app:init"); buildNav(); buildForm(); renderImages(); updateAIStatus(); wire(); restoreDraft();
     document.documentElement.style.setProperty("--fs", BTI.settings.fontScale);
     const m = /^#\/(\w+)/.exec(location.hash); show(m ? m[1] : "home", !m);
+    a11yWatch();
   }
   window.BTI.util = { esc, fmt, toast, md, download, $, $$ };
   window.BTI.ui = { show, loadDemo, runAnalysis, fillForm, collectData, refreshHints, applyTheme, updateAIStatus, rerenderResults: () => { if (S.last) { computeLast(); renderResults(); } } };

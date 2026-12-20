@@ -10,3 +10,7 @@ Build the single file first: `node tests/build-single.js`.
 ## Click audit
 
 `node tests/browser/click-audit.js bti .` or `node tests/browser/click-audit.js clinqc <path to index.html>` visits every page/view, clicks safe controls (skips delete, export, upload, train and similar) and reports script errors. Slow; exits 1 on errors.
+
+## Accessibility audit
+
+`node tests/browser/axe-audit.js <root> index.html bti out.json` runs axe-core on every page and writes violations to out.json. Needs `npm install axe-core`. It finds only part of the accessibility problems.

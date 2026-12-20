@@ -94,7 +94,7 @@
     let h = `<input type="search" id="mSearch" placeholder="Search findings…" value="${esc(st.filter)}" style="margin-bottom:8px"><div class="chips" style="margin-bottom:8px">${groups.map(g => `<span class="chip ${st.group === g ? "on" : ""}" data-mg="${esc(g)}">${esc(g)}</span>`).join("")}</div>`;
     BTI.MORPH_GROUPS.filter(g => st.group === "All" || st.group === g).forEach(g => {
       const items = BTI.MORPH.filter(m => m.group === g && (!q || (m.label + " " + m.sub).toLowerCase().includes(q)));
-      if (!items.length) return; h += `<h5 class="m-grp">${esc(g)}</h5>`;
+      if (!items.length) return; h += `<h4 class="m-grp">${esc(g)}</h4>`;
       let sub = ""; items.forEach(m => {
         if (m.sub !== sub) { sub = m.sub; h += `<div class="m-sub">${esc(sub)}</div>`; }
         const s = statusOf(m.id);
@@ -113,12 +113,12 @@
         : k === "fields" ? fld("fields", "Fields examined") : k === "positive" ? fld("positive", "Positive fields")
           : k === "counted" ? fld("counted", m.protocol === "nrbc" ? "WBC counted (default 100)" : m.protocol === "schisto" ? "Red cells counted" : "Total cells assessed (optional)")
             : k === "distribution" ? `<div class="field"><label>Distribution</label><select data-mf="distribution"><option value=""></option>${["Evenly distributed", "At film edges only", "Small clumps", "Large clumps", "Irregular / uneven"].map(g => `<option ${r.distribution === g ? "selected" : ""}>${g}</option>`).join("")}</select></div>` : "").join("");
-    host.innerHTML = `<div class="card m-detail"><div class="m-hero"><button class="m-big" data-mzoom="${m.id}" title="Enlarge" aria-label="Enlarge picture of ${esc(m.label)}">${BTI.morphSvg(m.id)}<span class="mini">Click to enlarge · schematic illustration</span></button>
+    host.innerHTML = `<div class="card m-detail"><div class="m-hero"><button class="m-big" data-mzoom="${m.id}" title="Enlarge" aria-label="Click to enlarge · schematic illustration of ${esc(m.label)}">${BTI.morphSvg(m.id)}<span class="mini">Click to enlarge · schematic illustration</span></button>
       <div><h3 style="margin:0 0 4px">${esc(m.label)}</h3><div class="mini">${esc(m.group)} · ${esc(m.sub)}</div>${m.urgent ? `<div class="alert crit" style="margin:8px 0"><b>Needs urgent expert confirmation</b>Suspected findings of this type need prompt review by an experienced observer.</div>` : ""}<p>${esc(m.desc)}</p>
-      <h5>Distinguishing features</h5><ul>${m.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul><h5>Common mimics</h5><ul>${m.mimics.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
-      <div class="m-rec"><h5>Your observation</h5><div class="seg" role="group" aria-label="Status">${[["present", "Present"], ["absent", "Not identified"], ["unsure", "Equivocal"], ["", "Not assessed"]].map(([v, l]) => `<button data-mstatus="${v}" class="${(r.status || "") === v ? "on" : ""}">${l}</button>`).join("")}</div>
+      <h4>Distinguishing features</h4><ul>${m.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul><h4>Common mimics</h4><ul>${m.mimics.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+      <div class="m-rec"><h4>Your observation</h4><div class="seg" role="group" aria-label="Status">${[["present", "Present"], ["absent", "Not identified"], ["unsure", "Equivocal"], ["", "Not assessed"]].map(([v, l]) => `<button data-mstatus="${v}" class="${(r.status || "") === v ? "on" : ""}">${l}</button>`).join("")}</div>
       <p class="mini" style="margin:8px 0">Protocol: <b>${esc(P.label)}</b> — ${esc(P.hint)}</p>
-      <div class="grid g3" ${r.status === "present" || r.status === "unsure" ? "" : 'style="opacity:.55"'}>${F}</div>
+      <div class="grid g3" ${r.status === "present" || r.status === "unsure" ? "" : 'style="filter:saturate(.35)"'}>${F}</div>
       <div class="field"><label>Free-text observation</label><input data-mf="notes" type="text" value="${esc(r.notes || "")}" placeholder="e.g. thin area, 100× oil"></div>
       <div id="mDerived" class="mini"></div></div>
       <details style="margin-top:12px"><summary class="mini">Your own reference images (${my.length})</summary><p class="mini">Attach <b>properly licensed or self-acquired</b> microscopy images for this finding, with source, attribution and quality notes. They stay in this browser.</p>

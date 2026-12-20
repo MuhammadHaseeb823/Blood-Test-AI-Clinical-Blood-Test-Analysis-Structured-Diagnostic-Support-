@@ -160,3 +160,4 @@ Fixes from an independent review of 3.10.0.
 - ClinQC bridge now reads the data key the app really uses (the status read returned nothing on a real site); ClinQC offline cache made network-first; Enter QC button on analyte cards fixed (in ClinQC Pro). New end-to-end bridge test `tests/e2e_bridge_playwright.js` (13 checks). All 38 Blood Test Insight pages and all four in-browser models checked.
 
 - Added tests/browser/click-audit.js (page and control sweep).
+- Accessibility: form controls without labels, unnamed SVG pictures and empty table headers now get accessible names (a11yNames in app.js); darker light-theme status colours for contrast; morphology headings h5 to h4; added tests/browser/axe-audit.js. Axe-core violations fell from 133 elements on 15 pages to 2 on 2 pages (heading order).
